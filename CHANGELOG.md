@@ -80,6 +80,14 @@ de publicación remota. Las decisiones vigentes están en
 
 La versión del código continúa en 0.1.5. El salto a 1.0.0 todavía no se ha realizado.
 
+## 0.3.8 — 2026-12-01
+
+### Commits incluidos
+
+- host integration improved and conection meassurements enabled ([6970623](https://github.com/danielgube/mito/commit/6970623248786f8d99b3a951bf6c5081fb4e35ef))
+
+[Comparar cambios](https://github.com/danielgube/mito/compare/a72c1e4106bb121a3f03fbe831132632bfff9195...6970623248786f8d99b3a951bf6c5081fb4e35ef)
+
 ## 0.3.7 — 2026-11-27
 
 ### Commits incluidos
