@@ -206,17 +206,23 @@ def migrate_application_links(engine, old_id, new_id, lock, backups, log):
             registry.unlink()
 
 
-def mito_link(engine, profile, badge=None, color=None):
-    name = identifier(profile)
-    engine.profile(name)
+MANAGER_REGISTRY = '_manager'
+
+
+def mito_link(engine, profile=None, badge=None, color=None):
+    """Acceso al gestor en el escritorio. Con profile, abre ese profile; sin profile
+    («MITO»), abre el último seleccionado, como mito.cmd."""
+    name = identifier(profile) if profile is not None else None
+    if name is not None:
+        engine.profile(name)
     badge = badge_text(engine, badge)
     color = badge_color(engine, color)
-    icon = application_icon(engine, f'mito-{name}', badge, color=color)
+    icon = application_icon(engine, f'mito-{name}' if name else 'mito-manager', badge, color=color)
     destination = desktop_path()
     destination.mkdir(parents=True, exist_ok=True)
-    registry = engine.root / 'core/state/mito-shortcuts' / f'{name}.json'
+    registry = engine.root / 'core/state/mito-shortcuts' / f'{name or MANAGER_REGISTRY}.json'
     old = read_json(registry) if registry.exists() else {}
-    stem = f'MITO - {name}'
+    stem = f'MITO - {name}' if name else 'MITO'
     path = destination / f'{stem}.lnk'
     index = 2
     while path.exists() and str(path) != old.get('path'):
@@ -230,4 +236,24 @@ def mito_link(engine, profile, badge=None, color=None):
     argv = command(engine, selected_profile=name)
     write_link(path, argv, engine.root, icon)
     write_json(registry, {'path': str(path), 'profile': name, 'badge': badge, 'color': color})
+    return path
+
+
+FIRST_RUN_MARKER = 'core/state/first-run-shortcut.json'
+
+
+def first_run_link(engine, log=print):
+    """Tras la primera preparación, un único acceso «MITO» sin profile fijo en el
+    escritorio. El marcador evita recrearlo si el usuario lo borra o si el bootstrap
+    se repite; un fallo sólo se registra, nunca impide arrancar."""
+    marker = engine.root / FIRST_RUN_MARKER
+    if marker.exists():
+        return None
+    path = None
+    try:
+        path = mito_link(engine, None, 'MITO')
+        log(tr('Acceso a MITO creado en el escritorio: {p1}', p1=path.name))
+    except Exception as exc:  # noqa: BLE001 - un acceso no debe bloquear la primera ejecución
+        log(tr('No se pudo crear el acceso a MITO en el escritorio: {p1}', p1=exc))
+    write_json(marker, {'path': str(path) if path else None})
     return path

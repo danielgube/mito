@@ -838,6 +838,7 @@ class YitoApp(App):
     .component { height: 1; margin-bottom: 1; padding: 0 1; align-vertical: middle; }
     .component-row-dark { background: #1b3b2e; }
     .component-row-light { background: #29513d; }
+    .component-section { height: 1; margin: 0 0 1 0; padding: 0 1; color: #b5dc64; text-style: bold; }
     .component Checkbox { width: auto; height: 1; min-height: 1; content-align: left middle; border: none; background: transparent; padding: 0; }
     .component .component-toggle { width: 3; min-width: 3; text-overflow: clip; }
     .component .component-name { width: auto; height: 1; padding-left: 1; content-align: left middle; }
@@ -1069,7 +1070,10 @@ class YitoApp(App):
         self.query_one(DataTable).add_columns(tr('Componente'), tr('Versión'), tr('Disponibilidad'), tr('Licencia'))
         names = self.engine.profiles()
         if names:
-            self.query_one('#profile', Select).value = self.initial_profile if self.initial_profile in names else names[0]
+            # --profile manda; si no, el último elegido en el gestor; si no, el primero.
+            from .terminal import remembered_profile
+            initial = self.initial_profile if self.initial_profile in names else remembered_profile(self.engine)
+            self.query_one('#profile', Select).value = initial or names[0]
         self.refresh_terminal_default()
         await self.refresh_home()
         from .relocation import pop_notice
@@ -1081,12 +1085,45 @@ class YitoApp(App):
         self.start_network_poll()
         self.check_component_updates()
         self.check_mito_update()
+        self.offer_bundled_imports()
         # Background downloads left pending by an earlier session continue now.
         try:
             self.downloads.load()
         except Exception as exc:
             capture(self.engine.root, exc, operation='downloads.load')
         self.set_interval(1, self.refresh_downloads)
+
+    def offer_bundled_imports(self):
+        """Profiles que acompañan a la instancia en import/: se ofrecen una sola vez."""
+        from .bundled_imports import mark_offered, pending
+        from .storage import YitoError
+        try:
+            found = pending(self.engine)
+        except (OSError, ValueError, YitoError) as exc:
+            capture(self.engine.root, exc, operation='bundled-imports')
+            return
+        if not found:
+            return
+        from .profile_transfer_ui import BundledImportsDialog
+
+        def answered(accepted):
+            try:
+                mark_offered(self.engine.root, [path for path, _ in found])
+            except (OSError, ValueError, YitoError) as exc:
+                capture(self.engine.root, exc, operation='bundled-imports')
+            if not accepted:
+                self.write_log(tr('Puedes importarlos más tarde desde Gestionar profile → Importar ({p1}).',
+                                  p1=str(self.engine.root / 'import')))
+                return
+            # De uno en uno: cada importación tiene su revisión y su confirmación.
+            self.bundled_queue = [(str(path), name) for path, name in found]
+            self.next_bundled_import()
+        self.push_screen(BundledImportsDialog([name for _, name in found]), answered)
+
+    def next_bundled_import(self):
+        queue = getattr(self, 'bundled_queue', [])
+        if queue and not self.busy:
+            self.begin('import-profile', self.current_profile(), queue.pop(0))
 
     def start_network_poll(self):
         """Periodic silent check that only repaints the INTERNET button (0 disables it)."""
@@ -1297,6 +1334,8 @@ class YitoApp(App):
             self.row_ids = {}
             self.checkbox_states = {}
             rows = []
+            # Inicio separa lo activo en el profile de lo instalado pero desactivado.
+            activated, deactivated, hosted = [], [], []
             from .components import available_update, update_downloaded
             from .host_exposure import linked as exposure_linked
             from .open_with import entries as open_with_entries
@@ -1353,8 +1392,21 @@ class YitoApp(App):
                     if candidate['status'] == 'Compatible':
                         pending.append(installation)
                 widgets.append(icon_button('🗑️', tr('Eliminar'), id=f'remove-{index}', classes='component-remove', variant='error', disabled=self.busy))
-                shade = 'component-row-light' if len(rows) % 2 else 'component-row-dark'
-                rows.append(Horizontal(*widgets, classes=f'component {shade}'))
+                if installation in active:
+                    # En el orden del profile, que es el orden de PATH.
+                    activated.append((list(active).index(installation), widgets))
+                else:
+                    deactivated.append((index, widgets))
+
+            def section(title, items, extra=''):
+                # Los ids siguen el índice del inventario: reordenar no cambia qué fila es cuál.
+                if items:
+                    rows.append(Static(title, classes='component-section', markup=False))
+                for position, (_, widgets) in enumerate(sorted(items, key=lambda item: item[0])):
+                    shade = 'component-row-light' if position % 2 else 'component-row-dark'
+                    rows.append(Horizontal(*widgets, classes=f'component {extra}{shade}'))
+            section(tr('Activados'), activated)
+            section(tr('Desactivados'), deactivated)
             from .host_apps import inventory as host_inventory
             from .host_data import linked
             from pathlib import Path
@@ -1369,8 +1421,8 @@ class YitoApp(App):
                            icon_button('🔗', tr('Acc. directo'), id=f'host-link-{identity}', classes='app-shortcut', disabled=self.busy or unavailable or not profile),
                            icon_button('ℹ️', tr('Info'), id=f'host-info-{identity}', classes='component-info', disabled=self.busy),
                            icon_button('🗑️', tr('Eliminar'), id=f'host-remove-{identity}', classes='component-remove', variant='error', disabled=self.busy)]
-                shade = 'component-row-light' if len(rows) % 2 else 'component-row-dark'
-                rows.append(Horizontal(*widgets, classes=f'component host-component {shade}'))
+                hosted.append((len(hosted), widgets))
+            section(tr('Aplicaciones del host'), hosted, 'host-component ')
             # Sólo con más de una actualización compatible pendiente.
             self.pending_updates = pending
             bulk = self.query_one('#bulk-update', Button)
@@ -1709,6 +1761,8 @@ class YitoApp(App):
             self.open_configuration(profile)
         elif action == 'profile-files':
             self.open_profile_files(profile)
+        elif action == 'profile-trust':
+            self.open_trust(profile)
         elif action == 'profile-repository':
             from .profile_repository_ui import ProfileRepositoryDialog
             # Instalar desde el repositorio es la importación normal, con su revisión.
@@ -1721,12 +1775,25 @@ class YitoApp(App):
                     self.begin(action, profile, selection)
             from .storage import YitoError
             archive = False
+            components = []
+            summary = {}
             if action == 'export-profile':
                 try:
-                    archive = bool(self.engine.profile(profile).get('files'))
+                    data = self.engine.profile(profile)
+                    archive = bool(data.get('files'))
+                    from .profile_files import entries, label
+                    from .profile_transfer import shareable_env
+                    summary = {'env': shareable_env(self.engine, data['env']), 'trust': data.get('trust', []),
+                               'files': [(label(entry), bool(entry.get('sanitize'))) for entry in entries(data.get('files', []))]}
+                    # Activos primero, en el orden del profile; después los desactivados.
+                    installed = self.engine.installed()
+                    selected = list(self.engine.selected(data))
+                    components = [(i, installed[i]['key'], True) for i in selected if i in installed]
+                    components += [(i, lock['key'], False) for i, lock in installed.items() if i not in selected]
                 except (OSError, ValueError, YitoError) as exc:
                     capture(self.engine.root, exc, operation='profile.export')
-            self.push_screen(TransferPathDialog(self.engine.root, profile if action == 'export-profile' else None, archive), chosen)
+            self.push_screen(TransferPathDialog(self.engine.root, profile if action == 'export-profile' else None,
+                                                archive, components, summary), chosen)
         elif action == 'mito-shortcut':
             def confirmed(result):
                 if result is not None:
@@ -1769,6 +1836,33 @@ class YitoApp(App):
             self.notify(str(exc), severity='error')
             return
         self.push_screen(dialog, lambda saved: self.notify(tr('Archivos del profile guardados.')) if saved else None)
+
+    def open_trust(self, profile):
+        from .trust_ui import TrustDialog
+        from .storage import YitoError, mutation
+        try:
+            urls = self.engine.profile(profile).get('trust', [])
+        except (OSError, ValueError, YitoError) as exc:
+            capture(self.engine.root, exc, operation='profile.trust.open')
+            self.notify(str(exc), severity='error')
+            return
+
+        def saved(result):
+            if result is None:
+                return
+            try:
+                with mutation(self.engine.root):
+                    data = self.engine.profile(profile)
+                    if result:
+                        data['trust'] = result
+                    else:
+                        data.pop('trust', None)
+                    self.engine.save_profile(profile, data)
+                self.notify(tr('Sitios de confianza del profile guardados.'))
+            except (OSError, ValueError, YitoError) as exc:
+                capture(self.engine.root, exc, operation='profile.trust.save')
+                self.notify(str(exc), severity='error')
+        self.push_screen(TrustDialog(self.engine.root, urls, editable=True, title=profile), saved)
 
     def begin(self, action, profile, target, active=None, badge=None, coupled=False, arguments=(), shortcut=None, color=None):
         self.start_busy_indicator()
@@ -1942,9 +2036,10 @@ class YitoApp(App):
         """Offer each candidate; Cancel stops this kind. Return False if cancelled."""
         return all(self.offer_host_data(identity, kind, folder) for folder in found)
 
-    async def confirm_import(self, name, records, items=()):
+    async def confirm_import(self, name, records, items=(), env=(), trust=(), inactive=()):
         from .profile_transfer_ui import ImportReviewDialog
-        return await self.push_screen_wait(ImportReviewDialog(name, records, self.engine.installed(), items))
+        return await self.push_screen_wait(ImportReviewDialog(name, records, self.engine.installed(), items, env, trust,
+                                                              self.engine.root, inactive))
 
     @work(thread=True, exit_on_error=False)
     def operation(self, action, profile, target, active, badge, coupled, arguments, shortcut=None, color=None):
@@ -2054,12 +2149,13 @@ class YitoApp(App):
                 log(tr('Profile {p1} creado', p1=(profile)))
             elif action == 'export-profile':
                 from .profile_transfer import export_profile
-                path = export_profile(self.engine, profile, target[0], log=log)
+                path = export_profile(self.engine, profile, target[0], log=log,
+                                      include=target[2] if len(target) > 2 else ())
                 log(tr('Profile exportado: {p1}', p1=(path)))
             elif action == 'import-profile':
                 from .profile_transfer import import_profile
                 profile = import_profile(self.engine, target[0], target[1],
-                    confirm_plan=lambda records, items=(): self.call_from_thread(self.confirm_import, target[1], records, items),
+                    confirm_plan=lambda records, items=(), env=(), trust=(), inactive=(): self.call_from_thread(self.confirm_import, target[1], records, items, env, trust, inactive),
                     confirm_unverified=confirm, log=log)
             elif action == 'toggle':
                 self.engine.set_active(profile, target, active)
@@ -2093,7 +2189,8 @@ class YitoApp(App):
             elif action == 'mito-shortcut':
                 from .shortcuts import mito_link
                 with mutation(self.engine.root):
-                    path = mito_link(self.engine, profile, badge, color=color)
+                    # 'manager' (Configuración): acceso «MITO» que abre el último profile elegido.
+                    path = mito_link(self.engine, None if target == 'manager' else profile, badge, color=color)
                 log(tr('Acceso a MITO creado en el escritorio: {p1}', p1=(path.name)))
             elif action == 'launch':
                 self.engine.launch(profile, target, arguments=arguments, coupled=coupled, shortcut=shortcut)
@@ -2138,6 +2235,7 @@ class YitoApp(App):
             checkbox.disabled = not self.current_profile()
         if self.query_one('#pages', ContentSwitcher).current == 'catalog-page':
             self.load_catalog()
+        self.next_bundled_import()
 
     def action_quit(self):
         if self.busy:

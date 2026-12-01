@@ -1,5 +1,141 @@
 # Estado al 23 de septiembre de 2026
 
+## JVM en el home portátil, variables portables y env en el export (1 de diciembre)
+
+- Prueba real del usuario (red con proxy que inspecciona TLS, CA corporativa ya en el
+  almacén de Windows): `mvn dependency:get` fallaba con PKIX usando el cacerts del
+  JDK y funcionaba con `-Djavax.net.ssl.trustStoreType=Windows-ROOT`. `curl.exe`
+  (schannel) devolvía CRYPT_E_NO_REVOCATION_CHECK: cadena de confianza correcta pero
+  sin CRL/OCSP accesibles. Además Java resolvía `user.home` a `C:\Users\<usuario>` y
+  Maven escribía en el `.m2` del host pese al USERPROFILE de MITO.
+- Pieza 1: `engine.java_tool_options` antepone a `JAVA_TOOL_OPTIONS`, en todos los
+  entornos, `-Duser.home=<home>` y Windows-ROOT. Lo heredado/global/profile va detrás
+  y prevalece; `PKCS12` en un profile vuelve al cacerts. Node no recibe
+  `--use-system-ca` por defecto: versiones antiguas abortan con opciones desconocidas
+  en NODE_OPTIONS. Regresión `test_engine -k test_java_tool_options`, sin ejecutar.
+  Pendiente comprobar con el usuario que Maven descarga a `home\.m2` sin variables.
+- Pieza 2: `engine.expand_references` expande en env global y de profile sólo
+  `%MITO_ROOT%`, `%MITO_WORKSPACE%`, `%MITO_PROFILE%`, `%HOME%`, `%USERPROFILE%`,
+  `%APPDATA%`, `%LOCALAPPDATA%`, `%TEMP%`, `%TMP%`. Decisión del usuario: no usar
+  `subst` (rutas duplicadas para herramientas, letras ocupadas, no sobrevive a la
+  sesión). El export incluye `env` (antes excluido por decisión previa, revisada):
+  nombres sensibles como XXX, raíz como `%MITO_ROOT%`. La revisión de importación
+  (UI y CLI) lista las variables con estado secret/local; confirm_plan recibe un
+  tercer argumento sólo cuando hay variables, así que los callbacks de un argumento
+  siguen valiendo. Textos nuevos en los 24 bundles; «Sanitizar» reutiliza la
+  traducción existente de cada bundle.
+- Límites: la detección de credenciales es por nombre de variable; un valor secreto
+  con nombre neutro viaja tal cual. Las rutas absolutas fuera de MITO sólo se avisan.
+  Las variables globales `env.*` no viajan.
+- Regresiones sin ejecutar: `test_profile_transfer -k env_travels`, `-k without_env`
+  y las adaptadas (`export_has_only_active`, `pinned_version`, `rejects_profiles`).
+- Pieza 3, `trust` (contrato en ARCHITECTURE «Sitios de confianza y certificados» y
+  AGENTS.md): trust.py (normalize, check por la ruta de MITO con túnel CONNECT,
+  install/remove con `certutil -user`, registro core/state/trust.json), trust_ui.py
+  (TrustDialog editable desde Gestionar profile → Certificados y de sólo lectura desde
+  «Comprobar certificados…» en la revisión de importación), `mito trust check|install`
+  y `trust` en export/import. confirm_plan recibe (records, items, env, trust) cuando
+  hay variables o sitios. 30 textos nuevos en los 24 bundles.
+- Límites: sin comprobación de revocación ni descarga AIA; si el servidor no envía la
+  raíz autofirmada no se ofrece nada (`incomplete`); no se aceptan archivos .cer. El
+  aviso de Windows puede quedar detrás de la ventana del Terminal. No verificado con
+  una CA real ausente del almacén: en el equipo del usuario la CA ya está instalada
+  por directiva, así que lo esperado es «De confianza». Comprobación por OpenSSL con
+  las raíces de Windows: no aplica las restricciones de CryptoAPI (Disallowed, EKU).
+- Regresiones nuevas en core/tests/test_trust.py, sin ejecutar.
+- Profiles incluidos: un export en `import/` de la instancia se ofrece al abrir el
+  gestor (una vez por archivo y contenido) e importa con el flujo normal. Pensado para
+  distribuir MITO + un profile de equipo sin tocar config.properties. Regresiones en
+  core/tests/test_bundled_imports.py, sin ejecutar; sin prueba de interfaz del diálogo.
+  Verificado en una instancia de prueba sin catálogos ni profile, conduciendo el
+  gestor real con el piloto de Textual: PROFILES INCLUIDOS → Importar → ensure_catalogs
+  descargó main, extras, versions y java → revisión con componentes, archivos,
+  variables, sitios y «Comprobar certificados…» → profile creado y seleccionado; no se
+  vuelve a ofrecer. Un archivo de home con otro contenido se conservó (Sobrescribir sin
+  marcar), como se espera.
+- Suite completa del usuario (506 pruebas): 1 fallo y 1 error, ambos de expectativas
+  antiguas. test_ui export esperaba `{'apps': []}` sin `env`; test_ui eliminar profile
+  pulsaba «Eliminar profile» fuera de la zona visible tras añadir «Certificados» a
+  Gestionar profile (ahora hace scroll_visible, como la prueba de exportar). Pendiente
+  repetir.
+- Importar en una instancia recién extraída: `ensure_catalogs` descarga los catálogos
+  configurados que falten si el profile necesita alguno (resuelve el paso manual de
+  `bucket refresh` visto en la prueba limpia). Exportar muestra, informativo, `env`
+  tal como viaja (shareable_env), `trust` y la tabla `files` con «sanitizado».
+  Regresión `test_profile_transfer -k missing_catalogs`, sin ejecutar; sin prueba de
+  interfaz nueva del resumen.
+- Prueba completa de un profile de equipo (Java 21, Maven, Node, pnpm, 7-Zip, Git,
+  VS Code, variables, sitios y archivos) en una instancia limpia (ZIP de
+  `release --local`): bootstrap, primer arranque con acceso «MITO», `bucket refresh`,
+  import CLI y entorno correcto. Hallazgos: (1) «Archivos de configuración» cerraba
+  MITO con filas en la tabla: FileRow asignaba `self.size`, propiedad de sólo lectura
+  de Widget en Textual 8.2.8 (también en la instancia del usuario; hasta entonces su
+  tabla estaba vacía). Renombrado a size_text; regresión nueva
+  core/tests/test_profile_files_ui.py, sin ejecutar. (2) Un proxy fijo en el
+  settings.xml del profile no responde por VPN (dato del profile, no de MITO; el
+  usuario lo retiró). (3) Una instancia nueva necesitaba actualizar catálogos antes de
+  importar: resuelto con ensure_catalogs. `corretto-lts-jdk` del catálogo es Java 17.
+- Exportar muestra los componentes: activos marcados y fijos, desactivados con casilla
+  (TransferPathDialog components; dismiss (ruta, nombre, instalaciones incluidas)).
+  export_profile(include=…) los escribe en `inactive`; import los instala en el mismo
+  plan y los deja fuera de `apps`. Límite: sus dependencias quedan activas. confirm_plan
+  recibe ahora (records, items, env, trust, inactive) cuando hay alguno de los tres
+  últimos. CLI `profile export --include bucket/app`. Regresiones
+  `test_profile_transfer -k inactive_components` y casos nuevos en `-k rejects`, sin
+  ejecutar.
+- El gestor «olvidaba» el profile: el usuario abría con «MITO - default.lnk», que lleva
+  `ui --profile default` y además lo vuelve a guardar como último. Por petición del
+  usuario: `mito_link(engine, None)` crea «MITO.lnk» sin `--profile` (registro
+  core/state/mito-shortcuts/_manager.json, que relocation reescribe igual). Botón
+  «Crear acceso directo a MITO» en Configuración global (mantiene el diálogo abierto
+  y la selección: begin con target 'manager') y `mito shortcut` sin --profile.
+  `shortcuts.first_run_link` lo crea una sola vez en la primera ejecución (ui/start)
+  de una instancia sin core/state/instance.json y con Windows Terminal; marcador
+  core/state/first-run-shortcut.json también si falla. Las instancias existentes no
+  reciben acceso nuevo. Regresiones `test_shortcuts -k manager_shortcut` y
+  `-k first_run_shortcut`, sin ejecutar.
+- Inicio agrupa en «Activados» (orden del profile = orden de PATH), «Desactivados»
+  y «Aplicaciones del host», con encabezados `.component-section` sólo si el grupo
+  tiene filas. Los ids (`active-N`, `open-N`…) siguen el índice del inventario, así
+  que reordenar no cambia qué fila es cuál; el sombreado alterno se reinicia en cada
+  grupo. Ampliada test_ui `-k home_checkboxes`, sin ejecutar.
+- El gestor abría siempre el primer profile alfabético. Ahora usa `--profile` si se
+  indica y, si no, `terminal.remembered_profile`: el último seleccionado, que
+  `terminal.prepare` ya guardaba en core/state/terminal-profile.json para el botón +.
+  Sólo se registra con el Windows Terminal privado presente (siempre tras bootstrap).
+  Regresión `test_terminal -k remembers_last`, sin ejecutar.
+- Un acceso del escritorio a un componente desactivado no hacía nada: `run` se lanza
+  con pythonw y el YitoError «no está seleccionado» iba a un stderr inexistente.
+  Ahora `run` comprueba antes `Engine.selected_matches` y muestra un MessageBox
+  localizado («está desactivado en el profile … Actívalo en MITO (Inicio)») sin
+  comprobar red ni lanzar; cualquier otro error de `run` sin consola
+  (`show_windowless_error`, sys.stderr None) también se muestra en ventana. Cubre
+  accesos, «Abrir con» y protocolos. Regresiones `test_cli -k inactive_component`
+  y `-k windowless_error`, sin ejecutar.
+- La regresión test_import_rejects_unsafe_archives esperaba rechazar `env` en el ZIP;
+  ahora rechaza una variable reservada y un campo desconocido.
+- La orden de prueba con `-m unittest core.tests.x` falla con `-I` (sin cwd en
+  sys.path): usar `discover -s core\tests` con `-p` o `-k`.
+
+## config.properties fuera de Git (1 de diciembre)
+
+- Decisión del usuario: MITO se usa en entornos de todo tipo y `config.properties`
+  acaba conteniendo proxies, portales de autenticación y URLs internas. Hasta ahora
+  estaba versionado con `skip-worktree` en el clon de desarrollo, una protección
+  local que no viaja a otros clones. Pasa a `.gitignore`; para que deje de seguirse
+  hay que retirarlo del índice (`git rm --cached`), cosa que hace el usuario.
+- `Engine.ensure_default_config` crea `config.properties` con `release.DEFAULT_CONFIG`
+  (la misma configuración pública del ZIP) si no existe, al abrir el gestor
+  (`mito.cmd`, `ui`, `start`), junto a `ensure_default_profile`. Nunca sobrescribe.
+  El bootstrap PowerShell ya toleraba su ausencia. Otros comandos de la CLI en un clon
+  recién creado siguen sin buckets hasta abrir el gestor una vez.
+- Cambiar la configuración pública por defecto se hace en `release.DEFAULT_CONFIG`,
+  no en un archivo versionado.
+- Regresión `test_engine -k test_default_config_only_when_missing`, sin ejecutar.
+- El ejemplo de `pocketool.<nombre>` de `spec/USAGE.md` usa ahora un nombre genérico.
+  La documentación y el código públicos no deben nombrar organizaciones ni
+  ecosistemas internos de usuarios de MITO; los ejemplos usan `organizacion.example`.
+
 ## Detectar configuraciones, sanitizar, repositorio de profiles y retener versión (27 de noviembre)
 
 - Presets de Extensiones mostraban «Extensión no válida: Select.NULL» aunque

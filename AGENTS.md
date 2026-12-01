@@ -40,6 +40,10 @@ Lee README.md, spec/ARCHITECTURE.md y spec/CONTINUITY.md antes de modificar cont
 - No generar accesos de terminal ni enlaces en la raíz. El botón Acceso directo
   crea en el escritorio un acceso al gestor MITO con el profile seleccionado,
   usando el diálogo de etiqueta. Las consolas se abren mediante pestañas.
+  Configuración → Crear acceso directo a MITO crea «MITO» sin profile fijo (abre el
+  último elegido). Es el único acceso automático: uno, en la primera ejecución de
+  una instancia recién extraída (sin core/state/instance.json), con marcador para
+  no repetirlo nunca.
 - Eliminar un profile conserva home, workspace y componentes; nunca borrar el último.
 - release incrementa el parche y publica en danielgube/mito con Git Credential Manager.
   Requiere main limpio y sincronizado; reanuda publicaciones pendientes.
@@ -64,6 +68,13 @@ Lee README.md, spec/ARCHITECTURE.md y spec/CONTINUITY.md antes de modificar cont
   directo. Sólo mientras su diálogo está abierto: lo comprueba cada 5 s y, al
   cerrar, restaura la copia previa si la clave sigue siendo de MITO. Fuera del
   diálogo no hay vigilancia ni estado persistente; sin esquemas del sistema.
+- «Certificados» (trust del profile) es la única escritura de MITO en el almacén de
+  certificados: sólo raíces autofirmadas que presenta un sitio declarado, en
+  Usuario actual → Raíz con certutil -user, tras acción explícita y el aviso de
+  Windows. Registro en core/state/trust.json; quitar sólo lo que instaló MITO.
+  Nunca instalar automáticamente ni desde un import sin pulsar Instalar.
+- Las JVM reciben JAVA_TOOL_OPTIONS con -Duser.home del home y Windows-ROOT delante
+  de los valores del usuario: es parte del home portátil, no una regla de producto.
 - Los iconos usan el compositor Pillow adaptado de EAP: ICO multirresolución y
   etiqueta superpuesta de hasta 4 caracteres, por defecto MITO.
 - Inicio muestra todas las instalaciones con checkboxes de activación por profile.
@@ -76,6 +87,10 @@ Lee README.md, spec/ARCHITECTURE.md y spec/CONTINUITY.md antes de modificar cont
   actualizar sustituye también todas esas copias conservando datos y rutas.
 - No modificar EAP ni los repositorios de C:\scoop durante el desarrollo de MITO.
 - No escribir datos del usuario, runtime, descargas ni payloads en Git.
+  config.properties no se versiona; la configuración pública vive en release.DEFAULT_CONFIG.
+  Ni código ni documentación públicos nombran organizaciones, hosts, URLs ni
+  ecosistemas internos de quienes usan MITO: ejemplos con organizacion.example.
+  Lo interno se trabaja en workspaces/, profiles/ u otras rutas ignoradas.
 - Pocketools compartidas: pocketool.<nombre> configura un Git HTTP/HTTPS o carpeta local.
   Exigir pocketool.json con info; publicar en pocketools/<nombre> y añadir sólo su raíz
   al PATH de todos los profiles. Sin ejecución de scripts, dependencias ni submódulos.

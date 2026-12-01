@@ -114,9 +114,10 @@ ordenados de instalaciones activas y variables de entorno opcionales:
 }
 ```
 
-Los IDs reales se muestran con `mito.cmd installed`. `env` admite valores de texto
-literales, sin expansión de variables; se aplica después de las variables declaradas
-por los componentes. Los nombres no distinguen mayúsculas. PATH, MITO_* y las
+Los IDs reales se muestran con `mito.cmd installed`. `env` admite valores de texto;
+sólo se expanden `%MITO_ROOT%`, `%MITO_WORKSPACE%`, `%MITO_PROFILE%`, `%HOME%`,
+`%USERPROFILE%`, `%APPDATA%`, `%LOCALAPPDATA%`, `%TEMP%` y `%TMP%` al construir cada
+entorno; se aplica después de las variables declaradas por los componentes. Los nombres no distinguen mayúsculas. PATH, MITO_* y las
 variables del home portable (HOME, USERPROFILE, APPDATA, LOCALAPPDATA, TEMP, TMP,
 HOMEDRIVE y HOMEPATH) están reservadas. Abre otra pestaña o lanza de nuevo la app
 para aplicar cambios. No se modifica el entorno global de Windows.
@@ -130,7 +131,7 @@ env.MI_VARIABLE=desarrollo
 ```
 
 Prioridad de menor a mayor: variables del componente → `env.` global → `env` del
-profile. Se aplican las mismas variables reservadas y valores literales. En properties
+profile. Se aplican las mismas variables reservadas y la misma expansión limitada. En properties
 se separa por el primer `=`, se recortan espacios exteriores y no se interpretan
 comillas ni escapes; `env.VARIABLE=` establece una cadena vacía. Los cambios se leen
 al construir cada nuevo entorno, sin reiniciar MITO.
@@ -406,14 +407,14 @@ Paquetes de scripts compartidos por todos los profiles. Configura sus fuentes de
 **Configuración → pocketool.<nombre>**, o en `config.properties`:
 
 ```properties
-pocketool.ciges=https://servidor.example/ciges.git
+pocketool.equipo=https://servidor.example/herramientas.git
 pocketool.example=C:/pocketool-example
 ```
 
 El único archivo obligatorio en la raíz del repositorio es `pocketool.json`:
 
 ```json
-{"info": "Herramientas corporativas y alias de CIGES"}
+{"info": "Herramientas y alias compartidos del equipo"}
 ```
 
 En **ACCIONES → Pocketools**, pulsa **Actualizar** junto al paquete. Se sincroniza
@@ -466,15 +467,18 @@ Está disponible también mientras hay una operación en curso.
 
 En Inicio → **Gestionar profile**, **Exportar** guarda un JSON con los nombres bucket/app activos del profile
 seleccionado. El diálogo propone exports/<profile>.mito.json; puedes elegir otra ruta.
-No sobrescribe archivos existentes. No incluye env, workspace, rutas, manifiestos,
-binarios, sesiones, persistencia ni configuración de proxy.
+No sobrescribe archivos existentes. Incluye el `env` del profile: los nombres de
+credencial viajan como XXX y la raíz de la instancia como `%MITO_ROOT%`. No incluye
+variables globales, workspace, manifiestos, binarios, sesiones, persistencia ni
+configuración de proxy.
 
 **Importar** abre el selector de archivos de Windows para elegir el JSON y pide un
 nombre nuevo. Examinar permite volver a abrirlo; también puedes escribir la ruta. Antes de continuar muestra los
 componentes y dependencias, sus versiones y cuáles ya están instalados. Al confirmar,
 instala lo que falta, sustituye componentes cuyo manifiesto cambió y crea el profile
-con todas esas selecciones activas y env vacío. La revisión indica las sustituciones
-que afectan a otros profiles.
+con todas esas selecciones activas y el `env` recibido. La revisión indica las
+sustituciones que afectan a otros profiles y marca las variables que llegan como XXX
+o con rutas absolutas de otro equipo.
 Cancelar no crea el profile. Si una descarga falla, tampoco se crea; la publicación
 del plan revierte sus binarios si falla antes de la limpieza final.
 

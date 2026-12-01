@@ -11,6 +11,13 @@ de publicación remota. Las decisiones vigentes están en
 
 ### Corregido
 
+- «Archivos de configuración» cerraba MITO cuando el profile tenía archivos en la
+  tabla (atributo reservado de Textual en cada fila).
+
+- `config.properties` deja de versionarse: suele contener proxies, portales y URLs
+  internas de cada organización. Al abrir el gestor, una instancia sin él (por
+  ejemplo, un clon nuevo del repositorio) recibe la configuración pública de la
+  release; nunca se sobrescribe uno existente.
 - `mito release` fallaba con «[WinError 2]» en las pestañas de MITO: llamaba a `git`
   sin shell y allí es un shim `.cmd`. Ahora resuelve `git.exe` del host o de un
   componente instalado, y los errores de Git incluyen su causa.
@@ -42,6 +49,33 @@ de publicación remota. Las decisiones vigentes están en
 
 ### Añadido
 
+- **Certificados** en Gestionar profile: lista de sitios HTTPS del profile que MITO
+  comprueba con los certificados de Windows por su ruta de red y, si falta la CA raíz,
+  permite instalarla sólo para el usuario (sin administrador, con el aviso de
+  Windows) o quitar las que instaló. Los sitios viajan al exportar y la importación
+  ofrece comprobarlos antes de descargar. También `mito trust check|install`.
+- Al cambiar de profile en el gestor, el siguiente arranque abre ese mismo profile.
+- Exportar un profile lista sus componentes y permite añadir los desactivados, que se
+  instalan sin activar al importar. También muestra las variables, los sitios de
+  confianza y los archivos de configuración que viajarán.
+- Importar un profile en un MITO recién extraído descarga antes los catálogos que
+  falten; ya no hay que pulsar «Actualizar catálogos» primero.
+- Profiles incluidos: los exports que acompañan a MITO en la carpeta `import\` se
+  ofrecen para importar al abrir el gestor. Basta con añadir el `.mito.zip` al ZIP de
+  MITO para distribuir un entorno listo para usar.
+- Acceso «MITO» sin profile fijo, que abre el último profile elegido: se crea en el
+  escritorio la primera vez que se ejecuta una instancia nueva y se puede volver a
+  crear desde Configuración. Inicio separa los componentes Activados y Desactivados.
+- Los accesos a un componente desactivado muestran un aviso en lugar de no hacer nada.
+- Java usa el home de MITO y los certificados de Windows en todos los profiles:
+  `JAVA_TOOL_OPTIONS` recibe `-Duser.home` y `-Djavax.net.ssl.trustStoreType=Windows-ROOT`.
+  Maven y Gradle dejan de escribir en la carpeta de usuario real y funcionan tras
+  proxies con inspección TLS sin desactivar la verificación SSL.
+- Las variables globales y de profile pueden usar `%MITO_ROOT%`, `%MITO_WORKSPACE%`,
+  `%HOME%` y otras rutas de MITO, que se sustituyen en cada entorno.
+- Exportar un profile incluye sus variables: las de nombre de credencial viajan como
+  XXX y la ruta de la instancia como `%MITO_ROOT%`. La importación las muestra antes
+  de instalar.
 - «En host · link/unlink» en MIS COMPONENTES: enlaza el AppData real del host con
   los datos de la app en MITO, para que una app arrancada fuera de MITO (por ejemplo,
   con el inicio automático de Windows) use los mismos datos. Sólo comparte datos, no

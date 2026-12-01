@@ -233,11 +233,13 @@ def repair_shortcuts(engine, old, copied, log=print):
 def relink_manager(engine, link, data):
     from .shortcuts import application_icon, badge_color, badge_text, write_link
     from .terminal import command, prepare
-    name = data['profile']
-    engine.profile(name)
+    name = data.get('profile')
+    if name is not None:
+        engine.profile(name)
     badge = badge_text(engine, data.get('badge'))
     color = badge_color(engine, data.get('color'))
-    icon = application_icon(engine, f'mito-{name}', badge, color=color)
+    # Sin profile: el acceso «MITO» abre el último profile seleccionado.
+    icon = application_icon(engine, f'mito-{name}' if name else 'mito-manager', badge, color=color)
     prepare(engine)
     write_link(link, command(engine, selected_profile=name), engine.root, icon)
 

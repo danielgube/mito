@@ -75,6 +75,17 @@ class EngineTests(unittest.TestCase):
         self.assertEqual(read_json(self.root / 'profiles/default.json'), {'workspace': 'default', 'apps': [], 'env': {}})
         self.assertTrue((self.root / 'workspaces/default').is_dir())
 
+    def test_default_config_only_when_missing_and_never_overwritten(self):
+        from mito.release import DEFAULT_CONFIG
+        config = self.root / 'config.properties'
+        config.unlink(missing_ok=True)
+        self.assertTrue(self.engine.ensure_default_config())
+        # Mismo contenido que el config.properties del ZIP de release.
+        self.assertEqual(config.read_text(encoding='utf-8'), DEFAULT_CONFIG)
+        config.write_text('http_proxy=http://proxy.interno.example:8080\n', encoding='utf-8')
+        self.assertFalse(self.engine.ensure_default_config())
+        self.assertEqual(config.read_text(encoding='utf-8'), 'http_proxy=http://proxy.interno.example:8080\n')
+
     def manifest(self, **changes):
         return dict({'version':'1.0', 'url':'https://example.org/tool.zip', 'hash':'a'*64, 'bin': [['bin/tool.exe', 'tool']], 'env_set': {'JAVA_HOME':'$dir'}, 'env_add_path':'bin'}, **changes)
 
@@ -185,6 +196,23 @@ class EngineTests(unittest.TestCase):
         self.assertEqual(other['COMMON'], 'new')
         self.assertNotIn('JAVA_HOME', other)
         self.assertNotIn('EMPTY', other)
+
+    def test_java_tool_options_point_jvms_to_portable_home_and_windows_trust(self):
+        from mito.engine import JAVA_TRUST, java_tool_options
+        home = str(self.root / 'home')
+        with patch.dict(os.environ, {'JAVA_TOOL_OPTIONS': '-Xmx1g', 'MITO_ACTIVE_VARS': ''}):
+            env = self.engine.environment('test')
+        # Las de MITO van delante: lo heredado o del profile prevalece si repite propiedad.
+        self.assertEqual(env['JAVA_TOOL_OPTIONS'], f'-Duser.home={home} {JAVA_TRUST} -Xmx1g')
+        self.assertIn('JAVA_TOOL_OPTIONS', env['MITO_ACTIVE_VARS'].split(';'))
+        data = self.engine.profile('test')
+        data['env'] = {'java_tool_options': '-Djavax.net.ssl.trustStoreType=PKCS12'}
+        self.engine.save_profile('test', data)
+        # Una pestaña hija no acumula el prefijo de MITO ni conserva el valor anterior.
+        with patch.dict(os.environ, env, clear=True):
+            child = self.engine.environment('test')
+        self.assertEqual(child['JAVA_TOOL_OPTIONS'], f'-Duser.home={home} {JAVA_TRUST} -Djavax.net.ssl.trustStoreType=PKCS12')
+        self.assertEqual(java_tool_options(r'C:\mi mito\home'), f'"-Duser.home=C:\\mi mito\\home" {JAVA_TRUST}')
 
     def test_global_env_validation(self):
         for content in ('env.PATH=x', 'env.MITO_ROOT=x', 'env.A=1\nenv.a=2',

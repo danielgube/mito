@@ -37,8 +37,9 @@ class ProfileTransferTests(unittest.TestCase):
         profile = self.engine.profile('private-name')
         profile['env'] = {'TOKEN':'SECRET_TOKEN'}
         self.engine.save_profile('private-name',profile)
-        path = export_profile(self.engine,'private-name',self.root/'export.json')
-        self.assertEqual(json.loads(path.read_text()), {'apps':['main/tool']})
+        path = export_profile(self.engine,'private-name',self.root/'export.json',log=lambda _:None)
+        # Las variables viajan; las de nombre de credencial, como XXX.
+        self.assertEqual(json.loads(path.read_text()), {'apps':['main/tool'],'env':{'TOKEN':'XXX'}})
         self.assertNotIn('SECRET',path.read_text())
         with self.assertRaises(FileExistsError):
             export_profile(self.engine,'private-name',path)
@@ -96,7 +97,7 @@ class ProfileTransferTests(unittest.TestCase):
         path = export_profile(self.engine,'source',self.root/'pinned.json')
         self.assertEqual(json.loads(path.read_text()), {'apps':['main/tool'],'pinned':{'main/tool':'0.9'}})
         self.assertNotIn('Host', path.read_text())
-        self.assertEqual(read_export(path), {'apps':['main/tool'],'pinned':{'main/tool':'0.9'}})
+        self.assertEqual(read_export(path), {'apps':['main/tool'],'inactive':[],'pinned':{'main/tool':'0.9'},'env':{},'trust':[]})
         # Otra instancia: el catálogo va por la 1, pero se instala y retiene la 0.9.
         other = Engine(self.root/'other')
         other.initialize()
@@ -111,6 +112,93 @@ class ProfileTransferTests(unittest.TestCase):
         record = other.installed()['main/tool']
         self.assertEqual((record['version'], record['pinned']), ('0.9', pin))
         self.assertEqual(seen[1]['main/tool']['pinned'], pin)
+
+    def test_env_travels_portable_with_secrets_masked_and_reviewed(self):
+        self.engine.create_profile('source')
+        with patch('mito.engine.download', self.fetch):
+            self.engine.install('main/tool', 'source', log=lambda _:None)
+        profile = self.engine.profile('source')
+        root = str(self.engine.root)
+        profile['env'] = {'JAVA_TOOL_OPTIONS': '-Djavax.net.ssl.trustStoreType=Windows-ROOT',
+                          'KAFKA_HOME': root + '\\core\\apps\\main\\kafka',
+                          'TRUSTSTORE': '-Dx=' + root.upper() + '\\home\\ca.p12',
+                          'NEXUS_PASSWORD': 'hunter2', 'GITLAB_TOKEN': '%MY_TOKEN%',
+                          'EXTERNAL': r'D:\tools\bin'}
+        self.engine.save_profile('source', profile)
+        logs = []
+        path = export_profile(self.engine, 'source', self.root/'env.mito.json', log=logs.append)
+        shared = json.loads(path.read_text())['env']
+        self.assertNotIn(root.casefold(), path.read_text().casefold())
+        self.assertEqual(shared['KAFKA_HOME'], '%MITO_ROOT%\\core\\apps\\main\\kafka')
+        self.assertEqual(shared['TRUSTSTORE'], '-Dx=%MITO_ROOT%\\home\\ca.p12')
+        self.assertEqual(shared['NEXUS_PASSWORD'], 'XXX')
+        self.assertEqual(shared['GITLAB_TOKEN'], '%MY_TOKEN%')  # Una referencia no es un secreto.
+        self.assertTrue(any('NEXUS_PASSWORD' in line for line in logs))
+        other = self.other_instance()
+        seen = []
+        def review(records, items=(), env=(), trust=(), inactive=()):
+            seen.append(env)
+            return True
+        with patch('mito.engine.download', self.fetch):
+            import_profile(other, path, 'copy', review, log=lambda _:None)
+        states = {key: state for key, _, state in seen[0]}
+        self.assertEqual(states['NEXUS_PASSWORD'], 'secret')
+        self.assertEqual(states['EXTERNAL'], 'local')
+        self.assertEqual(states['KAFKA_HOME'], '')
+        self.assertEqual(other.profile('copy')['env'], shared)
+        # El motor expande sólo las variables de MITO en cada entorno.
+        env = other.environment('copy')
+        self.assertEqual(env['KAFKA_HOME'], str(other.root) + '\\core\\apps\\main\\kafka')
+        self.assertEqual(env['GITLAB_TOKEN'], '%MY_TOKEN%')
+
+    def test_inactive_components_travel_and_install_without_activation(self):
+        self.bucket({'tool': self.manifest, 'extra': dict(self.manifest, url='https://example.org/extra.zip')})
+        self.engine.create_profile('source')
+        with patch('mito.engine.download', self.fetch):
+            self.engine.install('main/tool', 'source', log=lambda _:None)
+            self.engine.install('main/extra', log=lambda _:None)
+        installed = {record['key']: installation for installation, record in self.engine.installed().items()}
+        path = export_profile(self.engine, 'source', self.root/'mixed.mito.json', log=lambda _:None,
+                              include=[installed['main/extra'], 'main/tool'])
+        # Un activo incluido de nuevo no se duplica en inactive.
+        self.assertEqual(json.loads(path.read_text()), {'apps': ['main/tool'], 'inactive': ['main/extra']})
+        with self.assertRaises(YitoError):
+            export_profile(self.engine, 'source', self.root/'missing.mito.json', include=['main/absent'])
+        other = self.other_instance()
+        write_json(other.root/'core/buckets/main.json', {'apps': {'tool': self.manifest,
+            'extra': dict(self.manifest, url='https://example.org/extra.zip')}})
+        seen = []
+
+        def review(records, items=(), env=(), trust=(), inactive=()):
+            seen.append(list(inactive))
+            return True
+        with patch('mito.engine.download', self.fetch), patch('mito.terminal.prepare'):
+            import_profile(other, path, 'copy', review, log=lambda _:None)
+        self.assertEqual(seen, [['main/extra']])
+        keys = {record['key'] for record in other.installed().values()}
+        self.assertEqual(keys, {'main/tool', 'main/extra'})
+        active = {other.installed()[i]['key'] for i in other.profile('copy')['apps']}
+        self.assertEqual(active, {'main/tool'})
+
+    def test_import_downloads_missing_catalogs_only(self):
+        from mito.profile_transfer import ensure_catalogs
+        (self.engine.root/'config.properties').write_text(
+            'bucket.main=https://github.com/example/main\nbucket.extras=https://github.com/example/extras\n'
+            'bucket.java=https://github.com/example/java\n', encoding='utf-8')
+        # main ya existe (setUp); extras y java faltan.
+        imported = []
+        with patch.object(self.engine.catalog, 'import_bucket', side_effect=lambda name, source: imported.append(name) or 1):
+            # Si lo que necesita el profile ya está, no se descarga nada.
+            self.assertEqual(ensure_catalogs(self.engine, ['main/tool'], log=lambda _:None), [])
+            self.assertEqual(imported, [])
+            # Si falta alguno necesario, se descargan todos los que faltan (dependencias) y nunca main.
+            self.assertEqual(ensure_catalogs(self.engine, ['main/tool', 'java/jdk'], log=lambda _:None), ['extras', 'java'])
+        self.assertEqual(imported, ['extras', 'java'])
+
+    def test_import_without_env_keeps_previous_review_signature(self):
+        with patch('mito.engine.download', self.fetch):
+            name = import_profile(self.engine, self.file, 'plain', lambda records: True, log=lambda _:None)
+        self.assertEqual(self.engine.profile(name)['env'], {})
 
     def other_instance(self, name='other'):
         other = Engine(self.root/name)
@@ -262,7 +350,8 @@ class ProfileTransferTests(unittest.TestCase):
                     archive.writestr(name, content)
             with self.subTest(case=case), self.assertRaises(YitoError):
                 read_export(path)
-        for bad in ({'format':2,'apps':[]}, {'format':1,'apps':[],'env':{'A':'b'}},
+        # env es válido desde que viaja en el export; se rechazan las reservadas y los campos desconocidos.
+        for bad in ({'format':2,'apps':[]}, {'format':1,'apps':[],'env':{'PATH':'b'}}, {'format':1,'apps':[],'extra':{}},
                     {'format':1,'apps':[],'files':[{'root':'persist','app':'main/tool','path':'x'}]}):
             path = self.root/'manifest.zip'
             path.unlink(missing_ok=True)
@@ -305,7 +394,9 @@ class ProfileTransferTests(unittest.TestCase):
         self.assertFalse((home/'new').exists())
 
     def test_import_rejects_profiles_with_extra_data_and_invalid_identifiers(self):
-        for data in ({'apps':[], 'env':{'TOKEN':'secret'}}, {'apps':['../app']}, {'apps':['https://example.org']}, {'apps':{}},
+        for data in ({'apps':[], 'env':{'PATH':'x'}}, {'apps':[], 'env':{'MITO_ROOT':'x'}}, {'apps':[], 'env':[]},
+                     {'apps':[], 'inactive':'main/tool'}, {'apps':[], 'inactive':['../x']},
+                     {'apps':[], 'extra':{}}, {'apps':['../app']}, {'apps':['https://example.org']}, {'apps':{}},
                      {'apps':['main/tool'],'pinned':{'main/other':'1'}}, {'apps':['main/tool'],'pinned':{'main/tool':'../1'}},
                      {'apps':['main/tool'],'pinned':{'main/tool':1}}, {'pinned':{}}):
             write_json(self.file,data)

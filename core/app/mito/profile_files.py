@@ -411,7 +411,7 @@ def read_archive(source):
         except ValueError:
             raise invalid(MANIFEST) from None
         if (not isinstance(manifest, dict) or manifest.get('format') != 1
-                or not set(manifest) <= {'format', 'apps', 'pinned', 'files'}):
+                or not set(manifest) <= {'format', 'apps', 'inactive', 'pinned', 'env', 'trust', 'files'}):
             raise invalid(MANIFEST)
         declared = entries(manifest.get('files', []))
         contents, total = {}, 0

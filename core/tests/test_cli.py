@@ -111,6 +111,30 @@ class CLITests(unittest.TestCase):
             self.assertEqual(main(['run', '--owned', '--profile', 'one', '--app', 'extras/tool']), 1)
         prompt.assert_called_once_with('Pulsa Intro para cerrar esta pestaña.')
 
+    def test_inactive_component_is_reported_in_a_window_without_launching(self):
+        with patch('mito.__main__.Engine') as engine_type, patch('mito.network.intercept') as intercept, \
+                patch('mito.__main__.show_windowless_error', return_value=True) as window, \
+                patch('builtins.print') as output:
+            engine = self.engine(engine_type)
+            engine.selected_matches.return_value = []
+            result = main(['run', '--profile', 'one', '--app', 'extras/tool'])
+        self.assertEqual(result, 1)
+        engine.launch.assert_not_called()
+        intercept.assert_not_called()
+        message = window.call_args.args[0]
+        self.assertIn('extras/tool', message)
+        self.assertIn('one', message)
+        output.assert_not_called()
+
+    def test_windowless_error_only_without_console(self):
+        from mito.__main__ import show_windowless_error
+        with patch('ctypes.windll.user32.MessageBoxW') as box:
+            self.assertFalse(show_windowless_error('x'))
+            box.assert_not_called()
+            with patch('sys.stderr', None):
+                self.assertTrue(show_windowless_error('x'))
+            box.assert_called_once()
+
     def test_component_run_forwards_selected_shortcut(self):
         for mode in ([], ['--coupled'], ['--owned']):
             with self.subTest(mode=mode), patch('mito.__main__.Engine') as engine_type, \

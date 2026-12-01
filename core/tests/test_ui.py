@@ -621,7 +621,8 @@ class UITests(AsyncTestCase):
                 app.screen.query_one('#transfer-file',Input).value = str(shared)
                 await click(pilot, '#transfer-accept')
                 await app.workers.wait_for_complete()
-                self.assertEqual(read_json(shared), {'apps':[]})
+                # Las variables viajan; las de nombre de credencial, como XXX.
+                self.assertEqual(read_json(shared), {'apps':[], 'env':{'TOKEN':'XXX'}})
                 await click(pilot, '#manage-profile')
                 app.screen.query_one('#import-profile',Button).scroll_visible(immediate=True)
                 await pilot.pause()
@@ -641,7 +642,8 @@ class UITests(AsyncTestCase):
                 self.assertNotIn('destination',engine.profiles())
                 await click(pilot, '#import-confirm')
                 await app.workers.wait_for_complete()
-                self.assertEqual(engine.profile('destination'), {'workspace':'destination','apps':[],'env':{}})
+                # El profile importado recibe las variables; XXX queda visible para rellenarlo.
+                self.assertEqual(engine.profile('destination'), {'workspace':'destination','apps':[],'env':{'TOKEN':'XXX'}})
                 self.assertEqual(app.current_profile(),'destination')
 
     async def test_compact_sidebar_version_and_create_profile_dialog(self):
@@ -761,10 +763,16 @@ class UITests(AsyncTestCase):
                         await app.workers.wait_for_complete()
                         await pilot.pause()
                     self.assertEqual(len(engine.profile('first')['apps']),3)
+                    sections = lambda: [str(header.render()) for header in app.query('.component-section')]
+                    order = lambda: [row.query_one(Checkbox).id for row in app.query('.component')]
+                    self.assertEqual(sections(), ['Activados'])
                     await click(pilot, '#active-0')
                     await app.workers.wait_for_complete()
                     await pilot.pause()
                     self.assertEqual(len(engine.profile('first')['apps']),2)
+                    # Activados arriba en el orden del profile; el desactivado baja y conserva su id.
+                    self.assertEqual(sections(), ['Activados', 'Desactivados'])
+                    self.assertEqual(order(), ['active-1', 'active-2', 'active-0'])
                     self.assertEqual(len(engine.installed()),3)
                     app.query_one('#profile',Select).value='second'
                     await pilot.pause()
@@ -850,13 +858,18 @@ class UITests(AsyncTestCase):
                     await app.workers.wait_for_complete()
                     await pilot.pause()
                     link.assert_called_once_with(engine,'second','MITO',color='naranja')
-                    await click(pilot, '#manage-profile')
-                    await click(pilot, '#delete-profile')
+                    async def delete_profile():
+                        # Gestionar profile tiene más botones que filas visibles en 150×45.
+                        await click(pilot, '#manage-profile')
+                        app.screen.query_one('#delete-profile', Button).scroll_visible(immediate=True)
+                        await pilot.pause()
+                        await click(pilot, '#delete-profile')
+                        self.assertTrue(await until(pilot, lambda: app.screen.query('#delete-profile-confirm')))
+                    await delete_profile()
                     self.assertIn('second',engine.profiles())
                     await pilot.press('escape')
                     self.assertIn('second',engine.profiles())
-                    await click(pilot, '#manage-profile')
-                    await click(pilot, '#delete-profile')
+                    await delete_profile()
                     await click(pilot, '#delete-profile-confirm')
                     await app.workers.wait_for_complete()
                     await pilot.pause()

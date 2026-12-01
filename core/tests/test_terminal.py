@@ -54,6 +54,16 @@ class TerminalTests(unittest.TestCase):
         self.engine.delete_profile('java21')
         self.assertEqual(read_json(path)['defaultProfile'], guid('java11'))
 
+    def test_manager_remembers_last_selected_profile(self):
+        from mito.terminal import remembered_profile
+        self.assertIsNone(remembered_profile(self.engine))
+        prepare(self.engine, selected_profile='java21')
+        self.assertEqual(remembered_profile(self.engine), 'java21')
+        # Un profile eliminado o un registro dañado no se recuerdan.
+        self.engine.delete_profile('java21')
+        (self.root / 'core/state/terminal-profile.json').write_text('{bad', encoding='utf-8')
+        self.assertIsNone(remembered_profile(self.engine))
+
     def test_default_shell_choices_and_invalid_value_fallback(self):
         path = self.root / 'core/tools/windows-terminal/settings/settings.json'
         for mode, expected in [('powershell', guid('java21', 'powershell')),

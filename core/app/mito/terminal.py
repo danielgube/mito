@@ -71,6 +71,17 @@ def scheme(mode):
         'brightCyan': '#91edda', 'brightWhite': '#f5faef'}
 
 
+def remembered_profile(engine):
+    """Último profile seleccionado en el gestor (el que usa el botón + del Terminal),
+    o None si no hay registro o ya no existe."""
+    path = engine.root / 'core/state/terminal-profile.json'
+    try:
+        name = read_json(path) if path.exists() else None
+    except (OSError, ValueError):
+        return None
+    return name if isinstance(name, str) and name in engine.profiles() else None
+
+
 def prepare(engine, selected_profile=None):
     folder = engine.root / 'core/tools/windows-terminal'
     if not (folder / 'WindowsTerminal.exe').is_file():

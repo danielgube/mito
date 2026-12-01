@@ -55,7 +55,7 @@ class ConfigurationDialog(ModalScreen[bool]):
     #configuration-name { width: 1fr; margin: 0 1 0 0; }
     #configuration-add { width: 10; min-width: 10; }
     #configuration-error { height: auto; color: #ff7070; margin-top: 1; }
-    #configuration-save { width: 100%; margin-top: 1; }
+    #configuration-save, #configuration-shortcut { width: 100%; margin-top: 1; }
     """
 
     def __init__(self, engine, profile=None):
@@ -82,6 +82,9 @@ class ConfigurationDialog(ModalScreen[bool]):
                 yield Input(placeholder=tr('Nombre de la variable'), id='configuration-name')
                 yield Button(tr('Añadir'), id='configuration-add')
             yield Static('', id='configuration-error', markup=False)
+            if not self.profile:
+                # Acceso «MITO» sin profile fijo: abre el último profile seleccionado.
+                yield Button(tr('Crear acceso directo a MITO'), id='configuration-shortcut')
             yield Button(tr('Guardar'), id='configuration-save', variant='primary')
 
     def action_cancel(self):
@@ -101,6 +104,16 @@ class ConfigurationDialog(ModalScreen[bool]):
         error.update('')
         if action == 'configuration-close':
             self.action_cancel()
+        elif action == 'configuration-shortcut':
+            # Sin cerrar la configuración ni perder lo que esté sin guardar.
+            from .ui import ShortcutDialog
+
+            def confirmed(result):
+                if result is not None:
+                    badge, color = result
+                    # target 'manager': acceso sin profile; se pasa el actual para conservar la selección.
+                    self.app.begin('mito-shortcut', self.app.current_profile(), 'manager', badge=badge, color=color)
+            self.app.push_screen(ShortcutDialog(engine=self.settings.engine), confirmed)
         elif event.button.has_class('setting-remove'):
             await event.button.parent.remove()
         elif action == 'configuration-add':

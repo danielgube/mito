@@ -76,8 +76,9 @@ no se considera error remoto. La confirmación se repite tras una preparación
 incompleta y se omite cuando existe el marcador del runtime. El actualizador usa
 `-Approved` tras su confirmación previa; `-PreviewWelcome` sólo muestra el diálogo.
 
-`profiles/<name>.json` contiene únicamente `workspace` relativo a `workspaces/`,
-`apps` como lista ordenada de IDs `bucket/app` y `env` como objeto de cadenas.
+`profiles/<name>.json` contiene `workspace` relativo a `workspaces/`,
+`apps` como lista ordenada de IDs `bucket/app`, `env` como objeto de cadenas y,
+opcionalmente, `files` (archivos de configuración) y `trust` (sitios HTTPS).
 No hay campo schema; el formato anterior sólo se convierte mediante migrate-storage.
 El nombre viene del archivo.
 El inventario instalado se descubre mediante `.mito.json` en cada payload y contiene
@@ -929,10 +930,36 @@ y respeta el profile seleccionado.
 ## Variables globales
 
 Engine.global_env lee env.NOMBRE=valor de config.properties en cada entorno nuevo.
-Comparte validate_env con los profiles, sin caché ni expansión. Prioridad:
+Comparte validate_env con los profiles, sin caché. Prioridad:
 env_set de componentes, globales, profile. Se normalizan nombres a mayúsculas y
 se registran en MITO_ACTIVE_VARS para retirarlos al reconstruir otro entorno.
 Las claves duplicadas en un mismo origen se rechazan sin distinguir mayúsculas.
+
+Los valores globales y de profile se guardan tal cual y se expanden al construir
+cada entorno (`engine.expand_references`) sólo para `%MITO_ROOT%`, `%MITO_WORKSPACE%`,
+`%MITO_PROFILE%`, `%HOME%`, `%USERPROFILE%`, `%APPDATA%`, `%LOCALAPPDATA%`, `%TEMP%`
+y `%TMP%`, sin distinguir mayúsculas, con los valores de context_variables del
+profile. Cualquier otro `%TEXTO%` queda literal: no se leen variables del host ni de
+otras entradas, así que el resultado no depende del orden ni de dónde se abra. Junto
+con las rutas estables de componentes permite valores portables entre instancias
+(`%MITO_ROOT%\core\apps\main\kafka`).
+
+## JVM dentro del home portátil
+
+Java en Windows obtiene `user.home` de la carpeta de perfil del sistema e ignora
+USERPROFILE, por lo que cualquier JVM (Maven, Gradle, IDEs) escribiría en el home del
+host. Como ampliación del home portátil, no como regla de producto, cada entorno
+recibe `JAVA_TOOL_OPTIONS` con `-Duser.home=<home>` y
+`-Djavax.net.ssl.trustStoreType=Windows-ROOT` delante del valor que resulte de
+host, componentes, globales y profile (`engine.java_tool_options`). Al ir delante,
+una propiedad repetida en ese valor o en la línea de comandos prevalece:
+`-Djavax.net.ssl.trustStoreType=PKCS12` en un profile vuelve al cacerts del JDK.
+Windows-ROOT hace que Java confíe en las mismas CA que Windows, incluida la de un
+proxy con inspección TLS; sólo ve las raíces ya presentes en el almacén (Windows
+descarga algunas públicas bajo demanda). Con espacios en la ruta, user.home va entre
+comillas, que requieren JDK 9+. Cada JVM imprime «Picked up JAVA_TOOL_OPTIONS» en
+stderr. Node no recibe un equivalente por defecto: las versiones que no conocen
+`--use-system-ca` abortan con opciones desconocidas en NODE_OPTIONS.
 
 ## Proxy y portal de autenticación
 
@@ -986,6 +1013,19 @@ y pide una única confirmación antes de descargar. Sin callback o con rechazo c
 sin cambiar profiles ni publicar payloads. UI espera un ModalScreen desde el worker;
 CLI pide confirmación por stdin. components.update transmite el mismo callback.
 
+## Acceso al gestor sin profile fijo
+
+shortcuts.mito_link(engine, None) crea «MITO.lnk» con el mismo comando del Terminal
+privado pero sin `--profile`: la UI abre el último profile seleccionado
+(terminal.remembered_profile). Se registra en core/state/mito-shortcuts/_manager.json
+con `profile: null`; relocation.relink_manager lo reescribe igual que los de profile.
+Se crea desde Configuración global, con `mito shortcut` sin `--profile` y, una única
+vez, en la primera ejecución (ui/start) de una instancia sin core/state/instance.json
+(el registro de ubicación aún no existe) y con Windows Terminal presente
+(shortcuts.first_run_link). El marcador core/state/first-run-shortcut.json se
+escribe también si falla, para no reintentar ni recrear un acceso que el usuario
+borró. Un fallo sólo se registra.
+
 ## Traslado y copia de la instancia
 
 relocation.check se ejecuta en cada arranque de la CLI (salvo bootstrap) tras
@@ -1031,16 +1071,39 @@ componente, en la misma ruta; profiles y accesos no fijan versión.
 ## Intercambio de profiles
 
 profile_transfer exporta {apps: [bucket/app,...]} desde las selecciones activas y,
-si los hay, pinned {bucket/app: versión} de los componentes retenidos y los
-archivos de configuración elegidos en la tabla `files` del profile. Deduplica
-nombres y no copia el JSON del profile, `env`, records instalados, aplicaciones del
+si los hay, pinned {bucket/app: versión} de los componentes retenidos, `env` del
+profile y los archivos de configuración elegidos en la tabla `files`. Deduplica
+nombres y no copia el JSON del profile, records instalados, aplicaciones del
 host, «En host», «Abrir con», protocolos, accesos ni el workspace completo.
+
+`inactive` (opcional) lista bucket/app instalados pero desactivados que el usuario
+marca al exportar (`include`): los activos siempre viajan y no se pueden quitar, para
+no romper entradas `persist` de `files`. Al importar se instalan en el mismo plan que
+`apps` y quedan fuera de la selección del profile; sus dependencias, al formar parte
+del mismo plan, sí quedan activas. `pinned` admite claves de `apps` o `inactive`.
+La revisión recibe `inactive` como quinto argumento y marca esas filas «sin activar».
+
+`env` se exporta con shareable_env: los nombres sensibles según
+profile_files.sensitive (la misma heurística de Sanitizar) viajan como XXX salvo
+que el valor sea una referencia o vacío, y cada aparición de la raíz de la
+instancia, sin distinguir mayúsculas, se escribe como `%MITO_ROOT%`. Las variables
+globales `env.*` no viajan: son de la instancia. Al leer, `env` se valida con
+validate_env (reservadas, duplicados y tipos).
+
+Antes de planificar, profile_transfer.ensure_catalogs comprueba los snapshots: si
+falta alguno de los buckets que nombran `apps`/`inactive`, importa (import_bucket,
+bajo el lock) todos los buckets configurados sin snapshot, porque las dependencias
+pueden estar en otros. Nunca refresca un snapshot existente. Sin fuente configurada
+no hace nada y el plan falla como antes.
 
 La importación usa los catálogos del destinatario y Engine.install con una lista de
 peticiones: un plan completo de dependencias, revisión antes de descargar y la
-confirmación habitual de hashes ausentes. Sólo tras éxito escribe un profile nuevo
-con workspace propio, apps resueltas, env vacío y la tabla `files` recibida (si no
-está vacía); no sobrescribe profiles existentes. No importa fuentes, versiones
+confirmación habitual de hashes ausentes. Con variables, la revisión recibe
+env_review: cada variable con estado `secret` (llega como XXX) o `local` (ruta
+absoluta fuera de MITO); no se reescribe nada. Sólo tras éxito escribe un profile
+nuevo con workspace propio, apps resueltas, el `env` recibido (XXX visibles para que
+se rellenen) y la tabla `files` recibida (si no está vacía); no sobrescribe
+profiles existentes. No importa fuentes, versiones
 históricas ni manifiestos externos. La revisión distingue componentes ya instalados
 de sustituciones que afectan a los demás profiles. Si la instalación termina y falla
 después la creación del nuevo profile, los componentes quedan instalados; un fallo
@@ -1094,7 +1157,7 @@ Sanitizar (marcada al detectar credenciales).
 Sin archivos en la tabla, el export sigue siendo el JSON anterior, legible por
 versiones previas de MITO. Con archivos, es un ZIP que nunca sobrescribe el destino:
 
-- `mito-profile.json`: `{"format": 1, "apps": [...], "pinned": {...}, "files": [...]}`.
+- `mito-profile.json`: `{"format": 1, "apps": [...], "inactive": [...], "pinned": {...}, "env": {...}, "trust": [...], "files": [...]}`.
 - `files/home/<path>`, `files/workspace/<path>` y
   `files/persist/<bucket>/<app>/<path>` con el contenido de cada entrada.
 
@@ -1146,6 +1209,44 @@ hardlinks de persist; crear usa un temporal en la misma carpeta y renombrado. Si
 una escritura falla, se eliminan los archivos creados, se restauran los
 sobrescritos y no se crea el profile; los componentes, la copia por profile y su
 persist preparado quedan, como en un fallo de creación.
+
+### Sitios de confianza y certificados
+
+El JSON del profile admite `trust`: lista de URL HTTPS (trust.normalize: sólo
+esquema https, sin credenciales, normalizada a `https://host[:puerto]`, sin
+duplicados, máximo 64). Viaja en el export (JSON o ZIP) y en la importación se
+entrega a la revisión, que se muestra antes de descargar; el profile importado la
+conserva. Engine.profile la valida si existe.
+
+trust.check conecta por la misma ruta que las descargas (proxy de config.properties
+con no_proxy, túnel CONNECT) y valida con ssl.create_default_context, que en Windows
+carga los almacenes ROOT y CA del sistema. Estados: `trusted`; `untrusted` si OpenSSL
+rechaza por CA desconocida (códigos 2, 18, 19, 20) y la cadena leída en una segunda
+conexión sin verificar termina en una raíz autofirmada; `incomplete` si termina en un
+certificado no autofirmado (el servidor no envía la raíz: no se ofrece nada); `error`
+para el resto (nombre que no coincide, red, proxy). Sujeto, emisor, caducidad y
+autofirma se leen con X509Certificate2 en PowerShell; las huellas, con hashlib.
+No se comprueba revocación: schannel puede fallar con CRYPT_E_NO_REVOCATION_CHECK
+aunque la cadena sea de confianza.
+
+Instalar ejecuta `certutil -user -addstore Root` con la raíz en un .cer temporal de
+core/staging; Windows muestra su aviso de seguridad y un rechazo no registra nada.
+Las raíces instaladas se guardan en core/state/trust.json por SHA-1 (sujeto,
+SHA-256, URL, fecha) y sólo esas se pueden quitar (`-delstore`). Es la única
+escritura de MITO en el almacén de certificados, siempre explícita desde
+Gestionar profile → Certificados, el botón de la revisión de importación o
+`mito trust install`. No hay instalación automática ni AIA ni archivos .cer.
+
+### Profiles incluidos en la instancia
+
+bundled_imports.py busca `*.mito.zip` y `*.mito.json` en `import/` (no en `profiles/`,
+donde cada `*.json` sería un profile). Al montar el gestor, los no ofrecidos (registro
+core/state/bundled-imports.json por nombre de archivo y SHA-256) cuyo nombre
+(`<nombre>.mito.*`, validado con identifier) no existe como profile se presentan en
+BundledImportsDialog. Aceptar o rechazar los marca como ofrecidos; aceptar encola
+`import-profile` de uno en uno (operation_done lanza el siguiente), con la revisión,
+ensure_catalogs y confirmaciones de siempre. Otro archivo con el mismo nombre pero
+distinto contenido se vuelve a ofrecer. `import/` está en .gitignore.
 
 ### Repositorio de profiles
 

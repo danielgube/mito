@@ -7,6 +7,9 @@ core/staging/
 core/state/
 logs/
 home/
+# Configuración local de cada instancia: puede contener proxies, portales y URLs
+# internas. Un clon nuevo la regenera con la configuración pública de la release.
+config.properties
 profiles/
 workspaces/
 *.lnk
@@ -21,4 +24,6 @@ update/
 core/profile-apps/
 
 exports/
+# Profiles exportados que acompañan a una distribución (pueden ser internos).
+import/
 pocketools/

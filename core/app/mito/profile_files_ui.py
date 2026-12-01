@@ -68,13 +68,15 @@ def credentials_text(count):
 class FileRow(Horizontal):
     def __init__(self, entry, size, found=0):
         super().__init__(classes='file-row')
-        self.entry, self.size, self.found = entry, size, found
+        # `size` es una propiedad de sólo lectura de todo Widget de Textual: asignarla
+        # cerraba MITO al abrir el diálogo con filas.
+        self.entry, self.size_text, self.found = entry, size, found
 
     def compose(self):
         from .profile_files import label
         yield Static(label(self.entry), classes='file-label', markup=False)
         yield Static(credentials_text(self.found), classes='file-credentials', markup=False)
-        yield Static(self.size, classes='file-size', markup=False)
+        yield Static(self.size_text, classes='file-size', markup=False)
         checkbox = Checkbox(tr('Sanitizar'), value=bool(self.entry.get('sanitize')), classes='file-sanitize')
         checkbox.tooltip = tr('Al exportar, sustituye usuarios, contraseñas y tokens por XXX. El archivo del profile no cambia.')
         yield checkbox

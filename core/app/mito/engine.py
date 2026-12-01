@@ -16,6 +16,41 @@ from .diagnostics import step
 from . import operation
 
 
+JAVA_TRUST = '-Djavax.net.ssl.trustStoreType=Windows-ROOT'
+
+# Variables de MITO que los valores de env (globales y de profile) pueden referenciar
+# como %NOMBRE%. Sólo rutas y nombres que MITO calcula para cada entorno: nada del
+# host ni de otras variables, para que el resultado no dependa de dónde se abra.
+REFERENCES = ('MITO_ROOT', 'MITO_WORKSPACE', 'MITO_PROFILE', 'HOME', 'USERPROFILE',
+              'APPDATA', 'LOCALAPPDATA', 'TEMP', 'TMP')
+
+
+def expand_references(value, context):
+    """Sustituye %MITO_ROOT% y el resto de REFERENCES (sin distinguir mayúsculas) por
+    su valor en context; cualquier otro %TEXTO% queda literal."""
+    import re
+    def replace(match):
+        name = match.group(1).upper()
+        return context[name] if name in REFERENCES and name in context else match.group(0)
+    return re.sub(r'%([A-Za-z_]+)%', replace, value)
+
+
+def java_tool_options(home, current=''):
+    """Opciones que toda JVM lanzada por MITO recibe delante de las existentes.
+
+    Java en Windows obtiene user.home de la carpeta del perfil e ignora USERPROFILE,
+    así que sin -Duser.home Maven, Gradle o un IDE escribirían en el home del host.
+    Windows-ROOT hace que Java confíe en las mismas CA que Windows (incluidas las de
+    un proxy con inspección TLS) en lugar de su cacerts. Van delante: una propiedad
+    repetida en `current` o en la línea de comandos prevalece, de modo que un profile
+    vuelve al cacerts del JDK con -Djavax.net.ssl.trustStoreType=PKCS12."""
+    home = str(home)
+    # JDK 9+ admite comillas en JAVA_TOOL_OPTIONS; sin espacios no hacen falta.
+    user_home = f'"-Duser.home={home}"' if ' ' in home else f'-Duser.home={home}'
+    current = current.strip()
+    return ' '.join(filter(None, (user_home, JAVA_TRUST, current)))
+
+
 def move_whole(source, target, *, wait=0.0, sleep=time.sleep, clock=time.monotonic, outcome=None):
     """Move an extracted tree with one rename when nothing has to be merged.
 
@@ -95,6 +130,9 @@ class Engine:
         if len(set(result['apps'])) != len(result['apps']):
             raise YitoError(tr('apps contiene instalaciones repetidas'))
         result['env'] = self.validate_env(result.get('env', {}))
+        if 'trust' in result:
+            from .trust import normalize
+            result['trust'] = normalize(result['trust'])
         inside(self.root / 'workspaces', result['workspace'])
         return result
 
@@ -186,6 +224,18 @@ class Engine:
             from .terminal import prepare
             prepare(self)
         return name
+
+    def ensure_default_config(self):
+        """config.properties no se versiona (puede contener proxies, portales y URLs
+        internas). Una instancia sin él, como un clon nuevo del repositorio, recibe la
+        misma configuración pública que incluye el ZIP de release. Nunca se sobrescribe."""
+        from .release import DEFAULT_CONFIG
+        try:
+            with (self.root / 'config.properties').open('x', encoding='utf-8', newline='\n') as file:
+                file.write(DEFAULT_CONFIG)
+        except FileExistsError:
+            return False
+        return True
 
     def ensure_default_profile(self):
         """Una instancia sin profiles (checkout del fuente o profiles/ vacío) recibe
@@ -611,13 +661,16 @@ class Engine:
             variables.extend(component_vars)
         overrides = {key.upper(): value for key, value in self.global_env().items()}
         overrides.update({key.upper(): value for key, value in data['env'].items()})
+        context = self.context_variables(profile)
         for key, value in overrides.items():
             key = key.upper()
             for existing in list(env):
                 if existing.upper() == key:
                     del env[existing]
-            env[key] = value
+            env[key] = expand_references(value, context)
             variables.append(key)
+        env['JAVA_TOOL_OPTIONS'] = java_tool_options(home, env.pop('JAVA_TOOL_OPTIONS', ''))
+        variables.append('JAVA_TOOL_OPTIONS')
         env['MITO_ACTIVE_VARS'] = ';'.join(dict.fromkeys(variables))
         shim_dir = self.root / 'core/state/shims' / identifier(profile)
         self._write_shims(data, profile, shim_dir)
@@ -646,6 +699,11 @@ class Engine:
                     path.write_text(content, encoding='utf-8')
         write_json(registry, sorted(wanted))
 
+    def selected_matches(self, data, app):
+        """Instalaciones activas del profile que corresponden a app (ID, bucket/app o app)."""
+        return [key for key, lock in self.selected(data).items()
+                if key == app or lock['key'] == app or lock['key'].split('/')[1] == app]
+
     def launch(self, profile, app=None, binary=None, arguments=(), new_terminal=False,
                coupled=False, owned=False, shortcut=None):
         if shortcut is not None and binary:
@@ -656,7 +714,7 @@ class Engine:
         workspace.mkdir(parents=True, exist_ok=True)
         if app:
             selected = self.selected(data)
-            matches = [key for key, lock in selected.items() if key == app or lock['key'] == app or lock['key'].split('/')[1] == app]
+            matches = self.selected_matches(data, app)
             if len(matches) != 1:
                 raise YitoError(tr('{p0} no está seleccionado en {p2}', p0=(app), p2=(profile)))
             lock = selected[matches[0]]

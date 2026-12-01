@@ -17,6 +17,20 @@ def pause_owned_exit(exit_code):
         pass
 
 
+def show_windowless_error(message):
+    """Sin consola (pythonw: accesos del escritorio, «Abrir con», protocolos) muestra
+    el error en una ventana de Windows; con consola no hace nada y devuelve False."""
+    if sys.stderr is not None:
+        return False
+    try:
+        import ctypes
+        # MB_ICONWARNING | MB_SETFOREGROUND | MB_TOPMOST
+        ctypes.windll.user32.MessageBoxW(None, str(message), 'MITO', 0x30 | 0x10000 | 0x40000)
+    except (AttributeError, OSError):
+        return False
+    return True
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(prog='mito', description='Tu entorno de desarrollo en una carpeta')
     commands = parser.add_subparsers(dest='command')
@@ -63,12 +77,17 @@ def main(argv=None):
     export = profiles.add_parser('export')
     export.add_argument('name')
     export.add_argument('output')
+    export.add_argument('--include', action='append', default=[], metavar='BUCKET/APP',
+                        help='Componente instalado pero desactivado que también viaja (se instala sin activar)')
     imp_profile = profiles.add_parser('import')
     imp_profile.add_argument('source')
     imp_profile.add_argument('--name', required=True)
     profiles.add_parser('list')
     show = profiles.add_parser('show')
     show.add_argument('name')
+    trust = commands.add_parser('trust', help='Comprobar los sitios de confianza de un profile e instalar raíces')
+    trust.add_argument('action', choices=['check', 'install'])
+    trust.add_argument('--profile', required=True)
     install = commands.add_parser('install')
     install.add_argument('app')
     install.add_argument('--profile')
@@ -101,8 +120,8 @@ def main(argv=None):
     app_link.add_argument('--shortcut')
     app_link.add_argument('--coupled', action='store_true')
     app_link.add_argument('arguments', nargs='*')
-    link = commands.add_parser('shortcut', help='Acceso a MITO en el escritorio')
-    link.add_argument('--profile', required=True)
+    link = commands.add_parser('shortcut', help='Acceso a MITO en el escritorio (sin --profile: abre el último profile elegido)')
+    link.add_argument('--profile')
     link.add_argument('--badge')
     link.add_argument('--color')
     release = commands.add_parser('release', help='Incrementar versión y publicar en GitHub')
@@ -153,8 +172,15 @@ def main(argv=None):
             resume(root)
         engine.initialize()
         if args.command in (None, 'ui', 'start'):
+            # config.properties no se versiona: un clon nuevo recibe la configuración pública.
+            engine.ensure_default_config()
             # Nunca se borra el último profile; sólo el primer arranque puede no tener ninguno.
             engine.ensure_default_profile()
+        # Primera ejecución de una instancia recién extraída: aún no tiene el registro
+        # de ubicación que crea la revisión de traslado. Las existentes ya lo tienen.
+        first_run = (args.command in (None, 'ui', 'start')
+                     and not (root / 'core/state/instance.json').exists()
+                     and (root / 'core/tools/windows-terminal/WindowsTerminal.exe').is_file())
         if args.command != 'bootstrap':
             # Instancia movida o copiada: se repara una vez, antes de construir entornos.
             from .relocation import check as check_relocation, save_notice
@@ -170,6 +196,11 @@ def main(argv=None):
                 # Nunca impide arrancar; se reintenta en el siguiente arranque.
                 capture(root, exc, operation='relocation')
                 relocation_log(tr('No se pudo completar la revisión del traslado de MITO: {p1}', p1=exc))
+            if first_run:
+                # Un acceso «MITO» sin profile fijo: abre el último profile elegido.
+                from .shortcuts import first_run_link
+                with mutation(root):
+                    first_run_link(engine, relocation_log)
             if messages:
                 # La UI puede ejecutarse en otro proceso (start → Terminal): la lee al abrirse.
                 save_notice(root, messages)
@@ -253,7 +284,7 @@ def main(argv=None):
                 print(f'Profile eliminado: {args.name}')
             elif args.action == 'export':
                 from .profile_transfer import export_profile
-                print(export_profile(engine, args.name, args.output))
+                print(export_profile(engine, args.name, args.output, include=args.include))
             elif args.action == 'import':
                 from .profile_transfer import import_profile
                 def ask(lines):
@@ -262,17 +293,25 @@ def main(argv=None):
                         return input('¿Continuar? [s/N] ').strip().lower() == 's'
                     except (EOFError, KeyboardInterrupt):
                         return False
-                def review(records, items=None):
+                def review(records, items=None, env=(), trust=(), inactive=()):
                     lines = [f'{r["key"]} {r["version"]}' + (' (retenida)' if r.get('pinned') else '')
+                             + (' (sin activar)' if r['key'] in inactive else '')
                              for r in records.values()]
                     states = {'new': 'nuevo', 'same': 'idéntico, se omite', 'different': 'ya existe con otro contenido'}
                     if items:
                         lines.append('Archivos de configuración:')
                         lines += [f'  {item["target"]} · ' + ('propio del nuevo profile' if item['own'] else states[item['state']])
                                   for item in items]
+                    if env:
+                        notes = {'secret': ' · credencial: pon tu valor después', 'local': ' · ruta local del origen: revísala'}
+                        lines.append('Variables del profile:')
+                        lines += [f'  {key}={value}{notes.get(state, "")}' for key, value, state in env]
+                    if trust:
+                        lines.append(f'Sitios de confianza (comprueba con: mito.cmd trust check --profile {args.name}):')
+                        lines += [f'  {url}' for url in trust]
                     if not ask(lines):
                         return False
-                    if items is None:
+                    if not items:
                         return True
                     # Archivo a archivo, nunca en bloque.
                     return [item['target'] for item in items if not item['own'] and item['state'] == 'different'
@@ -295,6 +334,32 @@ def main(argv=None):
         elif args.command == 'terminal':
             from .terminal import launch
             return launch(engine, args.profile, args.type)
+        elif args.command == 'trust':
+            from .trust import check, install, urls
+            states = {'trusted': 'de confianza', 'untrusted': 'CA desconocida, raíz instalable',
+                      'incomplete': 'CA desconocida, el servidor no envía la raíz', 'error': 'no se pudo comprobar'}
+            pending = 0
+            for url in urls(engine.profile(args.profile)):
+                result = check(root, url)
+                print(f'{url} · {states[result.state]}' + (f' · {result.message}' if result.message else ''))
+                certificate = result.root
+                if certificate is None:
+                    pending += result.state != 'trusted'
+                    continue
+                print(f'  Raíz: {certificate.subject} · caduca {certificate.expires} · SHA-256 {certificate.sha256}')
+                if args.action != 'install':
+                    pending += 1
+                    continue
+                try:
+                    answer = input('  ¿Instalarla para tu usuario? Windows pedirá confirmación [s/N] ').strip().lower()
+                except (EOFError, KeyboardInterrupt):
+                    answer = ''
+                if answer == 's':
+                    install(root, url, certificate)
+                    print('  Instalada.')
+                else:
+                    pending += 1
+            return 1 if pending else 0
         elif args.command == 'pocketool-run':
             from .pocketool_execution import decoded_arguments, execute, launch
             arguments = decoded_arguments(args.arguments64) if args.arguments64 else (
@@ -305,6 +370,16 @@ def main(argv=None):
                 return result
             return launch(engine, args.profile, args.package, args.entry, arguments)
         elif args.command == 'run':
+            if args.app and not engine.selected_matches(engine.profile(args.profile), args.app):
+                # Acceso, «Abrir con» o protocolo de un componente desactivado después:
+                # sin consola (pythonw) el error se perdería, así que se muestra en ventana.
+                from .i18n import Translator
+                message = Translator.from_root(root)(
+                    '{p1} está desactivado en el profile {p2}. Actívalo en MITO (Inicio) para usar este acceso.',
+                    p1=args.app, p2=args.profile)
+                if not show_windowless_error(message):
+                    print(f'MITO: {message}', file=sys.stderr)
+                return 1
             if not args.bin:
                 from .network import intercept
                 intercept(engine.root, engine.environment(args.profile))
@@ -339,7 +414,9 @@ def main(argv=None):
         return 0
     except (YitoError, OSError, ValueError) as exc:
         capture(root, exc, operation='cli.' + (args.command or 'ui'))
-        print(f'MITO: {exc}', file=sys.stderr)
+        # Accesos, «Abrir con» y protocolos lanzan `run` con pythonw: sin ventana.
+        if not (args.command == 'run' and show_windowless_error(f'MITO: {exc}')):
+            print(f'MITO: {exc}', file=sys.stderr)
         if getattr(args, 'owned', False):
             pause_owned_exit(1)
         return 1

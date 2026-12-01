@@ -42,7 +42,7 @@ Si el arranque falla, conserva `logs\mito.log` y sus copias `.1`, `.2`
 y `.3`: el diagnóstico comienza en PowerShell, antes de instalar Python. Las nuevas
 distribuciones envían informes de error a PostHog; puedes desactivarlo con
 `posthog.enabled=false` sin perder el log local. Consulta los límites y datos
-recogidos en el [manual](MANUAL.md#logs-locales-y-envío-de-errores-a-posthog).
+recogidos en el [manual](MANUAL.md#22-diagnóstico-logs-y-envío-de-errores).
 
 ## Hecho para durar
 

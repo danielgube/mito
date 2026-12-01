@@ -248,6 +248,44 @@ class ShortcutTests(unittest.TestCase):
         self.assertEqual(commandline[-3:],['ui','--profile','test'])
         self.assertNotIn('shell',commandline)
 
+    def test_manager_shortcut_without_profile_and_first_run_once(self):
+        from mito.shortcuts import FIRST_RUN_MARKER, first_run_link, mito_link
+        from mito.storage import read_json
+        terminal = self.root/'core/tools/windows-terminal/WindowsTerminal.exe'
+        terminal.parent.mkdir(parents=True)
+        terminal.touch()
+        desktop = self.root/'desktop'
+        with patch('mito.shortcuts.desktop_path', return_value=desktop), \
+                patch('mito.terminal_branding.ensure_branded_executable', return_value=terminal), \
+                patch('mito.shortcuts.write_link') as write:
+            path = mito_link(self.engine, None)
+            # Sin --profile: el gestor abre el último profile seleccionado.
+            self.assertEqual(path.name, 'MITO.lnk')
+            self.assertEqual(write.call_args.args[1][-1], 'ui')
+            registry = read_json(self.root/'core/state/mito-shortcuts/_manager.json')
+            self.assertIsNone(registry['profile'])
+            write.reset_mock()
+            logs = []
+            self.assertEqual(first_run_link(self.engine, logs.append).name, 'MITO.lnk')
+            self.assertTrue((self.root/FIRST_RUN_MARKER).is_file())
+            # Una sola vez: aunque el usuario lo borre, no se vuelve a crear.
+            self.assertIsNone(first_run_link(self.engine, logs.append))
+            self.assertEqual(write.call_count, 1)
+        # Al mover la instancia, el acceso sin profile se reescribe igual.
+        from mito.relocation import relink_manager
+        with patch('mito.terminal_branding.ensure_branded_executable', return_value=terminal), \
+                patch('mito.shortcuts.write_link') as write:
+            relink_manager(self.engine, desktop/'MITO.lnk', registry)
+        self.assertEqual(write.call_args.args[1][-1], 'ui')
+
+    def test_first_run_shortcut_failure_never_blocks_and_is_not_retried(self):
+        from mito.shortcuts import FIRST_RUN_MARKER, first_run_link
+        logs = []
+        with patch('mito.shortcuts.mito_link', side_effect=OSError('desktop')):
+            self.assertIsNone(first_run_link(self.engine, logs.append))
+        self.assertTrue((self.root/FIRST_RUN_MARKER).is_file())
+        self.assertTrue(any('desktop' in line for line in logs))
+
     def test_delete_profile_preserves_data_and_last_profile(self):
         self.engine.create_profile('second')
         workspace = self.root/'workspaces/second/keep.txt'
