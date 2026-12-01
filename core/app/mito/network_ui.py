@@ -51,6 +51,90 @@ class NetworkSetupDialog(ModalScreen):
         self.dismiss(event.button.id == 'network-setup-save')
 
 
+def summary_text(info):
+    """Plain text for NetworkInfoDialog; empty fields are omitted."""
+    lines = [tr('Equipo: {p0}', p0=info['host'])]
+    lines.append(tr('Ruta: proxy {p0}', p0=info['proxy']) if info['proxy'] else tr('Ruta: conexión directa, sin proxy'))
+    if info.get('configured'):
+        lines.append(tr('La ruta de MITO está fijada en config.properties.'))
+    system = info.get('system')
+    lines.append(tr('Windows usaría: proxy {p0} ({p1})', p0=system['url'], p1=source_label(system['source']))
+                 if system else tr('Windows usaría: conexión directa'))
+    times = info['latency']
+    if times:
+        lines.append(tr('Respuesta de {p0}: {p1} ms (mín. {p2}, máx. {p3}; {p4} intentos)',
+                        p0=info['url'], p1=round(sum(times) / len(times)), p2=min(times), p3=max(times), p4=len(times)))
+    else:
+        lines.append(tr('Respuesta de {p0}: sin respuesta', p0=info['url']))
+    if not info['adapters']:
+        lines += ['', tr('No se pudo leer la información de los adaptadores de red.')]
+    for adapter in info['adapters']:
+        lines += ['', f"{adapter.get('alias', '')} · {adapter.get('description', '')}"]
+        for label, key in (('IPv4', 'ipv4'), ('IPv6', 'ipv6'), (tr('Puerta de enlace'), 'gateway'), ('DNS', 'dns')):
+            if adapter.get(key):
+                lines.append(f'  {label}: ' + ', '.join(adapter[key]))
+        for label, key in (('MAC', 'mac'), (tr('Velocidad'), 'speed')):
+            if adapter.get(key):
+                lines.append(f'  {label}: {adapter[key]}')
+    return '\n'.join(lines)
+
+
+class NetworkInfoDialog(ModalScreen):
+    """Read-only summary of the working connection: adapters, route and response time."""
+    BINDINGS = [('escape', 'close', 'Cerrar')]
+    DEFAULT_CSS = """
+    NetworkInfoDialog { align: center middle; background: #00000088; }
+    #network-info { width: 90%; max-width: 100; height: auto; max-height: 90%; padding: 1 2; border: round #b5dc64; background: #153429; }
+    #network-info-body { height: auto; max-height: 30; overflow-y: auto; }
+    #network-info Button.network-info-refresh { margin-top: 1; width: 100%; }
+    """
+
+    def __init__(self, root):
+        super().__init__()
+        self.root = root
+
+    def compose(self):
+        from .dialog_header import DialogHeader
+        from textual.containers import VerticalScroll
+        with Vertical(id='network-info'):
+            yield DialogHeader(tr('INTERNET ACCESIBLE'), 'network-info-close')
+            with VerticalScroll(id='network-info-body'):
+                yield Static(tr('Recopilando información de red…'), id='network-info-text', markup=False)
+            yield Button(tr('Volver a medir'), id='network-info-refresh', classes='network-info-refresh', disabled=True)
+
+    def on_mount(self):
+        self.collect()
+
+    @work(thread=True, exclusive=True, exit_on_error=False)
+    def collect(self):
+        from .network import summary
+        try:
+            text = summary_text(summary(self.root))
+        except Exception as exc:
+            from .error_tracking import capture
+            capture(self.root, exc, operation='network.summary')
+            text = tr('No se pudo obtener la información de red: {p0}', p0=exc)
+        self.app.call_from_thread(self.show, text)
+
+    def show(self, text):
+        if not self.is_mounted:
+            return
+        self.query_one('#network-info-text', Static).update(text)
+        self.query_one('#network-info-refresh', Button).disabled = False
+
+    def action_close(self):
+        self.dismiss()
+
+    def on_button_pressed(self, event):
+        event.stop()
+        if event.button.id == 'network-info-close':
+            self.action_close()
+        elif event.button.id == 'network-info-refresh':
+            event.button.disabled = True
+            self.query_one('#network-info-text', Static).update(tr('Recopilando información de red…'))
+            self.collect()
+
+
 class ProxyDialog(ModalScreen):
     BINDINGS = [('escape', 'cancel', 'Cancelar')]
     DEFAULT_CSS = """

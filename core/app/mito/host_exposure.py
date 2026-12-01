@@ -3,7 +3,8 @@
 Inverse of host_data: an application started directly by the host (autostart,
 file associations, another program) finds the data it uses inside MITO. Only
 data is shared; the profile environment is not applied. Candidates are generic:
-folders of home/AppData whose name contains a declared executable name.
+folders of home/AppData, at <app> or <vendor>/<app> depth, whose name contains a
+declared executable name as whole words.
 Existing host folders are renamed aside, never deleted, and restored on unlink.
 """
 import os
@@ -11,7 +12,7 @@ from pathlib import Path
 import subprocess
 import time
 
-from .host_data import KINDS, destination, host_folder
+from .host_data import KINDS, destination, folders, host_folder, tokens
 from .i18n import tr
 from .storage import YitoError, mutation, read_json, write_json
 
@@ -52,7 +53,7 @@ def junction_target(link):
 
 def words(engine, lock):
     names = {Path(executable).stem.casefold() for _, executable, _ in engine.application_entries(lock)}
-    return sorted(name for name in names if len(name) >= 3)
+    return sorted(tokens(name) for name in names if len(name) >= 3 and tokens(name))
 
 
 def candidates(engine, lock):
@@ -63,22 +64,8 @@ def candidates(engine, lock):
         return found
     for kind, folder in KINDS.items():
         base = engine.root/'home/AppData'/folder
-        if not base.is_dir():
-            continue
-        for directory, children, _ in os.walk(base, followlinks=False):
-            descend = []
-            for name in sorted(children, key=str.casefold):
-                path = Path(directory)/name
-                try:
-                    if path.is_junction() or path.is_symlink():
-                        continue
-                except OSError:
-                    continue
-                if any(word in name.casefold() for word in names):
-                    found.append((kind, str(path.relative_to(base))))
-                else:
-                    descend.append(name)
-            children[:] = descend
+        if base.is_dir():
+            found += [(kind, str(path.relative_to(base))) for path in folders(base, names)]
     return found
 
 

@@ -33,15 +33,23 @@ try {
     function warn { param([string]$Message) Write-Output "Aviso: $Message" }
     function error { param([string]$Message) throw $Message }
     function abort { param([string]$Message) throw $Message }
+    function ensure {
+        param([string]$Dir)
+        if (!(Test-Path -LiteralPath $Dir)) { New-Item -Path $Dir -ItemType Directory | Out-Null }
+        Convert-Path -LiteralPath $Dir
+    }
     # Like Scoop, the Expand-* helpers accept the archive by pipeline
     # (Get-Item ... | Expand-7zipArchive); FullName binds files and directories by
     # their complete path. Each piped archive is expanded in turn.
     function Invoke-MitoExpand {
-        param([string]$Kind, [string]$Name, [string]$Path, [string]$DestinationPath, [string]$ExtractDir, [bool]$Removal)
+        param([string]$Kind, [string]$Name, [string]$Path, [string]$DestinationPath, [string]$ExtractDir, [bool]$Removal, [string]$Switches)
         if (!$DestinationPath) { $DestinationPath = Split-Path $Path }
         $arguments = @('-B', '-I', '-m', 'mito.hooks')
         if ($Kind) { $arguments += $Kind }
-        & $context.python @arguments $context.root $dir $Path $DestinationPath $ExtractDir
+        $arguments += @($context.root, $dir, $Path, $DestinationPath, $ExtractDir)
+        # Windows PowerShell drops empty native arguments: only pass real switches.
+        if ($Switches) { $arguments += $Switches }
+        & $context.python @arguments
         if ($LASTEXITCODE -ne 0) { throw "$Name falló" }
         if ($Removal) { Remove-Item -LiteralPath $Path -Force }
     }
@@ -51,9 +59,10 @@ try {
             [Parameter(Mandatory=$true, Position=0, ValueFromPipeline=$true, ValueFromPipelineByPropertyName=$true)][Alias('FullName')][string]$Path,
             [Parameter(Position=1)][string]$DestinationPath,
             [string]$ExtractDir = '.',
+            [string]$Switches,
             [switch]$Removal
         )
-        process { Invoke-MitoExpand '' 'Expand-7zipArchive' $Path $DestinationPath $ExtractDir $Removal }
+        process { Invoke-MitoExpand '' 'Expand-7zipArchive' $Path $DestinationPath $ExtractDir $Removal $Switches }
     }
     function Expand-InnoArchive {
         [CmdletBinding()]
@@ -200,8 +209,9 @@ def run_script(root, key, manifest, payload, log, hook, script, *, file=None, ar
             raise YitoError(tr('{p0}: {hook} creó un enlace no gestionado: {p2}', p0=key, hook=hook, p2=path.name))
 
 
-def expand(root, payload, archive, destination, extract_dir='.'):
-    """Generic Scoop helper using MITO's validated extractor inside staging."""
+def expand(root, payload, archive, destination, extract_dir='.', switches=''):
+    """Generic Scoop helper using MITO's validated extractor inside staging.
+    switches only admits 7-Zip include/exclude filters."""
     from .archives import extract_7zip
     payload = payload.resolve()
     archive, destination = archive.resolve(), destination.resolve()
@@ -209,7 +219,7 @@ def expand(root, payload, archive, destination, extract_dir='.'):
         raise YitoError(tr('Expand-7zipArchive requiere rutas dentro del payload'))
     with tempfile.TemporaryDirectory(dir=payload.parent) as tmp:
         expanded = Path(tmp)
-        extract_7zip(archive, expanded, root)
+        extract_7zip(archive, expanded, root, switches=switches)
         source = inside(expanded, extract_dir)
         if not source.is_dir():
             raise YitoError(tr('Expand-7zipArchive: ExtractDir no encontrado'))
@@ -264,7 +274,7 @@ if __name__ == '__main__':
         elif arguments and arguments[0] == 'inno':
             expand_inno(*(Path(arg) for arg in arguments[1:5]), arguments[5])
         else:
-            expand(*(Path(arg) for arg in arguments[:4]), arguments[4])
+            expand(*(Path(arg) for arg in arguments[:4]), *arguments[4:6])
     except Exception as exc:
         print(str(exc), file=sys.stderr)
         sys.exit(1)

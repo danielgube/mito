@@ -63,6 +63,17 @@ class HostExposureTests(unittest.TestCase):
         self.assertNotIn(('data', 'Mattermost-linked'), found)
         os.rmdir(self.root/'home/AppData/Roaming/Mattermost-linked')
 
+    def test_candidates_match_whole_words_and_skip_deep_trees(self):
+        engine = StubEngine(self.root)
+        engine.application_entries = lambda lock: [('Opera', 'opera.exe', [])]
+        local = self.root/'home/AppData/Local'
+        (local/'npm-cache/_npx/hash/node_modules/rxjs/operators').mkdir(parents=True)
+        (local/'operators').mkdir(parents=True)
+        (local/'Vendor/Deep/Opera').mkdir(parents=True)
+        (self.root/'home/AppData/Roaming/Opera Software/Opera Stable').mkdir(parents=True)
+        found = host_exposure.candidates(engine, {'key': 'extras/opera'})
+        self.assertEqual(found, [('data', 'Opera Software')])
+
     def test_link_shares_mito_data_and_unlink_keeps_it(self):
         host = self.host['data']/'Mattermost'
         self.assertIsNone(host_exposure.link(self.engine, 'main/mattermost', 'data', 'Mattermost'))

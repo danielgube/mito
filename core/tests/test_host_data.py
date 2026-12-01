@@ -85,6 +85,15 @@ class HostDataTests(unittest.TestCase):
         nested.mkdir(parents=True)
         self.assertEqual(host_data.candidates(self.root, self.identity, 'data'), [folder, nested])
 
+    def test_search_matches_whole_words_and_skips_deep_trees(self):
+        folder = self.data()
+        (self.host/'npm-cache/_npx/hash/node_modules/rxjs/operators').mkdir(parents=True)
+        (self.host/'operators').mkdir()
+        (self.host/'Vendor/Deep/Opera').mkdir(parents=True)
+        self.assertEqual(host_data.candidates(self.root, self.identity, 'data'), [folder])
+        self.assertTrue(host_data.matches('Notepad++', [host_data.tokens('notepad++')]))
+        self.assertFalse(host_data.matches('Google', [host_data.tokens('go')]))
+
     def test_real_junction_unlink_and_application_removal_preserve_host(self):
         folder = self.data()
         for kind in ('data', 'cache'):

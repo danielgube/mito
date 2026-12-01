@@ -103,6 +103,68 @@
 - Regresiones en test_self_update.py (`-k wait_for_closed -k autostart_entries
   -k real_stop_processes`), no ejecutadas. No verificado en una actualización real.
 
+## Información de red desde «Internet accesible» (1 de diciembre)
+
+- Pulsar el botón de estado repite la comprobación; si hay Internet, abre
+  NetworkInfoDialog (sólo lectura): equipo, ruta (directa o proxy, resuelta igual
+  que opener(), incluida una clave vacía o no_proxy), tiempo de respuesta de
+  network.check_url (3 muestras: media, mín., máx.) y adaptadores activos con
+  IPv4/IPv6, puerta de enlace, DNS IPv4, MAC y velocidad (Get-NetIPConfiguration,
+  primero los que tienen puerta de enlace). «Volver a medir» repite la recogida.
+- Primer intento real: «No se pudo leer la información de los adaptadores». Causa:
+  `powershell -Command -` lee stdin línea a línea y descarta bloques multilínea
+  (salida vacía, código 0). system_proxy() tenía el mismo defecto desde antes:
+  devolvía siempre None, así que el diagnóstico de red nunca veía PAC/WPAD/manual.
+  Ambos usan ahora `powershell_json` (script como argumento, stderr con
+  errors='replace'). Verificado en el equipo del usuario llamando a summary():
+  adaptadores (GlobalProtect y Wi-Fi) y ruta correctos.
+- El diálogo distingue la ruta de MITO (y si está fijada por claves explícitas,
+  aunque vacías, en config.properties) de la que usaría Windows (PAC/WPAD/manual).
+  En el equipo del usuario: config.properties con http(s)_proxy vacíos y PAC de
+  Windows que resuelve DIRECT para la URL de comprobación con la VPN activa.
+- No consulta servicios externos (ni IP pública): sólo la URL de comprobación.
+  Si PowerShell falla, se indica que no se pudieron leer los adaptadores.
+- Claves nuevas en los 24 idiomas, incluida «Switch de 7-Zip no soportado», que
+  faltaba (test_i18n exige que todo tr() literal esté en los bundles).
+- Regresiones `-k test_summary_reports_route` y `-k test_online_network_button`;
+  sin ejecutar.
+
+## «En host»: candidatos por palabra completa y Cancelar (1 de diciembre)
+
+- Con extras/opera, «En host» ofrecía decenas de carpetas como
+  `Local\npm-cache\_npx\...\node_modules\rxjs\operators`: la búsqueda comparaba
+  subcadenas («opera» en «operators») y recorría todo el árbol de AppData.
+  Además, Cancelar sólo saltaba a la siguiente carpeta.
+- Ahora el nombre del ejecutable debe aparecer como palabras completas del nombre
+  de la carpeta (se separa por caracteres no alfanuméricos: «Opera Software» sí,
+  «operators» no). Sólo se buscan carpetas a profundidad <app> o <vendor>/<app>.
+  Cancelar en la confirmación detiene toda la operación.
+- La dirección inversa (aplicación del host: Host data/cache) tenía los mismos
+  defectos y además recorría el AppData real del host entero. Ahora ambas usan
+  `host_data.folders` (palabras completas, profundidad 2). Cancelar una carpeta
+  ofrecida deja de ofrecer las demás de ese tipo y no pregunta por la selección
+  manual; data y cache siguen siendo preguntas independientes al agregar.
+  Cancelar «Borrar y enlazar» sólo omite esa carpeta.
+- extras/opera es portable (persist `profile`): no escribe en AppData y «En host»
+  no tiene nada que enlazar. El aviso sin candidatos lo explica ahora (persist
+  junto al programa no necesita enlace); clave actualizada en los 24 idiomas.
+- `entries` (detección de junctions sin registrar) usa la misma comparación por
+  palabras, pero sigue recorriendo el AppData de MITO sin límite de profundidad.
+- Regresiones `-k test_candidates_match_whole_words`, `-k test_search_matches_whole_words`
+  y `-k test_cancel_stops_offering`; sin ejecutar.
+
+## Helper ensure y Expand-7zipArchive -Switches (1 de diciembre)
+
+- extras/opera 141.0.6089.33 falló: su installer.script llama a `ensure` (helper de
+  Scoop) y después a `Expand-7zipArchive ... -Switches '-x!*_list -xr!unins*' -Removal`.
+- El runner define `ensure` como Scoop (crea la carpeta si falta y devuelve su ruta).
+- Expand-7zipArchive acepta `-Switches`, pero sólo filtros de inclusión/exclusión de
+  7-Zip (`-x!`, `-xr!`, `-i!`, `-ir!`, con `-`/`0` opcional); listas `@`, `-o`, `-p` u
+  otros switches fallan. La validación previa del listado sigue cubriendo todo el
+  archivo, incluidas las entradas excluidas. Genérico, sin excepciones por componente.
+- Regresión `-k test_7zip_switches` y `-k test_installer_runner_exposes`; sin ejecutar.
+  Pendiente instalación real de extras/opera.
+
 ## Helpers Expand-* por tubería (25 de noviembre)
 
 - extras/antigravity 2.35.1 falló a otro usuario (sin log local). Su installer.script

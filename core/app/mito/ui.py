@@ -1204,7 +1204,10 @@ class YitoApp(App):
         variant = 'default' if online else 'error'
         if button.variant != variant:
             button.variant = variant
-        if prompt and not online and local and network:
+        if prompt and online:
+            from .network_ui import NetworkInfoDialog
+            self.push_screen(NetworkInfoDialog(self.engine.root))
+        elif prompt and not online and local and network:
             button.label = tr('Diagnosticando la red…')
             self.diagnose_network()
         elif prompt and not online:
@@ -1921,17 +1924,23 @@ class YitoApp(App):
         return await self.push_screen_wait(HostDataConfirm(message, label))
 
     def offer_host_data(self, identity, kind, folder):
+        """Return False when the user cancels the offer itself, to stop the search."""
         from .host_data import plan, link
         path, folder, _ = plan(self.engine.root, kind, folder)
         label = tr('Host data') if kind == 'data' else tr('Host cache')
         if not self.call_from_thread(self.confirm_host_data,
                 tr('{p0}: ¿crear un enlace?\nHost: {p2}\nMITO: {p4}\nCompartido por todos los profiles. La aplicación podrá modificar los datos del host. Cierra la aplicación antes de enlazar.', p0=(label), p2=(folder), p4=(path))):
-            return
+            return False
         replace = path.exists() and not (path.is_junction() and path.resolve() == folder)
         if replace and not self.call_from_thread(self.confirm_host_data,
                 tr('La carpeta {p1} ya existe y ha de ser borrada para generar el enlace.\nSe perderá su contenido local en MITO.', p1=(path)), tr('Borrar y enlazar')):
-            return
+            return True  # Only this folder is skipped.
         link(self.engine.root, identity, kind, folder, replace=replace)
+        return True
+
+    def offer_host_folders(self, identity, kind, found):
+        """Offer each candidate; Cancel stops this kind. Return False if cancelled."""
+        return all(self.offer_host_data(identity, kind, folder) for folder in found)
 
     async def confirm_import(self, name, records, items=()):
         from .profile_transfer_ui import ImportReviewDialog
@@ -1980,8 +1989,7 @@ class YitoApp(App):
                     for kind in ('data', 'cache'):
                         if not entries(self.engine.root, identity, kind):
                             log(tr('Buscando carpetas del host: {p1}…', p1=(kind)))
-                            for folder in candidates(self.engine.root, identity, kind):
-                                self.offer_host_data(identity, kind, folder)
+                            self.offer_host_folders(identity, kind, candidates(self.engine.root, identity, kind))
             elif action in ('host-cache', 'host-data'):
                 from .host_data import entries, unlink, choose_folder, candidates
                 kind = action[5:]
@@ -1994,9 +2002,8 @@ class YitoApp(App):
                 else:
                     log(tr('Buscando carpetas del host: {p1}…', p1=(kind)))
                     found = candidates(self.engine.root, target, kind)
-                    for folder in found:
-                        self.offer_host_data(target, kind, folder)
-                    if not entries(self.engine.root, target, kind):
+                    # Cancelling an offer ends the operation: no manual picker either.
+                    if self.offer_host_folders(target, kind, found) and not entries(self.engine.root, target, kind):
                         manual = not found or self.call_from_thread(self.confirm_host_data,
                             tr('¿Seleccionar otra carpeta del host manualmente?'), tr('Seleccionar'))
                         if manual:
@@ -2018,12 +2025,12 @@ class YitoApp(App):
                 else:
                     found = exposure.candidates(self.engine, self.engine.installed()[target])
                     if not found:
-                        log(tr('No hay carpetas en el AppData de MITO que coincidan con el ejecutable. Abre antes la aplicación desde MITO.'))
+                        log(tr('No hay datos en el AppData de MITO para este ejecutable. Si la aplicación guarda sus datos junto al programa (persist), no necesita enlace en el host; si no, ábrela antes desde MITO.'))
                     for kind, relative in found:
                         source, host = exposure.plan(self.engine.root, kind, relative)
                         if not self.call_from_thread(self.confirm_host_data,
                                 tr('{p0} en el host: ¿crear un enlace?\nHost: {p2}\nMITO: {p4}\nSi la aplicación arranca fuera de MITO (inicio automático, asociaciones) usará estos datos, pero no el entorno del profile. Cierra la aplicación antes de enlazar.', p0=(exposure.KINDS[kind]), p2=(host), p4=(source))):
-                            continue
+                            break  # Cancelar detiene toda la operación, no sólo esta carpeta.
                         aside = (host.exists() or host.is_junction()) and not exposure.points_to(host, source)
                         if aside and not self.call_from_thread(self.confirm_host_data,
                                 tr('La carpeta del host {p1} ya existe. Se renombrará a {p3} y se restaurará al desenlazar.', p1=(host), p3=(exposure.backup_path(host).name)), tr('Apartar y enlazar')):

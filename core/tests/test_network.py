@@ -150,3 +150,45 @@ class NetworkTests(unittest.TestCase):
             intercept(self.root)
             network.authenticate.assert_called_once_with('test','secret')
             self.assertEqual(credentials,{})
+
+    def test_summary_reports_route_latency_and_normalized_adapters(self):
+        from types import SimpleNamespace
+        from mito import network as module
+        self.config('https_proxy=http://proxy.example:8080\nno_proxy=localhost')
+        single = {'alias': 'Wi-Fi', 'description': 'WLAN', 'ipv4': '192.168.1.5/24', 'ipv6': None,
+                  'gateway': '192.168.1.1', 'dns': ['1.1.1.1'], 'mac': 'AA', 'speed': '300 Mbps'}
+        run = lambda *args, **kwargs: SimpleNamespace(returncode=0, stdout=json.dumps(single))
+        network = Network(self.root)
+        # A failed sample reads only its start time.
+        ticks = iter([0.0, 0.010, 1.0, 2.0, 2.020])
+        with patch.object(Network, 'check', side_effect=[True, False, True]):
+            self.assertEqual(module.latency(network, clock=lambda: next(ticks)), [10, 20])
+        with patch.object(Network, 'check', return_value=True):
+            info = module.summary(self.root, network, run=run)
+        self.assertEqual(info['proxy'], 'http://proxy.example:8080')
+        self.assertTrue(info['configured'])
+        self.assertIsNone(info['system'])  # The fake output carries no proxy URL.
+        self.assertEqual(len(info['latency']), 3)
+        self.assertEqual(info['adapters'], [dict(single, ipv4=['192.168.1.5/24'], ipv6=[], gateway=['192.168.1.1'])])
+        # An explicit empty key suppresses the inherited proxy, as for downloads.
+        self.config('https_proxy=')
+        with patch.object(Network, 'check', return_value=False):
+            info = module.summary(self.root, Network(self.root), run=lambda *a, **k: SimpleNamespace(returncode=1, stdout=''))
+        self.assertEqual((info['proxy'], info['latency'], info['adapters']), ('', [], []))
+
+    def test_powershell_scripts_go_as_argument_not_stdin(self):
+        # '-Command -' drops multi-line blocks silently (empty output, exit code 0).
+        from types import SimpleNamespace
+        from mito import network as module
+        calls = []
+        def run(args, **kwargs):
+            calls.append((args, kwargs))
+            return SimpleNamespace(returncode=0, stdout='{"url":"http://proxy.example:8080","source":"pac","override":""}')
+        with patch('os.name', 'nt'):
+            self.assertEqual(module.system_proxy('https://check.example/', run)['url'], 'http://proxy.example:8080')
+            module.adapters(run)
+        for args, kwargs in calls:
+            self.assertNotEqual(args[-1], '-')
+            self.assertIn('ConvertTo-Json', args[-1])
+            self.assertNotIn('input', kwargs)
+            self.assertEqual(kwargs['errors'], 'replace')

@@ -495,6 +495,17 @@ class EngineTests(unittest.TestCase):
         # All Expand-* helpers share Invoke-MitoExpand, which runs `python -m mito.hooks <kind>`.
         self.assertIn("@('-B', '-I', '-m', 'mito.hooks')", SCRIPT)
         self.assertIn("Invoke-MitoExpand 'inno' 'Expand-InnoArchive'", SCRIPT)
+        # Scoop's ensure and Expand-7zipArchive -Switches (only include/exclude filters).
+        self.assertIn('function ensure', SCRIPT)
+        self.assertIn('[string]$Switches', SCRIPT)
+
+    def test_7zip_switches_only_admit_include_exclude_filters(self):
+        from mito.archives import filter_switches
+        self.assertEqual(filter_switches("-x!*_list -xr!unins*"), ['-x!*_list', '-xr!unins*'])
+        self.assertEqual(filter_switches(''), [])
+        for switches in ('-o..\\outside', '-p secret', '-snl', '-x@list.txt', 'file.txt'):
+            with self.subTest(switches=switches), self.assertRaises(YitoError):
+                filter_switches(switches)
 
     def test_installer_unsupported_fields_and_malformed_scripts_fail_before_download(self):
         for installer in (True, False, 'setup.exe', [], {'file':'setup.exe'},

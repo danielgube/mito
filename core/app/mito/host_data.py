@@ -4,6 +4,7 @@ import ctypes
 import json
 import os
 from pathlib import Path
+import re
 import subprocess
 import uuid
 
@@ -21,26 +22,56 @@ def host_folder(kind):
     return Path(folder.value)
 
 
-def candidates(root, identity, kind):
-    from .host_apps import target
-    executable = target(root, identity).resolve()
-    word = executable.stem.casefold()
+# AppData data lives at <app> or <vendor>/<app>. Deeper folders are caches and
+# dependency trees (npm-cache/.../node_modules) that are never offered.
+DEPTH = 2
+
+
+def tokens(value):
+    return tuple(part for part in re.split(r'[^0-9a-z]+', str(value).casefold()) if part)
+
+
+def matches(name, words):
+    """Whole-word match: 'Opera Software' matches opera, 'operators' does not."""
+    parts = tokens(name)
+    return any(parts[i:i + len(word)] == word for word in words for i in range(len(parts)))
+
+
+def folders(base, words):
+    """Real folders of base, up to DEPTH, named after one of words (token tuples).
+    A matching folder is returned whole and not searched further."""
     found = []
-    for directory, names, _ in os.walk(host_folder(kind), followlinks=False):
+    for directory, children, _ in os.walk(base, followlinks=False):
+        depth = len(Path(directory).relative_to(base).parts) + 1
         descend = []
-        for name in sorted(names, key=str.casefold):
+        for name in sorted(children, key=str.casefold):
             path = Path(directory)/name
             try:
                 if path.is_junction() or path.is_symlink():
                     continue
-                if word in name.casefold():
-                    if not executable.is_relative_to(path.resolve()):
-                        found.append(path)
-                    continue
-                descend.append(name)
             except OSError:
                 continue
-        names[:] = descend
+            if matches(name, words):
+                found.append(path)
+            elif depth < DEPTH:
+                descend.append(name)
+        children[:] = descend
+    return found
+
+
+def candidates(root, identity, kind):
+    from .host_apps import target
+    executable = target(root, identity).resolve()
+    word = tokens(executable.stem)
+    if not word:
+        return []
+    found = []
+    for path in folders(host_folder(kind), [word]):
+        try:
+            if not executable.is_relative_to(path.resolve()):
+                found.append(path)
+        except OSError:
+            continue
     return found
 
 
@@ -85,8 +116,10 @@ def entries(root, identity, kind):
     records = registry(root)
     result = list(records.get(identity, {}).get(kind, []))
     try:
-        word = target(root, identity).stem.casefold()
+        word = tokens(target(root, identity).stem)
     except YitoError:
+        return result
+    if not word:
         return result
     base = root/'home/AppData'/KINDS[kind]
     host = host_folder(kind).resolve()
@@ -100,7 +133,7 @@ def entries(root, identity, kind):
             relative = str(path.relative_to(base))
             if path.is_junction():
                 if (relative.casefold() not in claimed
-                        and any(word in part.casefold() for part in Path(relative).parts)):
+                        and any(matches(part, [word]) for part in Path(relative).parts)):
                     expected = host/relative
                     try:
                         checked = destination(root, kind, relative)

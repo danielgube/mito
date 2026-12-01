@@ -1,6 +1,7 @@
 """Archive extraction, never executing a downloaded installer."""
 from .i18n import tr
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import tarfile
@@ -67,7 +68,21 @@ def extract(archive, destination, root, filename, *, log=lambda _: None, innoset
     raise YitoError(tr('Formato de archivo todavía no soportado: {p1}', p1=(filename)))
 
 
-def extract_7zip(archive, destination, root, *, max_expanded=MAX_EXPANDED, max_entries=150000):
+FILTER_SWITCH = re.compile(r'-[xi]r?[-0]?!.+')
+
+
+def filter_switches(switches):
+    """Accept only 7-Zip include/exclude filters (Scoop's -Switches), nothing else."""
+    from .arguments import split
+    values = split(switches)
+    for value in values:
+        if not FILTER_SWITCH.fullmatch(value):
+            raise YitoError(tr('Switch de 7-Zip no soportado: {p0}', p0=value))
+    return values
+
+
+def extract_7zip(archive, destination, root, *, max_expanded=MAX_EXPANDED, max_entries=150000, switches=()):
+    switches = filter_switches(switches)
     executable = root / 'core/tools/7zip/7z.exe'
     if not executable.is_file():
         raise YitoError(tr('Falta el extractor privado 7-Zip; ejecuta bootstrap'))
@@ -97,7 +112,7 @@ def extract_7zip(archive, destination, root, *, max_expanded=MAX_EXPANDED, max_e
     if len(records) > max_entries or total > max_expanded:
         raise YitoError(tr('7z demasiado grande'))
     destination.mkdir(parents=True, exist_ok=True)
-    subprocess.run([str(executable), 'x', str(archive), f'-o{destination}', '-y', '-bd'], capture_output=True, check=True, **flags)
+    subprocess.run([str(executable), 'x', str(archive), f'-o{destination}', '-y', '-bd', *switches], capture_output=True, check=True, **flags)
     for path in destination.rglob('*'):
         if path.is_symlink() or path.is_junction() or not path.resolve().is_relative_to(destination.resolve()):
             raise YitoError(tr('Enlace inesperado tras extraer 7z'))

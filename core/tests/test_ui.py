@@ -474,6 +474,36 @@ class UITests(AsyncTestCase):
                     app.poll_network()
                     await until(pilot, lambda: button.variant == 'default')
 
+    async def test_online_network_button_opens_info_dialog(self):
+        from mito.network_ui import NetworkInfoDialog
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root/'config.properties').write_text('network.poll_seconds=0')
+            engine = Engine(root)
+            engine.create_profile('test')
+            app = YitoApp(engine)
+            info = {'host': 'equipo', 'url': 'https://check.example/204', 'proxy': '', 'latency': [10, 20, 30],
+                    'adapters': [{'alias': 'Ethernet', 'description': 'NIC', 'ipv4': ['10.0.0.5/24'], 'ipv6': [],
+                                  'gateway': ['10.0.0.1'], 'dns': ['10.0.0.2'], 'mac': 'AA-BB', 'speed': '1 Gbps'}]}
+            with patch('mito.network.Network.check', return_value=True), \
+                 patch('mito.network.Network.local_network', return_value=True), \
+                 patch('mito.network.summary', return_value=info), patch('mito.network.diagnose') as diagnose:
+                async with app.run_test(size=(130,42)) as pilot:
+                    await until(pilot, lambda: str(app.query_one('#network-status', Button).label) == 'Internet accesible')
+                    app.query_one('#network-status', Button).scroll_visible(immediate=True)
+                    await pilot.pause()
+                    await click(pilot, '#network-status')
+                    await until(pilot, lambda: isinstance(app.screen, NetworkInfoDialog))
+                    await until(pilot, lambda: not app.screen.query_one('#network-info-refresh', Button).disabled)
+                    text = str(app.screen.query_one('#network-info-text').content)
+                    self.assertIn('20 ms (mín. 10, máx. 30; 3 intentos)', text)
+                    self.assertIn('10.0.0.5/24', text)
+                    self.assertIn('conexión directa', text)
+                    diagnose.assert_not_called()
+                    await pilot.press('escape')
+                    await pilot.pause()
+                    self.assertNotIsInstance(app.screen, NetworkInfoDialog)
+
     async def test_network_status_and_cancel_dialog(self):
         from mito.network import Diagnosis
         from mito.network_ui import ProxyDialog

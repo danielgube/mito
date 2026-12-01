@@ -64,6 +64,33 @@ class HostDataUITests(AsyncTestCase):
                     self.assertLessEqual(buttons[-1].region.right, app.size.width)
                     host_apps.remove(engine.root, identity)
 
+    async def test_cancel_stops_offering_folders_and_skips_manual_picker(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp).resolve()
+            engine = Engine(base/'mito')
+            engine.initialize()
+            host = base/'host'
+            first, second = host/'App One', host/'App Two'
+            first.mkdir(parents=True)
+            second.mkdir()
+            exe = host/'app.exe'
+            exe.write_bytes(b'fixture')
+            identity = host_apps.add(engine.root, exe)
+            app = YitoApp(engine)
+            with patch('mito.host_data.candidates', return_value=[first, second]), patch('mito.network.Network.check', return_value=True), patch('mito.host_data.host_folder', return_value=host), patch('mito.host_data.choose_folder') as picker:
+                async with app.run_test(size=(150,45)) as pilot:
+                    await pilot.pause()
+                    await click(pilot, f'#host-data-{identity}')
+                    await pilot.pause()
+                    self.assertIsInstance(app.screen, HostDataConfirm)
+                    self.assertIn(str(first), app.screen.message)
+                    await pilot.press('escape')
+                    await app.workers.wait_for_complete()
+                    await pilot.pause()
+                    self.assertNotIsInstance(app.screen, HostDataConfirm)
+                    picker.assert_not_called()
+                    self.assertFalse(host_data.linked(engine.root, identity, 'data'))
+
     async def test_manual_link_cancel_replace_unlink_and_buttons_remain(self):
         with tempfile.TemporaryDirectory() as tmp:
             base = Path(tmp).resolve()

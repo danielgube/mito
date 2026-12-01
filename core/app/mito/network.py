@@ -279,16 +279,27 @@ def no_proxy_from_override(override):
     return ','.join(items)
 
 
+def powershell_json(script, run=subprocess.run, environment=None):
+    """Run a multi-line script and parse its JSON output; None on any failure.
+
+    The script goes as the -Command argument: with '-Command -' PowerShell reads
+    stdin line by line and silently drops multi-line blocks (empty output, code 0).
+    stderr uses the console code page, so it is decoded leniently."""
+    try:
+        result = run(['powershell.exe', '-NoLogo', '-NoProfile', '-NonInteractive', '-Command', script],
+            capture_output=True, encoding='utf-8', errors='replace', timeout=30,
+            env=environment, creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0))
+        return json.loads(result.stdout) if result.returncode == 0 and result.stdout.strip() else None
+    except (OSError, ValueError, subprocess.SubprocessError):
+        return None
+
+
 def system_proxy(target, run=subprocess.run):
     """The proxy Windows would use for target, or None for a direct route."""
     if os.name != 'nt':
         return None
-    try:
-        result = run(['powershell.exe', '-NoLogo', '-NoProfile', '-NonInteractive', '-Command', '-'],
-            input=SYSTEM_PROXY_SCRIPT, capture_output=True, encoding='utf-8', timeout=30,
-            env=dict(os.environ, MITO_PROXY_TARGET=target), creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0))
-        data = json.loads(result.stdout) if result.returncode == 0 and result.stdout.strip() else {}
-    except (OSError, ValueError, subprocess.SubprocessError):
+    data = powershell_json(SYSTEM_PROXY_SCRIPT, run, dict(os.environ, MITO_PROXY_TARGET=target))
+    if not isinstance(data, dict):
         return None
     url = data.get('url') or ''
     try:
@@ -422,6 +433,72 @@ def diagnose(root, network=None, resolve=system_proxy):
         if config.get('enable_proxy_authentication', 'false').lower() != 'true':
             diagnosis.changes['enable_proxy_authentication'] = 'true'
     return diagnosis
+
+
+ADAPTERS_SCRIPT = r"""
+$ErrorActionPreference = 'Stop'
+[Console]::OutputEncoding = New-Object Text.UTF8Encoding
+$items = @(Get-NetIPConfiguration | Where-Object { $_.NetAdapter.Status -eq 'Up' } | ForEach-Object {
+    [ordered]@{
+        alias = [string]$_.InterfaceAlias
+        description = [string]$_.InterfaceDescription
+        ipv4 = @($_.IPv4Address | ForEach-Object { '{0}/{1}' -f $_.IPAddress, $_.PrefixLength })
+        ipv6 = @($_.IPv6Address | ForEach-Object { [string]$_.IPAddress })
+        gateway = @($_.IPv4DefaultGateway | ForEach-Object { [string]$_.NextHop })
+        dns = @($_.DNSServer | Where-Object AddressFamily -eq 2 | ForEach-Object { $_.ServerAddresses })
+        mac = [string]$_.NetAdapter.MacAddress
+        speed = [string]$_.NetAdapter.LinkSpeed
+    }
+})
+ConvertTo-Json -InputObject $items -Depth 4 -Compress
+"""
+
+
+def adapters(run=subprocess.run):
+    """Active adapters as Windows reports them; gateways first. Empty on failure."""
+    if os.name != 'nt':
+        return []
+    data = powershell_json(ADAPTERS_SCRIPT, run) or []
+    items = [data] if isinstance(data, dict) else [item for item in data if isinstance(item, dict)]
+    for item in items:
+        for key in ('ipv4', 'ipv6', 'gateway', 'dns'):
+            value = item.get(key) or []
+            item[key] = [str(x) for x in (value if isinstance(value, list) else [value]) if x]
+    return sorted(items, key=lambda item: not item['gateway'])
+
+
+def latency(network, samples=3, clock=None):
+    """Milliseconds of each successful check request (same route as downloads)."""
+    import time
+    clock = clock or time.perf_counter
+    results = []
+    for _ in range(samples):
+        start = clock()
+        if network.check(log=False):
+            results.append(round((clock() - start) * 1000))
+    return results
+
+
+def summary(root, network=None, run=subprocess.run):
+    """Basic local network information for the status dialog. Nothing is sent
+    anywhere except the configured check URL."""
+    import socket
+    network = network or Network(root)
+    environment = proxy_environment(root, os.environ) if network.environment is None else network.environment
+    # Same resolution as opener(): explicit keys (even empty) override Windows.
+    proxies = urllib.request.getproxies()
+    for key, value in environment.items():
+        if key.lower() in ('http_proxy', 'https_proxy', 'no_proxy'):
+            proxies[key.lower().removesuffix('_proxy')] = value
+    parsed = urllib.parse.urlsplit(network.url)
+    proxy = proxies.get(parsed.scheme, '')
+    if proxy and urllib.request.proxy_bypass_environment(parsed.hostname or '', proxies):
+        proxy = ''
+    # Explicit keys (even empty) in config.properties fix MITO's route; Windows may
+    # still use another one (PAC, WPAD) for browsers and host applications.
+    configured = f'{parsed.scheme}_proxy' in network.config
+    return {'host': socket.gethostname(), 'url': network.url, 'proxy': proxy, 'configured': configured,
+            'system': system_proxy(network.url, run), 'latency': latency(network), 'adapters': adapters(run)}
 
 
 def apply(engine, changes):
