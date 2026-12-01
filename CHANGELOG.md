@@ -114,6 +114,14 @@ de publicación remota. Las decisiones vigentes están en
 
 La versión del código continúa en 0.1.5. El salto a 1.0.0 todavía no se ha realizado.
 
+## 0.3.9 — 2026-12-01
+
+### Commits incluidos
+
+- profile system improved ([969f79a](https://github.com/danielgube/mito/commit/969f79a38ead5adc46001d54e5a538fcb976ba35))
+
+[Comparar cambios](https://github.com/danielgube/mito/compare/0fb24070205f430a17c50caac3c94cc5fd543d68...969f79a38ead5adc46001d54e5a538fcb976ba35)
+
 ## 0.3.8 — 2026-12-01
 
 ### Commits incluidos
