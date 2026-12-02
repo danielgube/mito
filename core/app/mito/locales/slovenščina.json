@@ -794,5 +794,16 @@
   "Este MITO incluye profiles para instalar: {p1}.": "Ta MITO vsebuje profile za namestitev: {p1}.",
   "Antes de descargar nada verás sus componentes, variables, archivos y sitios de confianza.": "Pred prenosom boš videl komponente, spremenljivke, datoteke in zaupanja vredna mesta.",
   "Ahora no": "Ne zdaj",
-  "Puedes importarlos más tarde desde Gestionar profile → Importar ({p1}).": "Pozneje jih lahko uvoziš: Uredi svoj profil → Uvoz ({p1})."
+  "Puedes importarlos más tarde desde Gestionar profile → Importar ({p1}).": "Pozneje jih lahko uvoziš: Uredi svoj profil → Uvoz ({p1}).",
+  "Puedes usar %MITO_ROOT%, %MITO_WORKSPACE%, %HOME% y otras rutas de MITO: se sustituyen al abrir cada pestaña o aplicación.": "Uporabiš lahko %MITO_ROOT%, %MITO_WORKSPACE%, %HOME% in druge poti MITO: zamenjajo se ob odprtju vsakega zavihka ali aplikacije.",
+  "Variables ({p1})": "Spremenljivke ({p1})",
+  "Archivos ({p1})": "Datoteke ({p1})",
+  "Certificados ({p1})": "Potrdila ({p1})",
+  "Revisa la URL de confianza escrita.": "Preveri vpisani zaupanja vreden URL.",
+  "GESTIONADO POR EL PROFILE {p1}": "UPRAVLJA PROFIL {p1}",
+  "Ningún archivo de configuración del profile está asociado a este componente.": "Nobena konfiguracijska datoteka profila ni povezana s to komponento.",
+  "Editar en Configuración": "Uredi v Nastavitvah",
+  "Su ruta está en el persist de este componente.": "Njena pot je v persist te komponente.",
+  "Componente al que pertenece esta configuración: aparece en su Info.": "Komponenta, ki ji pripada ta konfiguracija: prikaže se v njenem Info.",
+  "Abre el archivo con su aplicación o la carpeta en el Explorador.": "Odpre datoteko z njeno aplikacijo ali mapo v Raziskovalcu."
 }

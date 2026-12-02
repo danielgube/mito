@@ -794,5 +794,16 @@
   "Este MITO incluye profiles para instalar: {p1}.": "Tá próifílí le suiteáil san MITO seo: {p1}.",
   "Antes de descargar nada verás sus componentes, variables, archivos y sitios de confianza.": "Sula n-íoslódáiltear aon rud, feicfidh tú a gcomhpháirteanna, a n-athróga, a gcomhaid agus a suíomhanna iontaofa.",
   "Ahora no": "Ní anois",
-  "Puedes importarlos más tarde desde Gestionar profile → Importar ({p1}).": "Is féidir leat iad a allmhairiú níos déanaí ó Bainistigh próifíl → Iompórtáil ({p1})."
+  "Puedes importarlos más tarde desde Gestionar profile → Importar ({p1}).": "Is féidir leat iad a allmhairiú níos déanaí ó Bainistigh próifíl → Iompórtáil ({p1}).",
+  "Puedes usar %MITO_ROOT%, %MITO_WORKSPACE%, %HOME% y otras rutas de MITO: se sustituyen al abrir cada pestaña o aplicación.": "Is féidir leat %MITO_ROOT%, %MITO_WORKSPACE%, %HOME% agus cosáin eile MITO a úsáid: cuirtear ina n-ionad iad nuair a osclaítear gach cluaisín nó feidhmchlár.",
+  "Variables ({p1})": "Athróga ({p1})",
+  "Archivos ({p1})": "Comhaid ({p1})",
+  "Certificados ({p1})": "Teastais ({p1})",
+  "Revisa la URL de confianza escrita.": "Seiceáil an URL iontaofa a scríobh tú.",
+  "GESTIONADO POR EL PROFILE {p1}": "BAINISTITHE AG AN BPRÓIFÍL {p1}",
+  "Ningún archivo de configuración del profile está asociado a este componente.": "Níl aon chomhad cumraíochta den phróifíl nasctha leis an gcomhpháirt seo.",
+  "Editar en Configuración": "Cuir in eagar sna Socruithe",
+  "Su ruta está en el persist de este componente.": "Tá a chosán i bhfillteán persist na comhpháirte seo.",
+  "Componente al que pertenece esta configuración: aparece en su Info.": "An chomhpháirt lena mbaineann an chumraíocht seo: feictear í ina Info.",
+  "Abre el archivo con su aplicación o la carpeta en el Explorador.": "Osclaíonn sé an comhad lena fheidhmchlár nó an fillteán san Explorer."
 }

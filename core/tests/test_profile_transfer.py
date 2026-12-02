@@ -219,12 +219,49 @@ class ProfileTransferTests(unittest.TestCase):
                       [{'root':'home','path':'a\\b'}], [{'root':'home','path':'/abs'}],
                       [{'root':'home','path':'tmp/x'}], [{'root':'home','path':'Profiles/p/persist'}],
                       [{'root':'host','path':'x'}], [{'root':'persist','path':'x'}],
-                      [{'root':'home','app':'main/tool','path':'x'}], [{'root':'home','path':'a:b'}],
+                      [{'root':'persist','app':None,'path':'x'}], [{'root':'home','app':'tool','path':'x'}],
+                      [{'root':'home','path':'a:b'}],
                       [{'root':'home','path':'.npmrc'},{'root':'home','path':'.NPMRC'}],
                       [{'root':'home','path':'.m2'},{'root':'home','path':'.m2/settings.xml'}],
                       [{'root':'home','path':'x','extra':1}], {'root':'home','path':'x'}):
             with self.subTest(value=value), self.assertRaises(YitoError):
                 entries(value)
+
+    def test_files_can_be_associated_with_a_component_and_travel(self):
+        from mito.profile_files import component, entries, owner, provider
+        # En home y workspace `app` sólo asocia; no cambia la ruta ni permite duplicarla.
+        table = entries([{'root':'home','path':'.m2/settings.xml','app':'Main/Maven'},
+                         {'root':'persist','app':'main/tool','path':'conf'}])
+        self.assertEqual(table[0], {'root':'home','app':'main/maven','path':'.m2/settings.xml'})
+        self.assertEqual((owner(table[0]), component(table[0])), (None, 'main/maven'))
+        self.assertEqual((owner(table[1]), component(table[1])), ('main/tool', 'main/tool'))
+        with self.assertRaises(YitoError):
+            entries([{'root':'home','path':'.npmrc'}, {'root':'home','path':'.npmrc','app':'main/node'}])
+        # El comando de una herramienta propone el componente activo que lo aporta.
+        self.bucket({'tool': dict(self.manifest, env_add_path='bin')})
+        self.engine.create_profile('source')
+        with patch('mito.engine.download', self.fetch):
+            self.engine.install('main/tool', 'source', log=lambda _:None)
+        (self.engine.root/'core/apps/main/tool/bin').mkdir(parents=True, exist_ok=True)
+        (self.engine.root/'core/apps/main/tool/bin/tool.cmd').write_text('@echo off', encoding='utf-8')
+        self.assertEqual(provider(self.engine, 'source', 'tool'), 'main/tool')
+        self.assertEqual(provider(self.engine, 'source', 'app'), 'main/tool')  # alias de bin
+        self.assertIsNone(provider(self.engine, 'source', 'absent'))
+        # La asociación viaja en el export y se conserva al importar.
+        self.write(self.engine.root/'home/.toolrc', b'x=1')
+        data = self.engine.profile('source')
+        data['files'] = [{'root':'home','path':'.toolrc','app':'main/tool'}]
+        self.engine.save_profile('source', data)
+        # Info del componente lo muestra en «Gestionado por el profile».
+        from mito.ui import ComponentInfoDialog
+        lock = next(lock for lock in self.engine.installed().values() if lock['key'] == 'main/tool')
+        managed = ComponentInfoDialog.managed_files(self.engine.root, lock, 'source')
+        self.assertEqual([(label, path.name, sanitize) for label, path, sanitize in managed], [('home · .toolrc', '.toolrc', False)])
+        path = export_profile(self.engine, 'source', self.root/'assoc.mito.zip', log=lambda _:None)
+        other = self.other_instance()
+        with patch('mito.engine.download', self.fetch), patch('mito.terminal.prepare'):
+            import_profile(other, path, 'copy', lambda records, items=(), *rest: True, log=lambda _:None)
+        self.assertEqual(other.profile('copy')['files'], [{'root':'home','app':'main/tool','path':'.toolrc'}])
 
     def test_translate_maps_real_paths_to_roots(self):
         from mito.profile_files import translate

@@ -794,5 +794,16 @@
   "Este MITO incluye profiles para instalar: {p1}.": "Deze MITO bevat profielen om te installeren: {p1}.",
   "Antes de descargar nada verás sus componentes, variables, archivos y sitios de confianza.": "Voordat er iets wordt gedownload, zie je componenten, variabelen, bestanden en vertrouwde sites.",
   "Ahora no": "Niet nu",
-  "Puedes importarlos más tarde desde Gestionar profile → Importar ({p1}).": "Je kunt ze later importeren via Profiel beheren → Importeren ({p1})."
+  "Puedes importarlos más tarde desde Gestionar profile → Importar ({p1}).": "Je kunt ze later importeren via Profiel beheren → Importeren ({p1}).",
+  "Puedes usar %MITO_ROOT%, %MITO_WORKSPACE%, %HOME% y otras rutas de MITO: se sustituyen al abrir cada pestaña o aplicación.": "Je kunt %MITO_ROOT%, %MITO_WORKSPACE%, %HOME% en andere MITO-paden gebruiken: ze worden vervangen bij het openen van elk tabblad of elke toepassing.",
+  "Variables ({p1})": "Variabelen ({p1})",
+  "Archivos ({p1})": "Bestanden ({p1})",
+  "Certificados ({p1})": "Certificaten ({p1})",
+  "Revisa la URL de confianza escrita.": "Controleer de ingevoerde vertrouwde URL.",
+  "GESTIONADO POR EL PROFILE {p1}": "BEHEERD DOOR PROFIEL {p1}",
+  "Ningún archivo de configuración del profile está asociado a este componente.": "Geen configuratiebestand van het profiel is aan dit component gekoppeld.",
+  "Editar en Configuración": "Bewerken in Instellingen",
+  "Su ruta está en el persist de este componente.": "Het pad ligt in de persist van dit component.",
+  "Componente al que pertenece esta configuración: aparece en su Info.": "Component waartoe deze configuratie behoort: verschijnt in de Info ervan.",
+  "Abre el archivo con su aplicación o la carpeta en el Explorador.": "Opent het bestand met de bijbehorende toepassing of de map in Verkenner."
 }

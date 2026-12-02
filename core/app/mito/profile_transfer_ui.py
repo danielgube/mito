@@ -258,7 +258,7 @@ class ImportReviewDialog(ModalScreen):
         event.stop()
         if event.button.id == 'import-trust':
             from .trust_ui import TrustDialog
-            self.app.push_screen(TrustDialog(self.root, self.trust, editable=False, title=self.profile_name))
+            self.app.push_screen(TrustDialog(self.root, self.trust, title=self.profile_name))
         elif event.button.id != 'import-confirm':
             self.dismiss(False)
         elif not self.items:

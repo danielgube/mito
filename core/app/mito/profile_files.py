@@ -27,37 +27,61 @@ MAX_FILES = 1000
 MANIFEST = 'mito-profile.json'
 REPARSE_POINT = 0x400
 MASK = 'XXX'
-# (herramienta, ruta relativa) buscadas en home y en el workspace del profile.
+# (herramienta, ruta relativa, comando) buscadas en home y en el workspace del profile.
+# El comando sólo sirve para proponer el componente activo que lo aporta al PATH.
 SUGGESTIONS = (
-    ('Maven', '.m2/settings.xml'),
-    ('Maven', '.m2/settings-security.xml'),
-    ('Maven', '.mvn/maven.config'),
-    ('Node.js · npm', '.npmrc'),
-    ('Yarn', '.yarnrc'),
-    ('Yarn', '.yarnrc.yml'),
-    ('Bun', '.bunfig.toml'),
-    ('Git', '.gitconfig'),
-    ('Git', '.git-credentials'),
-    ('Gradle', '.gradle/gradle.properties'),
-    ('Gradle', '.gradle/init.gradle'),
-    ('Python · pip', 'AppData/Roaming/pip/pip.ini'),
-    ('Python · pip', 'pip.ini'),
-    ('Python · PyPI', '.pypirc'),
-    ('Conda', '.condarc'),
-    ('NuGet', 'AppData/Roaming/NuGet/NuGet.Config'),
-    ('NuGet', 'NuGet.Config'),
-    ('Docker', '.docker/config.json'),
-    ('Kubernetes', '.kube/config'),
-    ('Cargo', '.cargo/config.toml'),
-    ('Cargo', '.cargo/credentials.toml'),
-    ('Go', 'AppData/Roaming/go/env'),
-    ('Composer', 'AppData/Roaming/Composer/auth.json'),
-    ('RubyGems', '.gem/credentials'),
-    ('Bundler', '.bundle/config'),
-    ('AWS', '.aws/config'),
-    ('AWS', '.aws/credentials'),
-    ('SSH', '.ssh/config'),
+    ('Maven', '.m2/settings.xml', 'mvn'),
+    ('Maven', '.m2/settings-security.xml', 'mvn'),
+    ('Maven', '.mvn/maven.config', 'mvn'),
+    ('Node.js · npm', '.npmrc', 'npm'),
+    ('Yarn', '.yarnrc', 'yarn'),
+    ('Yarn', '.yarnrc.yml', 'yarn'),
+    ('Bun', '.bunfig.toml', 'bun'),
+    ('Git', '.gitconfig', 'git'),
+    ('Git', '.git-credentials', 'git'),
+    ('Gradle', '.gradle/gradle.properties', 'gradle'),
+    ('Gradle', '.gradle/init.gradle', 'gradle'),
+    ('Python · pip', 'AppData/Roaming/pip/pip.ini', 'pip'),
+    ('Python · pip', 'pip.ini', 'pip'),
+    ('Python · PyPI', '.pypirc', 'python'),
+    ('Conda', '.condarc', 'conda'),
+    ('NuGet', 'AppData/Roaming/NuGet/NuGet.Config', 'nuget'),
+    ('NuGet', 'NuGet.Config', 'nuget'),
+    ('Docker', '.docker/config.json', 'docker'),
+    ('Kubernetes', '.kube/config', 'kubectl'),
+    ('Cargo', '.cargo/config.toml', 'cargo'),
+    ('Cargo', '.cargo/credentials.toml', 'cargo'),
+    ('Go', 'AppData/Roaming/go/env', 'go'),
+    ('Composer', 'AppData/Roaming/Composer/auth.json', 'composer'),
+    ('RubyGems', '.gem/credentials', 'gem'),
+    ('Bundler', '.bundle/config', 'bundle'),
+    ('AWS', '.aws/config', 'aws'),
+    ('AWS', '.aws/credentials', 'aws'),
+    ('SSH', '.ssh/config', 'ssh'),
 )
+COMMAND_EXTENSIONS = ('.exe', '.cmd', '.bat', '.com', '.ps1')
+
+
+def provider(engine, profile, command, data=None, locks=None):
+    """Componente activo que aporta `command` al PATH del profile: un alias de `bin` o un
+    ejecutable en sus rutas, como lo encontraría Windows. None si ninguno o varios."""
+    from .catalog import effective
+    data = engine.profile(profile) if data is None else data
+    locks = engine.selected(data) if locks is None else locks
+    found = []
+    for lock in locks.values():
+        try:
+            if any(alias.casefold() == command.casefold() for _, alias, _ in engine.bins(effective(lock['manifest']))):
+                found.append(lock['key'])
+                continue
+            _, paths = engine.component_environment(lock, profile)
+            if any((Path(folder) / (command + extension)).is_file()
+                   for folder in paths for extension in COMMAND_EXTENSIONS):
+                found.append(lock['key'])
+        except (OSError, ValueError, YitoError):
+            continue
+    found = list(dict.fromkeys(found))
+    return found[0] if len(found) == 1 else None
 
 
 def component_key(value):
@@ -84,18 +108,32 @@ def normalize(value):
             or not isinstance(value.get('sanitize', False), bool)):
         raise YitoError(tr('Entrada de archivos no válida: {p1}', p1=(f'{value!r}')))
     root = value['root']
-    if (root == 'persist') != ('app' in value):
+    # `app` es el componente al que pertenece la entrada: obligatorio en persist, donde
+    # además define la carpeta; opcional en home y workspace, donde sólo la asocia.
+    if root == 'persist' and 'app' not in value:
         raise YitoError(tr('Entrada de archivos no válida: {p1}', p1=(f'{value!r}')))
     path = relative_path(value.get('path'))
     if root == 'home' and path.split('/')[0].casefold() in INTERNAL_HOME:
         raise YitoError(tr('Ruta interna de MITO no admitida: {p1}', p1=(path)))
     entry = {'root': root}
-    if root == 'persist':
+    if value.get('app') is not None:
         entry['app'] = component_key(value['app'])
+    elif 'app' in value and root == 'persist':
+        raise YitoError(tr('Entrada de archivos no válida: {p1}', p1=(f'{value!r}')))
     entry['path'] = path
     if value.get('sanitize'):
         entry['sanitize'] = True
     return entry
+
+
+def owner(entry):
+    """Componente cuyo persist es la raíz de la entrada; None en home y workspace."""
+    return entry['app'] if entry['root'] == 'persist' else None
+
+
+def component(entry):
+    """Componente al que pertenece la entrada (persist o asociación), o None."""
+    return entry.get('app')
 
 
 def entries(values):
@@ -105,7 +143,7 @@ def entries(values):
     result = [normalize(value) for value in values]
     for index, entry in enumerate(result):
         for other in result[index + 1:]:
-            if (entry['root'], entry.get('app')) != (other['root'], other.get('app')):
+            if (entry['root'], owner(entry)) != (other['root'], owner(other)):
                 continue
             first, second = entry['path'].casefold(), other['path'].casefold()
             if first == second or first.startswith(second + '/') or second.startswith(first + '/'):
@@ -307,13 +345,16 @@ def credentials(engine, profile, data, locks, entry):
 def detect(engine, profile):
     """SUGGESTIONS that exist as regular files in home or the workspace, without links.
 
-    [(herramienta, entrada, tamaño, credenciales)]; sanitize viene marcado si hay credenciales.
+    [(herramienta, entrada, tamaño, credenciales)]; sanitize viene marcado si hay
+    credenciales y `app` propone el componente activo que aporta el comando de la
+    herramienta (si hay uno solo).
     """
     data = engine.profile(profile)
     locks = engine.selected(data)
     result = []
+    providers = {}
     for root in ('home', 'workspace'):
-        for tool, path in SUGGESTIONS:
+        for tool, path, command in SUGGESTIONS:
             entry = normalize({'root': root, 'path': path})
             base = base_of(engine, profile, data, locks, entry)
             target = join(base, path)
@@ -326,6 +367,10 @@ def detect(engine, profile):
                 continue
             if found:
                 entry['sanitize'] = True
+            if command not in providers:
+                providers[command] = provider(engine, profile, command, data, locks)
+            if providers[command]:
+                entry['app'] = providers[command]
             result.append((tool, entry, length, found))
     return result
 
@@ -425,7 +470,7 @@ def read_archive(source):
             if root not in ROOTS or not tail:
                 raise invalid(info.filename)
             relative_path(tail)
-            if not any(entry['root'] == root and entry.get('app') == app
+            if not any(entry['root'] == root and owner(entry) == app
                        and (tail == entry['path'] or tail.startswith(entry['path'] + '/')) for entry in declared):
                 raise invalid(info.filename)
             total += info.file_size

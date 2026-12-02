@@ -794,5 +794,16 @@
   "Este MITO incluye profiles para instalar: {p1}.": "Dan il-MITO jinkludi profili biex jiġu installati: {p1}.",
   "Antes de descargar nada verás sus componentes, variables, archivos y sitios de confianza.": "Qabel ma jitniżżel xejn se tara l-komponenti, il-varjabbli, il-fajls u s-siti fdati.",
   "Ahora no": "Mhux issa",
-  "Puedes importarlos más tarde desde Gestionar profile → Importar ({p1}).": "Tista’ timportahom aktar tard minn Immaniġġja l-profil → Importazzjoni ({p1})."
+  "Puedes importarlos más tarde desde Gestionar profile → Importar ({p1}).": "Tista’ timportahom aktar tard minn Immaniġġja l-profil → Importazzjoni ({p1}).",
+  "Puedes usar %MITO_ROOT%, %MITO_WORKSPACE%, %HOME% y otras rutas de MITO: se sustituyen al abrir cada pestaña o aplicación.": "Tista’ tuża %MITO_ROOT%, %MITO_WORKSPACE%, %HOME% u mogħdijiet oħra ta’ MITO: jinbidlu meta tiftaħ kull tab jew applikazzjoni.",
+  "Variables ({p1})": "Varjabbli ({p1})",
+  "Archivos ({p1})": "Fajls ({p1})",
+  "Certificados ({p1})": "Ċertifikati ({p1})",
+  "Revisa la URL de confianza escrita.": "Iċċekkja l-URL fdat li ktibt.",
+  "GESTIONADO POR EL PROFILE {p1}": "IMMANIĠĠJAT MILL-PROFIL {p1}",
+  "Ningún archivo de configuración del profile está asociado a este componente.": "L-ebda fajl tal-konfigurazzjoni tal-profil ma huwa assoċjat ma’ dan il-komponent.",
+  "Editar en Configuración": "Editja fis-Settings",
+  "Su ruta está en el persist de este componente.": "Il-mogħdija tiegħu hija fil-persist ta’ dan il-komponent.",
+  "Componente al que pertenece esta configuración: aparece en su Info.": "Komponent li għalih tappartjeni din il-konfigurazzjoni: tidher fl-Info tiegħu.",
+  "Abre el archivo con su aplicación o la carpeta en el Explorador.": "Jiftaħ il-fajl bl-applikazzjoni tiegħu jew il-folder fl-Explorer."
 }

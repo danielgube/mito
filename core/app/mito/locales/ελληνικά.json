@@ -794,5 +794,16 @@
   "Este MITO incluye profiles para instalar: {p1}.": "Αυτό το MITO περιλαμβάνει profiles για εγκατάσταση: {p1}.",
   "Antes de descargar nada verás sus componentes, variables, archivos y sitios de confianza.": "Πριν από οποιαδήποτε λήψη θα δεις τα στοιχεία, τις μεταβλητές, τα αρχεία και τις αξιόπιστες τοποθεσίες.",
   "Ahora no": "Όχι τώρα",
-  "Puedes importarlos más tarde desde Gestionar profile → Importar ({p1}).": "Μπορείς να τα εισαγάγεις αργότερα από Διαχείριση προφίλ → Εισαγωγή ({p1})."
+  "Puedes importarlos más tarde desde Gestionar profile → Importar ({p1}).": "Μπορείς να τα εισαγάγεις αργότερα από Διαχείριση προφίλ → Εισαγωγή ({p1}).",
+  "Puedes usar %MITO_ROOT%, %MITO_WORKSPACE%, %HOME% y otras rutas de MITO: se sustituyen al abrir cada pestaña o aplicación.": "Μπορείς να χρησιμοποιήσεις %MITO_ROOT%, %MITO_WORKSPACE%, %HOME% και άλλες διαδρομές του MITO: αντικαθίστανται όταν ανοίγει κάθε καρτέλα ή εφαρμογή.",
+  "Variables ({p1})": "Μεταβλητές ({p1})",
+  "Archivos ({p1})": "Αρχεία ({p1})",
+  "Certificados ({p1})": "Πιστοποιητικά ({p1})",
+  "Revisa la URL de confianza escrita.": "Έλεγξε την αξιόπιστη διεύθυνση URL που έγραψες.",
+  "GESTIONADO POR EL PROFILE {p1}": "ΔΙΑΧΕΙΡΙΖΕΤΑΙ ΤΟ PROFILE {p1}",
+  "Ningún archivo de configuración del profile está asociado a este componente.": "Κανένα αρχείο ρυθμίσεων του profile δεν συνδέεται με αυτό το στοιχείο.",
+  "Editar en Configuración": "Επεξεργασία στις Ρυθμίσεις",
+  "Su ruta está en el persist de este componente.": "Η διαδρομή του είναι στο persist αυτού του στοιχείου.",
+  "Componente al que pertenece esta configuración: aparece en su Info.": "Στοιχείο στο οποίο ανήκει αυτή η ρύθμιση: εμφανίζεται στο Info του.",
+  "Abre el archivo con su aplicación o la carpeta en el Explorador.": "Ανοίγει το αρχείο με την εφαρμογή του ή τον φάκελο στην Εξερεύνηση."
 }

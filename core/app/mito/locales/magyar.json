@@ -794,5 +794,16 @@
   "Este MITO incluye profiles para instalar: {p1}.": "Ez a MITO telepíthető profilokat tartalmaz: {p1}.",
   "Antes de descargar nada verás sus componentes, variables, archivos y sitios de confianza.": "Letöltés előtt látni fogod az összetevőket, változókat, fájlokat és megbízható webhelyeket.",
   "Ahora no": "Most nem",
-  "Puedes importarlos más tarde desde Gestionar profile → Importar ({p1}).": "Később importálhatod őket: Profilja kezelése → Importálás ({p1})."
+  "Puedes importarlos más tarde desde Gestionar profile → Importar ({p1}).": "Később importálhatod őket: Profilja kezelése → Importálás ({p1}).",
+  "Puedes usar %MITO_ROOT%, %MITO_WORKSPACE%, %HOME% y otras rutas de MITO: se sustituyen al abrir cada pestaña o aplicación.": "Használhatod a %MITO_ROOT%, %MITO_WORKSPACE%, %HOME% és más MITO-útvonalakat: minden lap vagy alkalmazás megnyitásakor behelyettesítődnek.",
+  "Variables ({p1})": "Változók ({p1})",
+  "Archivos ({p1})": "Fájlok ({p1})",
+  "Certificados ({p1})": "Tanúsítványok ({p1})",
+  "Revisa la URL de confianza escrita.": "Ellenőrizd a beírt megbízható URL-t.",
+  "GESTIONADO POR EL PROFILE {p1}": "A(Z) {p1} PROFIL KEZELI",
+  "Ningún archivo de configuración del profile está asociado a este componente.": "A profil egyetlen konfigurációs fájlja sincs ehhez az összetevőhöz rendelve.",
+  "Editar en Configuración": "Szerkesztés a Beállításokban",
+  "Su ruta está en el persist de este componente.": "Az útvonala ennek az összetevőnek a persist mappájában van.",
+  "Componente al que pertenece esta configuración: aparece en su Info.": "Az összetevő, amelyhez ez a konfiguráció tartozik: megjelenik az Infójában.",
+  "Abre el archivo con su aplicación o la carpeta en el Explorador.": "Megnyitja a fájlt az alkalmazásával vagy a mappát az Intézőben."
 }

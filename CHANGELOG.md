@@ -60,6 +60,11 @@ de publicación remota. Las decisiones vigentes están en
   confianza y los archivos de configuración que viajarán.
 - Importar un profile en un MITO recién extraído descarga antes los catálogos que
   falten; ya no hay que pulsar «Actualizar catálogos» primero.
+- Gestionar profile reúne Variables, Archivos y Certificados en un solo diálogo
+  «Configuración» con pestañas y un único Guardar.
+- Los archivos de configuración del profile se pueden asociar a un componente
+  (Detectar… lo propone) y abrir desde la tabla; Info del componente los muestra en
+  «Gestionado por el profile».
 - Profiles incluidos: los exports que acompañan a MITO en la carpeta `import\` se
   ofrecen para importar al abrir el gestor. Basta con añadir el `.mito.zip` al ZIP de
   MITO para distribuir un entorno listo para usar.

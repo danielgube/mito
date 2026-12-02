@@ -43,6 +43,26 @@
   por directiva, así que lo esperado es «De confianza». Comprobación por OpenSSL con
   las raíces de Windows: no aplica las restricciones de CryptoAPI (Disallowed, EKU).
 - Regresiones nuevas en core/tests/test_trust.py, sin ejecutar.
+- Configuración del profile unificada (paso 1 de 2): profile_settings_ui.ProfileSettingsDialog
+  con TabbedContent (Variables, Archivos, Certificados; contadores al abrir) y un solo
+  Guardar que valida las tres partes (configuration.validated, profile_files.entries,
+  trust.normalize) y escribe el profile bajo el lock, con la comprobación de que no
+  cambió fuera del diálogo. Paneles: VariablesPane (nuevo, con SettingRow), FilesPane
+  (antes ProfileFilesDialog) y TrustPane (antes el cuerpo de TrustDialog, que queda en
+  sólo lectura para la revisión de importación). Gestionar profile pasa de tres botones
+  a «Configuración». ConfigurationDialog sigue sirviendo a config.properties; su modo
+  profile queda sin uso desde la interfaz. Paso 2 pendiente: asociación archivo ↔
+  componente, Abrir por fila y sección en Info. Pruebas core/tests/test_profile_files_ui.py
+  (reescritas) y test_ui `-k profile_configuration_editor`, sin ejecutar.
+  Paso 2 hecho: `app` generalizado en la tabla (owner para la raíz persist, component
+  para la asociación), SUGGESTIONS con comando y profile_files.provider, desplegable
+  Componente y Abrir por fila (FileRow), y sección «Gestionado por el profile» en
+  ComponentInfoDialog con Abrir y «Editar en Configuración» (abre la pestaña Archivos).
+  Regresiones `test_profile_transfer -k associated` y la lista de rechazos de la tabla,
+  sin ejecutar. Límite: un MITO anterior no lee exports con asociaciones.
+  Ajustes tras la prueba del usuario: pestañas con aspecto de botón (altura 3, fondo,
+  activa en verde, sin Underline) y, al cerrar o guardar, se vuelve a Gestionar profile
+  (open_profile_settings back=True) en lugar de a Inicio.
 - Profiles incluidos: un export en `import/` de la instancia se ofrece al abrir el
   gestor (una vez por archivo y contenido) e importa con el flujo normal. Pensado para
   distribuir MITO + un profile de equipo sin tocar config.properties. Regresiones en

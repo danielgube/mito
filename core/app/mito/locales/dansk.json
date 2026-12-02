@@ -794,5 +794,16 @@
   "Este MITO incluye profiles para instalar: {p1}.": "Denne MITO indeholder profiler, der kan installeres: {p1}.",
   "Antes de descargar nada verás sus componentes, variables, archivos y sitios de confianza.": "Før noget hentes, ser du komponenter, variabler, filer og betroede websteder.",
   "Ahora no": "Ikke nu",
-  "Puedes importarlos más tarde desde Gestionar profile → Importar ({p1}).": "Du kan importere dem senere fra Administrer brugerprofil → Importer ({p1})."
+  "Puedes importarlos más tarde desde Gestionar profile → Importar ({p1}).": "Du kan importere dem senere fra Administrer brugerprofil → Importer ({p1}).",
+  "Puedes usar %MITO_ROOT%, %MITO_WORKSPACE%, %HOME% y otras rutas de MITO: se sustituyen al abrir cada pestaña o aplicación.": "Du kan bruge %MITO_ROOT%, %MITO_WORKSPACE%, %HOME% og andre MITO-stier: de erstattes, når hver fane eller hvert program åbnes.",
+  "Variables ({p1})": "Variabler ({p1})",
+  "Archivos ({p1})": "Filer ({p1})",
+  "Certificados ({p1})": "Certifikater ({p1})",
+  "Revisa la URL de confianza escrita.": "Kontrollér den indtastede betroede URL.",
+  "GESTIONADO POR EL PROFILE {p1}": "ADMINISTRERET AF PROFILEN {p1}",
+  "Ningún archivo de configuración del profile está asociado a este componente.": "Ingen konfigurationsfil i profilen er knyttet til denne komponent.",
+  "Editar en Configuración": "Rediger i Indstillinger",
+  "Su ruta está en el persist de este componente.": "Stien ligger i komponentens persist.",
+  "Componente al que pertenece esta configuración: aparece en su Info.": "Komponent, som denne konfiguration hører til: den vises i dens Info.",
+  "Abre el archivo con su aplicación o la carpeta en el Explorador.": "Åbner filen med dens program eller mappen i Stifinder."
 }

@@ -794,5 +794,16 @@
   "Este MITO incluye profiles para instalar: {p1}.": "Questo MITO include profili da installare: {p1}.",
   "Antes de descargar nada verás sus componentes, variables, archivos y sitios de confianza.": "Prima di scaricare qualsiasi cosa vedrai componenti, variabili, file e siti attendibili.",
   "Ahora no": "Non ora",
-  "Puedes importarlos más tarde desde Gestionar profile → Importar ({p1}).": "Potrai importarli più tardi da Gestisci profile → Importa ({p1})."
+  "Puedes importarlos más tarde desde Gestionar profile → Importar ({p1}).": "Potrai importarli più tardi da Gestisci profile → Importa ({p1}).",
+  "Puedes usar %MITO_ROOT%, %MITO_WORKSPACE%, %HOME% y otras rutas de MITO: se sustituyen al abrir cada pestaña o aplicación.": "Puoi usare %MITO_ROOT%, %MITO_WORKSPACE%, %HOME% e altri percorsi di MITO: vengono sostituiti all’apertura di ogni scheda o applicazione.",
+  "Variables ({p1})": "Variabili ({p1})",
+  "Archivos ({p1})": "File ({p1})",
+  "Certificados ({p1})": "Certificati ({p1})",
+  "Revisa la URL de confianza escrita.": "Controlla l’URL attendibile inserito.",
+  "GESTIONADO POR EL PROFILE {p1}": "GESTITO DAL PROFILO {p1}",
+  "Ningún archivo de configuración del profile está asociado a este componente.": "Nessun file di configurazione del profilo è associato a questo componente.",
+  "Editar en Configuración": "Modifica in Impostazioni",
+  "Su ruta está en el persist de este componente.": "Il suo percorso è nel persist di questo componente.",
+  "Componente al que pertenece esta configuración: aparece en su Info.": "Componente a cui appartiene questa configurazione: appare nella sua Info.",
+  "Abre el archivo con su aplicación o la carpeta en el Explorador.": "Apre il file con la sua applicazione o la cartella in Esplora risorse."
 }

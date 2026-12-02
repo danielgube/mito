@@ -9,7 +9,7 @@ from textual.app import App, ComposeResult
 from .localized_ui import ModalScreen
 from textual.containers import Grid, Horizontal, HorizontalScroll, Vertical, VerticalScroll
 from textual.widgets import Button, Checkbox, ContentSwitcher, DataTable, Footer, Header, Input, Label, RichLog, Select, Static, TextArea
-from .storage import mutation, read_json, write_json
+from .storage import YitoError, mutation, read_json, write_json
 from .search import rank_entries
 from . import __version__
 from .dialog_header import DialogHeader
@@ -464,6 +464,31 @@ class ComponentInfoDialog(ModalScreen):
             from .engine import Engine
             self.environment = Engine(root).component_environment(lock, profile)
         self.environment_paths = []
+        self.profile = profile
+        self.managed = self.managed_files(root, lock, profile) if profile else []
+
+    @staticmethod
+    def managed_files(root, lock, profile):
+        """[(etiqueta, ruta, sanitizar)] de los archivos de configuración del profile
+        asociados a este componente. Nunca falla: Info no depende de la tabla."""
+        from .engine import Engine
+        from .profile_files import base_of, component, entries, join, label
+        try:
+            engine = Engine(root)
+            data = engine.profile(profile)
+            locks = engine.selected(data)
+            result = []
+            for entry in entries(data.get('files', [])):
+                if component(entry) != lock['key']:
+                    continue
+                try:
+                    target = join(base_of(engine, profile, data, locks, entry), entry['path'])
+                except (OSError, YitoError):
+                    target = None
+                result.append((label(entry), target, bool(entry.get('sanitize'))))
+            return result
+        except (OSError, ValueError, YitoError):
+            return []
 
     def environment_row(self, label, value, path_entry=False):
         from pathlib import Path
@@ -502,6 +527,20 @@ class ComponentInfoDialog(ModalScreen):
                                 with Vertical(classes='info-path-text'):
                                     yield Static(tr('{p1} elegida desde {p3}. Actualizar no la sustituirá.', p1=self.lock['version'], p3=source), markup=False)
                                 yield Button(tr('Liberar'), id='info-release-version')
+                    if self.profile:
+                        # Configuración que el profile asocia a este componente (tabla de archivos).
+                        with Vertical(classes='info-group'):
+                            yield Static(tr('GESTIONADO POR EL PROFILE {p1}', p1=self.profile), classes='info-group-title', markup=False)
+                            if not self.managed:
+                                yield Static(tr('Ningún archivo de configuración del profile está asociado a este componente.'))
+                            for index, (label, path, sanitize) in enumerate(self.managed):
+                                with Horizontal(classes='info-path'):
+                                    status = '' if path is not None and path.exists() else tr('\nTodavía no creada')
+                                    with Vertical(classes='info-path-text'):
+                                        yield Static(label + (f' · {tr("sanitizado")}' if sanitize else ''), classes='info-path-label', markup=False)
+                                        yield Static(f'{path or "?"}{status}', markup=False)
+                                    yield Button(tr('Abrir'), id=f'info-managed-open-{index}', disabled=path is None or not path.exists())
+                            yield Button(tr('Editar en Configuración'), id='info-managed-edit')
                     with Vertical(classes='info-group'):
                         yield Static(tr('RUTAS DEL COMPONENTE'), classes='info-group-title')
                         for index, (label, path) in enumerate(self.paths):
@@ -554,6 +593,17 @@ class ComponentInfoDialog(ModalScreen):
             self.dismiss()
         elif event.button.id == 'info-release-version':
             self.dismiss('release-version')
+        elif event.button.id == 'info-managed-edit':
+            self.dismiss('edit-files')
+        elif event.button.id.startswith('info-managed-open-'):
+            from .profile_files_ui import open_path
+            path = self.managed[int(event.button.id.removeprefix('info-managed-open-'))][1]
+            try:
+                # Archivo: con su aplicación; carpeta: en el Explorador.
+                open_path(path)
+            except OSError as exc:
+                capture(self.root, exc, operation='component.open-managed')
+                self.notify(str(exc), severity='error')
         elif event.button.id.startswith(('info-open-', 'info-env-open-')):
             from .persistence import open_location
             from .storage import YitoError
@@ -1651,9 +1701,7 @@ class YitoApp(App):
                 self.notify(str(exc), severity='error')
             return
         if action == 'manage-profile':
-            from .profile_management_ui import ManageProfileDialog
-            self.push_screen(ManageProfileDialog(profile, bool(profile) and len(self.engine.profiles()) > 1),
-                             lambda result: self.manage_profile_result(profile, result))
+            self.open_manage_profile(profile)
             return
         if action == 'bulk-update':
             if len(getattr(self, 'pending_updates', [])) > 1:
@@ -1674,6 +1722,8 @@ class YitoApp(App):
             def closed(result):
                 if result == 'release-version':
                     self.begin('release-version', profile, installation)
+                elif result == 'edit-files' and profile:
+                    self.open_profile_settings(profile, 'files', back=False)
             self.push_screen(ComponentInfoDialog(self.engine.root,self.inventory[installation],profile), closed)
             return
         if action.startswith('remove-'):
@@ -1751,6 +1801,11 @@ class YitoApp(App):
             return
         self.begin(action, profile, target)
 
+    def open_manage_profile(self, profile):
+        from .profile_management_ui import ManageProfileDialog
+        self.push_screen(ManageProfileDialog(profile, bool(profile) and len(self.engine.profiles()) > 1),
+                         lambda result: self.manage_profile_result(profile, result))
+
     def manage_profile_result(self, profile, result):
         if result is None:
             return
@@ -1758,11 +1813,7 @@ class YitoApp(App):
         if action == 'create':
             self.begin(action, profile, name)
         elif action == 'profile-configuration':
-            self.open_configuration(profile)
-        elif action == 'profile-files':
-            self.open_profile_files(profile)
-        elif action == 'profile-trust':
-            self.open_trust(profile)
+            self.open_profile_settings(profile)
         elif action == 'profile-repository':
             from .profile_repository_ui import ProfileRepositoryDialog
             # Instalar desde el repositorio es la importación normal, con su revisión.
@@ -1826,43 +1877,23 @@ class YitoApp(App):
                     self.check_network()
         self.push_screen(dialog, saved)
 
-    def open_profile_files(self, profile):
-        from .profile_files_ui import ProfileFilesDialog
+    def open_profile_settings(self, profile, tab='variables', back=True):
+        """Variables, archivos de configuración y certificados del profile en un diálogo."""
+        from .profile_settings_ui import ProfileSettingsDialog
         from .storage import YitoError
         try:
-            dialog = ProfileFilesDialog(self.engine, profile)
+            dialog = ProfileSettingsDialog(self.engine, profile, tab)
         except (OSError, ValueError, YitoError) as exc:
-            capture(self.engine.root, exc, operation='profile.files.open')
+            capture(self.engine.root, exc, operation='profile.settings.open')
             self.notify(str(exc), severity='error')
             return
-        self.push_screen(dialog, lambda saved: self.notify(tr('Archivos del profile guardados.')) if saved else None)
-
-    def open_trust(self, profile):
-        from .trust_ui import TrustDialog
-        from .storage import YitoError, mutation
-        try:
-            urls = self.engine.profile(profile).get('trust', [])
-        except (OSError, ValueError, YitoError) as exc:
-            capture(self.engine.root, exc, operation='profile.trust.open')
-            self.notify(str(exc), severity='error')
-            return
-
-        def saved(result):
-            if result is None:
-                return
-            try:
-                with mutation(self.engine.root):
-                    data = self.engine.profile(profile)
-                    if result:
-                        data['trust'] = result
-                    else:
-                        data.pop('trust', None)
-                    self.engine.save_profile(profile, data)
-                self.notify(tr('Sitios de confianza del profile guardados.'))
-            except (OSError, ValueError, YitoError) as exc:
-                capture(self.engine.root, exc, operation='profile.trust.save')
-                self.notify(str(exc), severity='error')
-        self.push_screen(TrustDialog(self.engine.root, urls, editable=True, title=profile), saved)
+        def closed(saved):
+            if saved:
+                self.notify(tr('Configuración guardada. Abre nuevas pestañas o aplicaciones para usar el nuevo entorno.'))
+            # Se abrió desde Gestionar profile: al cerrar se vuelve allí, no a Inicio.
+            if back:
+                self.open_manage_profile(profile)
+        self.push_screen(dialog, closed)
 
     def begin(self, action, profile, target, active=None, badge=None, coupled=False, arguments=(), shortcut=None, color=None):
         self.start_busy_indicator()

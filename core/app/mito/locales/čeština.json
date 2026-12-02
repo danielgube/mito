@@ -794,5 +794,16 @@
   "Este MITO incluye profiles para instalar: {p1}.": "Tento MITO obsahuje profily k instalaci: {p1}.",
   "Antes de descargar nada verás sus componentes, variables, archivos y sitios de confianza.": "Než se cokoli stáhne, uvidíš komponenty, proměnné, soubory a důvěryhodné weby.",
   "Ahora no": "Teď ne",
-  "Puedes importarlos más tarde desde Gestionar profile → Importar ({p1}).": "Můžeš je importovat později: Spravovat profil → Importovat ({p1})."
+  "Puedes importarlos más tarde desde Gestionar profile → Importar ({p1}).": "Můžeš je importovat později: Spravovat profil → Importovat ({p1}).",
+  "Puedes usar %MITO_ROOT%, %MITO_WORKSPACE%, %HOME% y otras rutas de MITO: se sustituyen al abrir cada pestaña o aplicación.": "Můžeš použít %MITO_ROOT%, %MITO_WORKSPACE%, %HOME% a další cesty MITO: nahradí se při otevření každé karty nebo aplikace.",
+  "Variables ({p1})": "Proměnné ({p1})",
+  "Archivos ({p1})": "Soubory ({p1})",
+  "Certificados ({p1})": "Certifikáty ({p1})",
+  "Revisa la URL de confianza escrita.": "Zkontroluj zadanou důvěryhodnou adresu URL.",
+  "GESTIONADO POR EL PROFILE {p1}": "SPRAVUJE PROFIL {p1}",
+  "Ningún archivo de configuración del profile está asociado a este componente.": "K této komponentě není přiřazen žádný konfigurační soubor profilu.",
+  "Editar en Configuración": "Upravit v Nastavení",
+  "Su ruta está en el persist de este componente.": "Jeho cesta je v persist této komponenty.",
+  "Componente al que pertenece esta configuración: aparece en su Info.": "Komponenta, ke které tato konfigurace patří: zobrazí se v jejím Info.",
+  "Abre el archivo con su aplicación o la carpeta en el Explorador.": "Otevře soubor jeho aplikací nebo složku v Průzkumníku."
 }

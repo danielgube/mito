@@ -65,25 +65,53 @@ def credentials_text(count):
     return tr('{p1} credenciales', p1=count) if count else ''
 
 
+def open_path(path):
+    """Abre un archivo con su aplicación predeterminada o una carpeta en el Explorador."""
+    import os
+    os.startfile(str(path))
+
+
 class FileRow(Horizontal):
-    def __init__(self, entry, size, found=0):
+    def __init__(self, entry, size, found=0, components=(), target=None):
         super().__init__(classes='file-row')
         # `size` es una propiedad de sólo lectura de todo Widget de Textual: asignarla
         # cerraba MITO al abrir el diálogo con filas.
         self.entry, self.size_text, self.found = entry, size, found
+        self.target = target
+        # Componentes a los que se puede asociar; el actual se conserva aunque no esté activo.
+        self.components = list(dict.fromkeys([*components, *([entry['app']] if entry.get('app') else [])]))
 
     def compose(self):
+        from textual.widgets import Select
         from .profile_files import label
         yield Static(label(self.entry), classes='file-label', markup=False)
         yield Static(credentials_text(self.found), classes='file-credentials', markup=False)
         yield Static(self.size_text, classes='file-size', markup=False)
+        persist = self.entry['root'] == 'persist'
+        select = Select([(key, key) for key in self.components], prompt=tr('Componente'), allow_blank=not persist,
+                        classes='file-component', disabled=persist)
+        if self.entry.get('app'):
+            select.value = self.entry['app']
+        select.tooltip = (tr('Su ruta está en el persist de este componente.') if persist else
+                          tr('Componente al que pertenece esta configuración: aparece en su Info.'))
+        yield select
         checkbox = Checkbox(tr('Sanitizar'), value=bool(self.entry.get('sanitize')), classes='file-sanitize')
         checkbox.tooltip = tr('Al exportar, sustituye usuarios, contraseñas y tokens por XXX. El archivo del profile no cambia.')
         yield checkbox
+        opener = Button(tr('Abrir'), classes='file-open', disabled=self.target is None or not self.target.exists())
+        opener.tooltip = tr('Abre el archivo con su aplicación o la carpeta en el Explorador.')
+        yield opener
         yield Button(tr('Quitar'), classes='file-remove', variant='error')
 
     def current(self):
-        entry = {key: value for key, value in self.entry.items() if key != 'sanitize'}
+        from textual.widgets import Select
+        entry = {key: value for key, value in self.entry.items() if key not in ('sanitize', 'app')}
+        if self.entry['root'] == 'persist':
+            entry['app'] = self.entry['app']
+        else:
+            value = self.query_one('.file-component', Select).value
+            if isinstance(value, str) and value:
+                entry['app'] = value
         if self.query_one('.file-sanitize', Checkbox).value:
             entry['sanitize'] = True
         return entry
@@ -121,6 +149,8 @@ class DetectFilesDialog(ModalScreen):
                     text = f'{tool} · {label(entry)} · {human_size(length)}'
                     if found:
                         text += ' · ' + credentials_text(found)
+                    if entry.get('app') and entry['root'] != 'persist':
+                        text += ' · ' + entry['app']
                     with Horizontal(classes='detect-row'):
                         yield Checkbox(text, value=True, id=f'detect-add-{index}')
                         yield Checkbox(tr('Sanitizar'), value=bool(entry.get('sanitize')), id=f'detect-sanitize-{index}', classes='detect-sanitize')
@@ -147,12 +177,12 @@ class DetectFilesDialog(ModalScreen):
         self.dismiss(chosen)
 
 
-class ProfileFilesDialog(ModalScreen):
-    """Tabla manual de archivos de configuración; quitar nunca borra el archivo."""
-    BINDINGS = [('escape', 'cancel', 'Cerrar')]
+class FilesPane(Vertical):
+    """Pestaña Archivos de la configuración del profile: tabla manual de archivos de
+    configuración que viajan al exportar. Quitar una fila nunca borra el archivo.
+    current() devuelve la tabla; guardar lo hace el diálogo que la contiene."""
     DEFAULT_CSS = """
-    ProfileFilesDialog { align: center middle; background: #00000088; }
-    #profile-files-dialog { width: 95%; max-width: 136; height: 90%; padding: 1 2; border: round #b5dc64; background: #153429; }
+    FilesPane { height: 1fr; }
     #profile-files-context { height: auto; margin-bottom: 1; }
     #profile-files-rows { height: 1fr; min-height: 3; }
     .file-row { height: 3; align-vertical: middle; }
@@ -160,20 +190,21 @@ class ProfileFilesDialog(ModalScreen):
     .file-size { width: 14; height: 3; content-align: right middle; margin: 0 1; }
     .file-credentials { width: 18; height: 3; content-align: right middle; color: #FFD166; }
     .file-sanitize { width: 16; }
+    .file-component { width: 28; }
+    .file-open { width: 9; min-width: 9; }
     .file-remove { width: 10; min-width: 10; }
     #profile-files-add-row { height: 3; margin-top: 1; }
     #profile-files-path { width: 1fr; margin: 0 1 0 0; }
     #profile-files-add-row Button { width: auto; min-width: 10; margin: 0 1 0 0; }
     #profile-files-add-row #profile-files-detect { margin: 0 2 0 0; }
     #profile-files-error { height: auto; color: #ff7070; margin-top: 1; }
-    #profile-files-save { width: 100%; margin-top: 1; }
     """
 
-    def __init__(self, engine, profile):
-        super().__init__()
+    def __init__(self, engine, profile, data=None):
+        super().__init__(id='profile-files-pane')
         from .profile_files import entries
         self.engine, self.profile = engine, profile
-        self.data = engine.profile(profile)
+        self.data = data if data is not None else engine.profile(profile)
         self.locks = engine.selected(self.data)
         self.initial = entries(self.data.get('files', []))
 
@@ -191,25 +222,30 @@ class ProfileFilesDialog(ModalScreen):
         except (OSError, YitoError):
             return 0
 
+    def target(self, entry):
+        from .profile_files import base_of, join
+        try:
+            return join(base_of(self.engine, self.profile, self.data, self.locks, entry), entry['path'])
+        except (OSError, YitoError):
+            return None
+
     def row(self, entry):
-        return FileRow(entry, self.size_text(entry), self.found(entry))
+        components = [lock['key'] for lock in self.locks.values()]
+        return FileRow(entry, self.size_text(entry), self.found(entry), components, self.target(entry))
 
     def compose(self):
-        with Vertical(id='profile-files-dialog'):
-            yield DialogHeader(tr('ARCHIVOS DE CONFIGURACIÓN'), 'profile-files-close')
-            yield Static(tr('Profile: {p1} · Archivos y carpetas que viajan tal cual al exportar. Sólo configuración: máximo 2 MiB y 1000 archivos.', p1=(self.profile)),
-                         id='profile-files-context', markup=False)
-            with VerticalScroll(id='profile-files-rows'):
-                for entry in self.initial:
-                    yield self.row(entry)
-            with Horizontal(id='profile-files-add-row'):
-                yield Button(tr('Detectar…'), id='profile-files-detect', variant='primary')
-                yield Input(placeholder=tr('Ruta de un archivo o carpeta'), id='profile-files-path')
-                yield Button(tr('Archivo…'), id='profile-files-browse-file')
-                yield Button(tr('Carpeta…'), id='profile-files-browse-folder')
-                yield Button(tr('Añadir'), id='profile-files-add')
-            yield Static('', id='profile-files-error', markup=False)
-            yield Button(tr('Guardar'), id='profile-files-save', variant='primary')
+        yield Static(tr('Profile: {p1} · Archivos y carpetas que viajan tal cual al exportar. Sólo configuración: máximo 2 MiB y 1000 archivos.', p1=(self.profile)),
+                     id='profile-files-context', markup=False)
+        with VerticalScroll(id='profile-files-rows'):
+            for entry in self.initial:
+                yield self.row(entry)
+        with Horizontal(id='profile-files-add-row'):
+            yield Button(tr('Detectar…'), id='profile-files-detect', variant='primary')
+            yield Input(placeholder=tr('Ruta de un archivo o carpeta'), id='profile-files-path')
+            yield Button(tr('Archivo…'), id='profile-files-browse-file')
+            yield Button(tr('Carpeta…'), id='profile-files-browse-folder')
+            yield Button(tr('Añadir'), id='profile-files-add')
+        yield Static('', id='profile-files-error', markup=False)
 
     def current(self):
         return [row.current() for row in self.query(FileRow)]
@@ -222,7 +258,8 @@ class ProfileFilesDialog(ModalScreen):
         except (OSError, ValueError, YitoError) as exc:
             error.update(str(exc))
             return
-        present = {(entry['root'], entry.get('app'), entry['path'].casefold()) for entry in self.current()}
+        from .profile_files import owner
+        present = {(entry['root'], owner(entry), entry['path'].casefold()) for entry in self.current()}
         found = [item for item in found if (item[1]['root'], None, item[1]['path'].casefold()) not in present]
         self.app.push_screen(DetectFilesDialog(found), self.detected)
 
@@ -240,9 +277,6 @@ class ProfileFilesDialog(ModalScreen):
                 error.update(str(exc))
                 continue
             await rows.mount(self.row(entry))
-
-    def action_cancel(self):
-        self.dismiss(False)
 
     @work(thread=True, exclusive=True, group='file-picker', exit_on_error=False)
     def choose(self, folder):
@@ -267,9 +301,7 @@ class ProfileFilesDialog(ModalScreen):
         action = event.button.id
         error = self.query_one('#profile-files-error', Static)
         error.update('')
-        if action == 'profile-files-close':
-            self.action_cancel()
-        elif action == 'profile-files-detect':
+        if action == 'profile-files-detect':
             self.detect()
         elif action in ('profile-files-browse-file', 'profile-files-browse-folder'):
             for button in self.query('#profile-files-add-row Button'):
@@ -277,6 +309,12 @@ class ProfileFilesDialog(ModalScreen):
             self.choose(action == 'profile-files-browse-folder')
         elif event.button.has_class('file-remove'):
             await event.button.parent.remove()
+        elif event.button.has_class('file-open'):
+            row = event.button.parent
+            try:
+                open_path(row.target)
+            except OSError as exc:
+                error.update(str(exc))
         elif action == 'profile-files-add':
             from .profile_files import entries, translate
             field = self.query_one('#profile-files-path', Input)
@@ -293,13 +331,7 @@ class ProfileFilesDialog(ModalScreen):
             await self.query_one('#profile-files-rows').mount(row)
             row.scroll_visible(immediate=True)
             field.value = ''
-        elif action == 'profile-files-save':
-            from .profile_files import save
-            try:
-                save(self.engine, self.profile, self.current())
-            except (YitoError, OSError, ValueError) as exc:
-                from .error_tracking import capture
-                capture(self.engine.root, exc, operation='profile.files.save')
-                error.update(str(exc))
-                return
-            self.dismiss(True)
+
+    def pending_text(self):
+        """Ruta escrita sin pulsar Añadir: el diálogo avisa en lugar de perderla."""
+        return self.query_one('#profile-files-path', Input).value.strip()

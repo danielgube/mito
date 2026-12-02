@@ -19,7 +19,7 @@ SUFFIXES = ('.mito.zip', '.mito.json')
 
 
 def profile_name(path):
-    """proto.mito.zip → proto; None si el nombre no es un identificador válido."""
+    """equipo.mito.zip → equipo; None si el nombre no es un identificador válido."""
     name = Path(path).name
     for suffix in SUFFIXES:
         if name.lower().endswith(suffix):

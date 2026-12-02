@@ -794,5 +794,16 @@
   "Este MITO incluye profiles para instalar: {p1}.": "See MITO sisaldab paigaldatavaid profiile: {p1}.",
   "Antes de descargar nada verás sus componentes, variables, archivos y sitios de confianza.": "Enne allalaadimist näed komponente, muutujaid, faile ja usaldusväärseid saite.",
   "Ahora no": "Mitte praegu",
-  "Puedes importarlos más tarde desde Gestionar profile → Importar ({p1}).": "Saad need hiljem importida: Halda profiili → Impordi ({p1})."
+  "Puedes importarlos más tarde desde Gestionar profile → Importar ({p1}).": "Saad need hiljem importida: Halda profiili → Impordi ({p1}).",
+  "Puedes usar %MITO_ROOT%, %MITO_WORKSPACE%, %HOME% y otras rutas de MITO: se sustituyen al abrir cada pestaña o aplicación.": "Saad kasutada %MITO_ROOT%, %MITO_WORKSPACE%, %HOME% ja teisi MITO teid: need asendatakse iga vahekaardi või rakenduse avamisel.",
+  "Variables ({p1})": "Muutujad ({p1})",
+  "Archivos ({p1})": "Failid ({p1})",
+  "Certificados ({p1})": "Sertifikaadid ({p1})",
+  "Revisa la URL de confianza escrita.": "Kontrolli sisestatud usaldusväärset URL-i.",
+  "GESTIONADO POR EL PROFILE {p1}": "HALDAB PROFIIL {p1}",
+  "Ningún archivo de configuración del profile está asociado a este componente.": "Ükski profiili konfiguratsioonifail pole selle komponendiga seotud.",
+  "Editar en Configuración": "Muuda seadetes",
+  "Su ruta está en el persist de este componente.": "Selle tee on selle komponendi persistis.",
+  "Componente al que pertenece esta configuración: aparece en su Info.": "Komponent, kuhu see konfiguratsioon kuulub: kuvatakse selle Infos.",
+  "Abre el archivo con su aplicación o la carpeta en el Explorador.": "Avab faili selle rakendusega või kausta Exploreris."
 }

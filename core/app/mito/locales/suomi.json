@@ -794,5 +794,16 @@
   "Este MITO incluye profiles para instalar: {p1}.": "Tämä MITO sisältää asennettavia profiileja: {p1}.",
   "Antes de descargar nada verás sus componentes, variables, archivos y sitios de confianza.": "Ennen latausta näet komponentit, muuttujat, tiedostot ja luotetut sivustot.",
   "Ahora no": "Ei nyt",
-  "Puedes importarlos más tarde desde Gestionar profile → Importar ({p1}).": "Voit tuoda ne myöhemmin kohdasta Profiilin hallinta → Tuo ({p1})."
+  "Puedes importarlos más tarde desde Gestionar profile → Importar ({p1}).": "Voit tuoda ne myöhemmin kohdasta Profiilin hallinta → Tuo ({p1}).",
+  "Puedes usar %MITO_ROOT%, %MITO_WORKSPACE%, %HOME% y otras rutas de MITO: se sustituyen al abrir cada pestaña o aplicación.": "Voit käyttää %MITO_ROOT%-, %MITO_WORKSPACE%-, %HOME%- ja muita MITOn polkuja: ne korvataan, kun välilehti tai sovellus avataan.",
+  "Variables ({p1})": "Muuttujat ({p1})",
+  "Archivos ({p1})": "Tiedostot ({p1})",
+  "Certificados ({p1})": "Varmenteet ({p1})",
+  "Revisa la URL de confianza escrita.": "Tarkista kirjoittamasi luotettu URL.",
+  "GESTIONADO POR EL PROFILE {p1}": "PROFIILIN {p1} HALLINNOIMA",
+  "Ningún archivo de configuración del profile está asociado a este componente.": "Mitään profiilin määritystiedostoa ei ole liitetty tähän komponenttiin.",
+  "Editar en Configuración": "Muokkaa asetuksissa",
+  "Su ruta está en el persist de este componente.": "Sen polku on tämän komponentin persist-kansiossa.",
+  "Componente al que pertenece esta configuración: aparece en su Info.": "Komponentti, johon tämä määritys kuuluu: näkyy sen Infossa.",
+  "Abre el archivo con su aplicación o la carpeta en el Explorador.": "Avaa tiedoston sen sovelluksella tai kansion Resurssienhallinnassa."
 }

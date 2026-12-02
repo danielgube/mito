@@ -794,5 +794,16 @@
   "Este MITO incluye profiles para instalar: {p1}.": "Този MITO включва профили за инсталиране: {p1}.",
   "Antes de descargar nada verás sus componentes, variables, archivos y sitios de confianza.": "Преди да се изтегли каквото и да е, ще видиш компонентите, променливите, файловете и доверените сайтове.",
   "Ahora no": "Не сега",
-  "Puedes importarlos más tarde desde Gestionar profile → Importar ({p1}).": "Можеш да ги импортираш по-късно от Управление на профил → Внос ({p1})."
+  "Puedes importarlos más tarde desde Gestionar profile → Importar ({p1}).": "Можеш да ги импортираш по-късно от Управление на профил → Внос ({p1}).",
+  "Puedes usar %MITO_ROOT%, %MITO_WORKSPACE%, %HOME% y otras rutas de MITO: se sustituyen al abrir cada pestaña o aplicación.": "Можеш да използваш %MITO_ROOT%, %MITO_WORKSPACE%, %HOME% и други пътища на MITO: заменят се при отваряне на всеки раздел или приложение.",
+  "Variables ({p1})": "Променливи ({p1})",
+  "Archivos ({p1})": "Файлове ({p1})",
+  "Certificados ({p1})": "Сертификати ({p1})",
+  "Revisa la URL de confianza escrita.": "Провери въведения доверен URL адрес.",
+  "GESTIONADO POR EL PROFILE {p1}": "УПРАВЛЯВА СЕ ОТ ПРОФИЛА {p1}",
+  "Ningún archivo de configuración del profile está asociado a este componente.": "Нито един конфигурационен файл на профила не е свързан с този компонент.",
+  "Editar en Configuración": "Редактирай в Настройки",
+  "Su ruta está en el persist de este componente.": "Пътят му е в persist на този компонент.",
+  "Componente al que pertenece esta configuración: aparece en su Info.": "Компонент, към който принадлежи тази конфигурация: показва се в неговото Info.",
+  "Abre el archivo con su aplicación o la carpeta en el Explorador.": "Отваря файла с неговото приложение или папката в Explorer."
 }

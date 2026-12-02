@@ -794,5 +794,16 @@
   "Este MITO incluye profiles para instalar: {p1}.": "Šis MITO ietver instalējamus profilus: {p1}.",
   "Antes de descargar nada verás sus componentes, variables, archivos y sitios de confianza.": "Pirms lejupielādes redzēsi komponentus, mainīgos, failus un uzticamās vietnes.",
   "Ahora no": "Ne tagad",
-  "Puedes importarlos más tarde desde Gestionar profile → Importar ({p1}).": "Vari tos importēt vēlāk: Pārvaldīt profilu → Imports ({p1})."
+  "Puedes importarlos más tarde desde Gestionar profile → Importar ({p1}).": "Vari tos importēt vēlāk: Pārvaldīt profilu → Imports ({p1}).",
+  "Puedes usar %MITO_ROOT%, %MITO_WORKSPACE%, %HOME% y otras rutas de MITO: se sustituyen al abrir cada pestaña o aplicación.": "Vari izmantot %MITO_ROOT%, %MITO_WORKSPACE%, %HOME% un citus MITO ceļus: tie tiek aizstāti, atverot katru cilni vai lietotni.",
+  "Variables ({p1})": "Mainīgie ({p1})",
+  "Archivos ({p1})": "Faili ({p1})",
+  "Certificados ({p1})": "Sertifikāti ({p1})",
+  "Revisa la URL de confianza escrita.": "Pārbaudi ierakstīto uzticamo URL.",
+  "GESTIONADO POR EL PROFILE {p1}": "PĀRVALDA PROFILS {p1}",
+  "Ningún archivo de configuración del profile está asociado a este componente.": "Neviens profila konfigurācijas fails nav saistīts ar šo komponentu.",
+  "Editar en Configuración": "Rediģēt iestatījumos",
+  "Su ruta está en el persist de este componente.": "Tā ceļš ir šī komponenta persist mapē.",
+  "Componente al que pertenece esta configuración: aparece en su Info.": "Komponents, kuram pieder šī konfigurācija: tā redzama tā Info.",
+  "Abre el archivo con su aplicación o la carpeta en el Explorador.": "Atver failu ar tā lietotni vai mapi Pārlūkā."
 }

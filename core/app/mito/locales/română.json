@@ -794,5 +794,16 @@
   "Este MITO incluye profiles para instalar: {p1}.": "Acest MITO include profiluri de instalat: {p1}.",
   "Antes de descargar nada verás sus componentes, variables, archivos y sitios de confianza.": "Înainte de orice descărcare vei vedea componentele, variabilele, fișierele și site-urile de încredere.",
   "Ahora no": "Nu acum",
-  "Puedes importarlos más tarde desde Gestionar profile → Importar ({p1}).": "Le poți importa mai târziu din Vedeti/gestionati profilul dvs. → Importă ({p1})."
+  "Puedes importarlos más tarde desde Gestionar profile → Importar ({p1}).": "Le poți importa mai târziu din Vedeti/gestionati profilul dvs. → Importă ({p1}).",
+  "Puedes usar %MITO_ROOT%, %MITO_WORKSPACE%, %HOME% y otras rutas de MITO: se sustituyen al abrir cada pestaña o aplicación.": "Poți folosi %MITO_ROOT%, %MITO_WORKSPACE%, %HOME% și alte căi MITO: se înlocuiesc la deschiderea fiecărei file sau aplicații.",
+  "Variables ({p1})": "Variabile ({p1})",
+  "Archivos ({p1})": "Fișiere ({p1})",
+  "Certificados ({p1})": "Certificate ({p1})",
+  "Revisa la URL de confianza escrita.": "Verifică URL-ul de încredere introdus.",
+  "GESTIONADO POR EL PROFILE {p1}": "GESTIONAT DE PROFILUL {p1}",
+  "Ningún archivo de configuración del profile está asociado a este componente.": "Niciun fișier de configurare al profilului nu este asociat acestei componente.",
+  "Editar en Configuración": "Editează în Setări",
+  "Su ruta está en el persist de este componente.": "Calea sa este în persist-ul acestei componente.",
+  "Componente al que pertenece esta configuración: aparece en su Info.": "Componenta căreia îi aparține această configurare: apare în Info-ul ei.",
+  "Abre el archivo con su aplicación o la carpeta en el Explorador.": "Deschide fișierul cu aplicația sa sau folderul în Explorer."
 }

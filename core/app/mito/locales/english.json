@@ -794,5 +794,16 @@
   "Este MITO incluye profiles para instalar: {p1}.": "This MITO includes profiles to install: {p1}.",
   "Antes de descargar nada verás sus componentes, variables, archivos y sitios de confianza.": "Before anything is downloaded you will see their components, variables, files and trusted sites.",
   "Ahora no": "Not now",
-  "Puedes importarlos más tarde desde Gestionar profile → Importar ({p1}).": "You can import them later from Manage profile → Import ({p1})."
+  "Puedes importarlos más tarde desde Gestionar profile → Importar ({p1}).": "You can import them later from Manage profile → Import ({p1}).",
+  "Puedes usar %MITO_ROOT%, %MITO_WORKSPACE%, %HOME% y otras rutas de MITO: se sustituyen al abrir cada pestaña o aplicación.": "You can use %MITO_ROOT%, %MITO_WORKSPACE%, %HOME% and other MITO paths: they are replaced when each tab or application opens.",
+  "Variables ({p1})": "Variables ({p1})",
+  "Archivos ({p1})": "Files ({p1})",
+  "Certificados ({p1})": "Certificates ({p1})",
+  "Revisa la URL de confianza escrita.": "Check the trusted URL you typed.",
+  "GESTIONADO POR EL PROFILE {p1}": "MANAGED BY PROFILE {p1}",
+  "Ningún archivo de configuración del profile está asociado a este componente.": "No configuration file of the profile is associated with this component.",
+  "Editar en Configuración": "Edit in Settings",
+  "Su ruta está en el persist de este componente.": "Its path is in this component’s persist folder.",
+  "Componente al que pertenece esta configuración: aparece en su Info.": "Component this configuration belongs to: it appears in its Info.",
+  "Abre el archivo con su aplicación o la carpeta en el Explorador.": "Opens the file with its application or the folder in Explorer."
 }

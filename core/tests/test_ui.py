@@ -308,7 +308,8 @@ class UITests(AsyncTestCase):
                 self.assertNotIsInstance(app.screen,PocketoolsDialog)
 
     async def test_profile_configuration_editor_validation_and_save(self):
-        from mito.configuration_ui import ConfigurationDialog, SettingRow
+        from mito.configuration_ui import SettingRow
+        from mito.profile_settings_ui import ProfileSettingsDialog
         with tempfile.TemporaryDirectory() as tmp:
             engine = Engine(Path(tmp))
             engine.initialize()
@@ -320,25 +321,32 @@ class UITests(AsyncTestCase):
                 app.screen.query_one('#profile-configuration').scroll_visible(immediate=True)
                 await pilot.pause()
                 await click(pilot, '#profile-configuration')
-                await until(pilot, lambda: isinstance(app.screen, ConfigurationDialog))
-                self.assertIsInstance(app.screen, ConfigurationDialog)
+                await until(pilot, lambda: isinstance(app.screen, ProfileSettingsDialog))
+                self.assertIsInstance(app.screen, ProfileSettingsDialog)
                 app.screen.query_one('#configuration-name',Input).value = 'PATH'
                 await click(pilot, '#configuration-add')
                 await until(pilot, lambda: app.screen.query(SettingRow))
                 row = app.screen.query_one(SettingRow)
                 row.query_one('.setting-value',Input).value = 'value'
-                await click(pilot, '#configuration-save')
+                await click(pilot, '#profile-settings-save')
                 await pilot.pause()
-                self.assertIsInstance(app.screen, ConfigurationDialog)
-                self.assertIn('reservada',str(app.screen.query_one('#configuration-error',Static).content))
+                self.assertIsInstance(app.screen, ProfileSettingsDialog)
+                self.assertIn('reservada',str(app.screen.query_one('#profile-settings-error',Static).content))
                 self.assertEqual(engine.profile('test')['env'],{})
                 row.query_one('.setting-key',Input).value = 'CUSTOM'
-                self.assertTrue(await click(pilot, '#configuration-save'), 'Guardar no alcanzable tras el error')
+                self.assertTrue(await click(pilot, '#profile-settings-save'), 'Guardar no alcanzable tras el error')
                 await settle(app, pilot)
                 await until(pilot, lambda: engine.profile('test')['env'] == {'CUSTOM':'value'})
-                shown = str(app.screen.query_one('#configuration-error',Static).content) if isinstance(app.screen, ConfigurationDialog) else ''
+                shown = str(app.screen.query_one('#profile-settings-error',Static).content) if isinstance(app.screen, ProfileSettingsDialog) else ''
                 self.assertEqual(engine.profile('test')['env'],{'CUSTOM':'value'}, shown)
                 self.assertFalse((engine.root/'config.properties').exists())
+                # Abierta desde Gestionar profile: al cerrar se vuelve allí, no a Inicio.
+                from mito.profile_management_ui import ManageProfileDialog
+                self.assertTrue(await until(pilot, lambda: isinstance(app.screen, ManageProfileDialog)))
+                await click(pilot, '#profile-configuration')
+                await until(pilot, lambda: isinstance(app.screen, ProfileSettingsDialog))
+                await pilot.press('escape')
+                self.assertTrue(await until(pilot, lambda: isinstance(app.screen, ManageProfileDialog)))
 
     async def test_altered_download_is_explained_in_a_centered_dialog(self):
         from mito.transfer import DownloadIntegrityError

@@ -794,5 +794,16 @@
   "Este MITO incluye profiles para instalar: {p1}.": "Denna MITO innehåller profiler att installera: {p1}.",
   "Antes de descargar nada verás sus componentes, variables, archivos y sitios de confianza.": "Innan något laddas ned ser du komponenter, variabler, filer och betrodda webbplatser.",
   "Ahora no": "Inte nu",
-  "Puedes importarlos más tarde desde Gestionar profile → Importar ({p1}).": "Du kan importera dem senare via Hantera din profil → Importera ({p1})."
+  "Puedes importarlos más tarde desde Gestionar profile → Importar ({p1}).": "Du kan importera dem senare via Hantera din profil → Importera ({p1}).",
+  "Puedes usar %MITO_ROOT%, %MITO_WORKSPACE%, %HOME% y otras rutas de MITO: se sustituyen al abrir cada pestaña o aplicación.": "Du kan använda %MITO_ROOT%, %MITO_WORKSPACE%, %HOME% och andra MITO-sökvägar: de ersätts när varje flik eller program öppnas.",
+  "Variables ({p1})": "Variabler ({p1})",
+  "Archivos ({p1})": "Filer ({p1})",
+  "Certificados ({p1})": "Certifikat ({p1})",
+  "Revisa la URL de confianza escrita.": "Kontrollera den betrodda URL:en du skrev.",
+  "GESTIONADO POR EL PROFILE {p1}": "HANTERAS AV PROFILEN {p1}",
+  "Ningún archivo de configuración del profile está asociado a este componente.": "Ingen konfigurationsfil i profilen är kopplad till komponenten.",
+  "Editar en Configuración": "Redigera i Inställningar",
+  "Su ruta está en el persist de este componente.": "Sökvägen ligger i komponentens persist.",
+  "Componente al que pertenece esta configuración: aparece en su Info.": "Komponent som konfigurationen hör till: visas i dess Info.",
+  "Abre el archivo con su aplicación o la carpeta en el Explorador.": "Öppnar filen med dess program eller mappen i Utforskaren."
 }

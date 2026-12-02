@@ -191,7 +191,7 @@ icono en el escritorio que lo abra siempre con este profile.
 - **Gestionar profile → Configuración**: añade variables como `MAVEN_OPTS=-Xmx2g`.
 - Edita `home\.m2\settings.xml`, `home\.npmrc` o `home\.gitconfig` como harías en tu
   perfil de usuario: el `HOME` de MITO es `home\`.
-- **Gestionar profile → Archivos de configuración → Detectar…** añade esos archivos
+- **Gestionar profile → Configuración → Archivos → Detectar…** añade esos archivos
   al profile; **Exportar** genera un `.mito.zip` que un compañero importa para
   obtener el mismo entorno.
 
@@ -288,10 +288,23 @@ componentes declaran el mismo comando o variable, prevalece el último.
 Lo ya abierto mantiene su entorno. Abre una pestaña o aplicación nueva para aplicar
 activaciones, actualizaciones o cambios de variables.
 
+### Configuración del profile
+
+**Gestionar profile → Configuración** reúne en un solo diálogo, con pestañas, todo lo
+que define el profile además de sus componentes:
+
+- **Variables**: variables de entorno del profile.
+- **Archivos**: archivos de configuración que viajan al exportar.
+- **Certificados**: sitios HTTPS que el profile necesita.
+
+Cada pestaña indica entre paréntesis cuántos elementos tiene. **Guardar** escribe las
+tres a la vez; la cruz, **Cancelar** y `Esc` descartan lo no guardado. Instalar o
+quitar una raíz en **Certificados** actúa en el momento, porque cambia el almacén de
+Windows, no el profile.
+
 ### Variables de entorno
 
-**Gestionar profile → Configuración** edita las variables del profile. La cruz y
-`Esc` cancelan; **Guardar** aplica el conjunto completo.
+La pestaña **Variables** edita las variables del profile.
 
 Los valores son texto, con una excepción: pueden usar las rutas que calcula MITO,
 que se sustituyen al abrir cada pestaña o aplicación:
@@ -343,8 +356,8 @@ prevalecen si repiten una propiedad. Para que un profile use el `cacerts` del JD
 
 ### Archivos de configuración
 
-**Gestionar profile → Archivos de configuración** es la lista de archivos y
-carpetas que viajan con el profile al exportarlo: por ejemplo `.m2/settings.xml`,
+La pestaña **Archivos** de **Gestionar profile → Configuración** es la lista de
+archivos y carpetas que viajan con el profile al exportarlo: por ejemplo `.m2/settings.xml`,
 `.npmrc`, `.gitconfig` o el `.vscode` del workspace.
 
 - **Archivo…** / **Carpeta…** eligen una ruta; también puedes escribirla.
@@ -357,6 +370,19 @@ carpetas que viajan con el profile al exportarlo: por ejemplo `.m2/settings.xml`
   ZIP, sin tocar tu archivo. La detección es heurística por nombre de clave y URL:
   revisa lo que compartes.
 
+Cada fila tiene además:
+
+- **Componente**: a qué componente pertenece esa configuración (por ejemplo,
+  `.m2/settings.xml` → `main/maven`). **Detectar…** lo propone solo, buscando qué
+  componente activo pone en el `PATH` el comando de la herramienta (`mvn`, `npm`,
+  `git`…). Es opcional y viaja al exportar. Así, **Info** del componente muestra arriba
+  **Gestionado por el profile** con esos archivos, un botón **Abrir** y **Editar en
+  Configuración**.
+- **Abrir**: abre el archivo con su aplicación o la carpeta en el Explorador.
+
+La asociación sólo da visibilidad: no mueve ni copia nada, y la herramienta sigue
+leyendo su archivo donde siempre.
+
 Límite: 2 MiB y 1000 archivos. No sirve para librerías, cachés ni binarios. No se
 siguen junctions ni symlinks. Quitar una fila nunca borra el archivo.
 
@@ -366,8 +392,8 @@ En redes corporativas es habitual que un proxy inspeccione el tráfico HTTPS con
 CA propia. Si tu Windows no la conoce, Maven, npm, Git y las descargas de MITO
 fallan con errores de certificado.
 
-**Gestionar profile → Certificados** guarda los sitios HTTPS que necesita el
-profile (por ejemplo `https://repo1.maven.org` o el Nexus de tu equipo) y los
+La pestaña **Certificados** de **Gestionar profile → Configuración** guarda los sitios
+HTTPS que necesita el profile (por ejemplo `https://repo1.maven.org` o el Nexus de tu equipo) y los
 comprueba con los certificados de Windows, por la misma ruta de red que usa MITO:
 
 | Estado | Qué significa |
@@ -698,13 +724,13 @@ ZIP de MITO:
 ```text
 mito\
   mito.cmd
-  import\proto.mito.zip
+  import\equipo.mito.zip
   core\…
 ```
 
 Al abrir el gestor, MITO ofrece **PROFILES INCLUIDOS → Importar**, que sigue la
 importación normal (catálogos, revisión, certificados). El nombre del profile sale del
-archivo (`proto.mito.zip` → `proto`). Cada archivo se ofrece una sola vez y no se
+archivo (`equipo.mito.zip` → `equipo`). Cada archivo se ofrece una sola vez y no se
 ofrece si ya existe un profile con ese nombre; con **Ahora no** puedes importarlo
 después desde **Gestionar profile → Importar**. No hace falta tocar `config.properties`.
 `import\` está fuera de Git.
@@ -1120,7 +1146,7 @@ que quieras que gane, o deja activo sólo uno.
 
 **Maven/npm no salen a Internet.**
 Esas herramientas no siempre leen `HTTP_PROXY`. Configura el proxy en
-`home\.m2\settings.xml` y `home\.npmrc` (y añádelos a **Archivos de configuración**
+`home\.m2\settings.xml` y `home\.npmrc` (y añádelos en la pestaña **Archivos** de la configuración del profile
 para compartirlos).
 
 **El componente aparece como «Todavía no soportado».**

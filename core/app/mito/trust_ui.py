@@ -1,61 +1,53 @@
-"""Diálogo Certificados: comprobar los sitios `trust` e instalar o quitar raíces."""
+"""Certificados: comprobar los sitios `trust` e instalar o quitar raíces.
+
+TrustPane es la pestaña Certificados de la configuración del profile (editable) y el
+contenido de TrustDialog, que la revisión de una importación abre en sólo lectura.
+Instalar y quitar raíces actúan en el momento sobre el almacén de Windows; la lista de
+sitios la guarda el diálogo que contiene el panel.
+"""
 from textual import work
-from textual.containers import Horizontal, VerticalScroll
+from textual.containers import Horizontal, Vertical, VerticalScroll
 from textual.widgets import Button, DataTable, Input, Label, Static
 
 from .i18n import tr
 from .localized_ui import ModalScreen
 
 
-class TrustDialog(ModalScreen[object]):
-    """Editable: devuelve la lista de URL al Guardar o None. Sólo lectura (revisión de
-    una importación): devuelve None; instalar raíces es una acción del propio diálogo."""
-    BINDINGS = [('escape', 'cancel', 'Cancelar')]
+class TrustPane(Vertical):
     DEFAULT_CSS = """
-    TrustDialog { align: center middle; background: $background 70%; }
-    #trust-dialog { width: 96; height: auto; max-height: 100%; padding: 1 2; border: round #b5dc64; background: #153429; }
-    #trust-dialog Static { height: auto; margin-bottom: 1; }
-    #trust-dialog Horizontal { height: auto; margin-bottom: 1; }
-    #trust-dialog Button { margin-left: 1; }
+    TrustPane { height: auto; }
+    TrustPane Static { height: auto; margin-bottom: 1; }
+    TrustPane Horizontal { height: auto; margin-bottom: 1; }
+    TrustPane Button { margin-left: 1; }
     #trust-table { height: 8; margin-bottom: 1; }
     #trust-installed { height: 5; margin-bottom: 1; }
     #trust-url { width: 1fr; }
-    #trust-actions { align-horizontal: right; }
     #trust-error { color: #ff9090; }
     """
 
-    def __init__(self, root, urls=(), editable=True, title=''):
-        super().__init__()
-        self.root, self.editable, self.title_text = root, editable, title
+    def __init__(self, root, urls=(), editable=True):
+        super().__init__(id='trust-pane')
+        self.root, self.editable = root, editable
         self.urls = list(urls)
         self.results = {}
+        self.installed = []
 
     def compose(self):
-        with VerticalScroll(id='trust-dialog'):
-            yield Label(tr('Certificados'), classes='title')
-            if self.title_text:
-                yield Static(self.title_text, markup=False)
-            yield Static(tr('Sitios HTTPS que necesita este profile. MITO los comprueba con los certificados de Windows, por su misma ruta de red. Si falta la CA raíz, puede instalarla sólo para tu usuario, sin administrador; Windows pedirá confirmación.'))
-            yield DataTable(id='trust-table', cursor_type='row', zebra_stripes=True)
-            if self.editable:
-                with Horizontal():
-                    yield Input(placeholder='https://…', id='trust-url')
-                    yield Button(tr('Añadir'), id='trust-add')
-                    yield Button(tr('Quitar'), id='trust-remove')
-            yield Static('', id='trust-detail', markup=False)
+        yield Static(tr('Sitios HTTPS que necesita este profile. MITO los comprueba con los certificados de Windows, por su misma ruta de red. Si falta la CA raíz, puede instalarla sólo para tu usuario, sin administrador; Windows pedirá confirmación.'))
+        yield DataTable(id='trust-table', cursor_type='row', zebra_stripes=True)
+        if self.editable:
             with Horizontal():
-                yield Button(tr('Comprobar'), id='trust-check')
-                yield Button(tr('Instalar raíz'), id='trust-install', variant='warning', disabled=True)
-            yield Label(tr('Raíces instaladas por MITO'))
-            yield DataTable(id='trust-installed', cursor_type='row', zebra_stripes=True)
-            yield Button(tr('Quitar del almacén'), id='trust-uninstall')
-            yield Static('', id='trust-error', markup=False)
-            with Horizontal(id='trust-actions'):
-                if self.editable:
-                    yield Button(tr('Cancelar'), id='trust-cancel')
-                    yield Button(tr('Guardar'), id='trust-confirm', variant='primary')
-                else:
-                    yield Button(tr('Continuar'), id='trust-cancel', variant='primary')
+                yield Input(placeholder='https://…', id='trust-url')
+                yield Button(tr('Añadir'), id='trust-add')
+                yield Button(tr('Quitar'), id='trust-remove')
+        yield Static('', id='trust-detail', markup=False)
+        with Horizontal():
+            yield Button(tr('Comprobar'), id='trust-check')
+            yield Button(tr('Instalar raíz'), id='trust-install', variant='warning', disabled=True)
+        yield Label(tr('Raíces instaladas por MITO'))
+        yield DataTable(id='trust-installed', cursor_type='row', zebra_stripes=True)
+        yield Button(tr('Quitar del almacén'), id='trust-uninstall')
+        yield Static('', id='trust-error', markup=False)
 
     def on_mount(self):
         table = self.query_one('#trust-table', DataTable)
@@ -192,6 +184,10 @@ class TrustDialog(ModalScreen[object]):
             self.check(added)
         return True
 
+    def pending_text(self):
+        """URL escrita sin pulsar Añadir (sólo en modo editable)."""
+        return self.query_one('#trust-url', Input).value.strip() if self.editable else ''
+
     def on_data_table_row_highlighted(self, event: DataTable.RowHighlighted):
         if event.data_table.id == 'trust-table':
             self.show_detail()
@@ -200,9 +196,6 @@ class TrustDialog(ModalScreen[object]):
         event.stop()
         if event.value.strip() and self.add(event.value):
             event.input.value = ''
-
-    def action_cancel(self):
-        self.dismiss(None)
 
     def on_button_pressed(self, event: Button.Pressed):
         event.stop()
@@ -231,11 +224,35 @@ class TrustDialog(ModalScreen[object]):
             if roots.row_count and 0 <= roots.cursor_row < len(self.installed):
                 self.error(tr('Confirma el aviso de Windows para quitar la raíz.'))
                 self.uninstall(self.installed[roots.cursor_row][0])
-        elif button == 'trust-confirm':
-            field = self.query_one('#trust-url', Input)
-            # El texto sin añadir cuenta, para no perderlo en silencio.
-            if field.value.strip() and not self.add(field.value):
-                return
-            self.dismiss(list(self.urls))
-        else:
-            self.dismiss(None)
+
+
+class TrustDialog(ModalScreen[object]):
+    """Sólo lectura, para la revisión de una importación: comprueba e instala raíces;
+    la lista de sitios no se edita. Siempre devuelve None."""
+    BINDINGS = [('escape', 'cancel', 'Cancelar')]
+    DEFAULT_CSS = """
+    TrustDialog { align: center middle; background: $background 70%; }
+    #trust-dialog { width: 96; height: auto; max-height: 100%; padding: 1 2; border: round #b5dc64; background: #153429; }
+    #trust-dialog > Static { height: auto; margin-bottom: 1; }
+    #trust-actions { height: auto; align-horizontal: right; }
+    """
+
+    def __init__(self, root, urls=(), title=''):
+        super().__init__()
+        self.root, self.urls, self.title_text = root, list(urls), title
+
+    def compose(self):
+        with VerticalScroll(id='trust-dialog'):
+            yield Label(tr('Certificados'), classes='title')
+            if self.title_text:
+                yield Static(self.title_text, markup=False)
+            yield TrustPane(self.root, self.urls, editable=False)
+            with Horizontal(id='trust-actions'):
+                yield Button(tr('Continuar'), id='trust-continue', variant='primary')
+
+    def action_cancel(self):
+        self.dismiss(None)
+
+    def on_button_pressed(self, event: Button.Pressed):
+        event.stop()
+        self.dismiss(None)

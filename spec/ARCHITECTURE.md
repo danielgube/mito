@@ -1121,8 +1121,16 @@ opcional:
 
 `home` es la raíz única `home/`; `workspace` es el workspace del profile;
 `persist` es `persist_root` del componente para ese profile (aislado o compartido
-según la regla genérica persist + shortcuts). `app` es obligatorio sólo con
-`persist`. `path` es relativo, con separador `/`, validado con portable_path (sin
+según la regla genérica persist + shortcuts). `app` es el componente al que pertenece
+la entrada: obligatorio con `persist`, donde además define la raíz (owner); opcional
+en `home` y `workspace`, donde sólo la asocia (component) y no participa en la
+identidad de la ruta ni en los miembros del ZIP. Info del componente muestra, para el
+profile seleccionado, «Gestionado por el profile» con las entradas cuyo component es
+ese bucket/app, con Abrir y Editar en Configuración. Detectar… propone la asociación:
+cada sugerencia lleva el comando de su herramienta y profile_files.provider devuelve
+el único componente activo que lo aporta (alias de `bin` o ejecutable
+.exe/.cmd/.bat/.com/.ps1 en sus rutas de component_environment), o ninguno. Un MITO
+anterior rechaza exports con asociaciones; sin ellas siguen siendo compatibles. `path` es relativo, con separador `/`, validado con portable_path (sin
 `.`/`..`, unidades, rutas absolutas, `:` ni nombres reservados). En home se
 rechazan las áreas internas `profiles/`, `persist/` y `tmp/`, que contienen nombres
 de profile o datos de otros. Se rechazan duplicados sin distinguir mayúsculas y

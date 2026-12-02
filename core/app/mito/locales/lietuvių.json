@@ -794,5 +794,16 @@
   "Este MITO incluye profiles para instalar: {p1}.": "Šiame MITO yra diegiamų profilių: {p1}.",
   "Antes de descargar nada verás sus componentes, variables, archivos y sitios de confianza.": "Prieš atsisiųsdamas pamatysi komponentus, kintamuosius, failus ir patikimas svetaines.",
   "Ahora no": "Ne dabar",
-  "Puedes importarlos más tarde desde Gestionar profile → Importar ({p1}).": "Galėsi juos importuoti vėliau: Tvarkyti profilį → Importuoti ({p1})."
+  "Puedes importarlos más tarde desde Gestionar profile → Importar ({p1}).": "Galėsi juos importuoti vėliau: Tvarkyti profilį → Importuoti ({p1}).",
+  "Puedes usar %MITO_ROOT%, %MITO_WORKSPACE%, %HOME% y otras rutas de MITO: se sustituyen al abrir cada pestaña o aplicación.": "Gali naudoti %MITO_ROOT%, %MITO_WORKSPACE%, %HOME% ir kitus MITO kelius: jie pakeičiami atidarant kiekvieną skirtuką ar programą.",
+  "Variables ({p1})": "Kintamieji ({p1})",
+  "Archivos ({p1})": "Failai ({p1})",
+  "Certificados ({p1})": "Sertifikatai ({p1})",
+  "Revisa la URL de confianza escrita.": "Patikrink įvestą patikimą URL.",
+  "GESTIONADO POR EL PROFILE {p1}": "VALDO PROFILIS {p1}",
+  "Ningún archivo de configuración del profile está asociado a este componente.": "Joks profilio konfigūracijos failas nesusietas su šiuo komponentu.",
+  "Editar en Configuración": "Redaguoti nustatymuose",
+  "Su ruta está en el persist de este componente.": "Jo kelias yra šio komponento persist aplanke.",
+  "Componente al que pertenece esta configuración: aparece en su Info.": "Komponentas, kuriam priklauso ši konfigūracija: rodoma jo Info.",
+  "Abre el archivo con su aplicación o la carpeta en el Explorador.": "Atidaro failą jo programa arba aplanką naršyklėje."
 }
