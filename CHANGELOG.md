@@ -119,6 +119,14 @@ de publicación remota. Las decisiones vigentes están en
 
 La versión del código continúa en 0.1.5. El salto a 1.0.0 todavía no se ha realizado.
 
+## 0.3.10 — 2026-12-02
+
+### Commits incluidos
+
+- profile system linkeds enabled ([6aa0e57](https://github.com/danielgube/mito/commit/6aa0e576c68ab12b0889c47bfc2c1b3780c47e2c))
+
+[Comparar cambios](https://github.com/danielgube/mito/compare/821889f32d00fbc0fbede847a3f76cca86fbc134...6aa0e576c68ab12b0889c47bfc2c1b3780c47e2c)
+
 ## 0.3.9 — 2026-12-01
 
 ### Commits incluidos
