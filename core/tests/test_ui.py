@@ -654,6 +654,23 @@ class UITests(AsyncTestCase):
                 self.assertEqual(engine.profile('destination'), {'workspace':'destination','apps':[],'env':{'TOKEN':'XXX'}})
                 self.assertEqual(app.current_profile(),'destination')
 
+    async def test_open_workspace_of_selected_profile(self):
+        # Regresión: el botón usaba `profile` antes de asignarlo y cerraba el gestor.
+        with tempfile.TemporaryDirectory() as tmp:
+            engine = Engine(Path(tmp))
+            engine.initialize()
+            engine.save_profile('work', {'workspace':'shared-place', 'apps':[], 'env':{}})
+            app = YitoApp(engine, 'work')
+            with patch('mito.persistence.open_location') as open_location:
+                async with app.run_test(size=(130,42)) as pilot:
+                    await pilot.pause()
+                    await click(pilot, '#open-workspace')
+                    await pilot.pause()
+                    expected = engine.root/'workspaces/shared-place'
+                    open_location.assert_called_once_with(expected)
+                    self.assertTrue(expected.is_dir())
+                    self.assertTrue(app.is_running)
+
     async def test_compact_sidebar_version_and_create_profile_dialog(self):
         from mito import __version__
         with tempfile.TemporaryDirectory() as tmp:
@@ -664,11 +681,17 @@ class UITests(AsyncTestCase):
                 await pilot.pause()
                 self.assertIn(__version__,app.title)
                 self.assertFalse(app.query('#home-info'))
-                self.assertEqual([b.id for b in app.query('#sidebar Button')], ['manage-profile','home-button','check-updates','self-update','downloads-button','open-home','configuration','pocketools','mcp-button','mcp-jobs-button','network-status'])
+                self.assertEqual([b.id for b in app.query('#sidebar Button')], ['manage-profile','home-button','check-updates','self-update','downloads-button','open-home','open-workspace','configuration','pocketools','mcp-button','mcp-jobs-button','network-status'])
                 self.assertFalse(app.query_one('#self-update', Button).display)
                 with patch('mito.persistence.open_location') as open_location:
                     await click(pilot, '#open-home')
                     open_location.assert_called_once_with(engine.root/'home')
+                    # El workspace es el del profile seleccionado; sin profile no se abre nada.
+                    if app.current_profile():
+                        await click(pilot, '#open-workspace')
+                        expected = engine.root/'workspaces'/engine.profile(app.current_profile())['workspace']
+                        open_location.assert_called_with(expected)
+                        self.assertTrue(expected.is_dir())
                 await click(pilot, '#manage-profile')
                 # Layout assertions require the newly mounted dialog to render.
                 await pilot.pause()

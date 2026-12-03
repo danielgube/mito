@@ -805,5 +805,8 @@
   "Editar en Configuración": "Uredi u Postavkama",
   "Su ruta está en el persist de este componente.": "Njezina je putanja u persist mapi ove komponente.",
   "Componente al que pertenece esta configuración: aparece en su Info.": "Komponenta kojoj pripada ova konfiguracija: prikazuje se u njezinu Info.",
-  "Abre el archivo con su aplicación o la carpeta en el Explorador.": "Otvara datoteku njezinom aplikacijom ili mapu u Exploreru."
+  "Abre el archivo con su aplicación o la carpeta en el Explorador.": "Otvara datoteku njezinom aplikacijom ili mapu u Exploreru.",
+  "Abrir workspace": "Otvori workspace",
+  "No se puede sobrescribir un archivo de la instancia: {p1}": "Datoteka instance ne može se prepisati: {p1}",
+  "Ya existe {p1}. Pulsa Sobrescribir para reemplazarlo.": "{p1} već postoji. Pritisni Prepiši za zamjenu."
 }

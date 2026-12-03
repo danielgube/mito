@@ -805,5 +805,8 @@
   "Editar en Configuración": "Muokkaa asetuksissa",
   "Su ruta está en el persist de este componente.": "Sen polku on tämän komponentin persist-kansiossa.",
   "Componente al que pertenece esta configuración: aparece en su Info.": "Komponentti, johon tämä määritys kuuluu: näkyy sen Infossa.",
-  "Abre el archivo con su aplicación o la carpeta en el Explorador.": "Avaa tiedoston sen sovelluksella tai kansion Resurssienhallinnassa."
+  "Abre el archivo con su aplicación o la carpeta en el Explorador.": "Avaa tiedoston sen sovelluksella tai kansion Resurssienhallinnassa.",
+  "Abrir workspace": "Avaa workspace",
+  "No se puede sobrescribir un archivo de la instancia: {p1}": "Instanssin tiedostoa ei voi korvata: {p1}",
+  "Ya existe {p1}. Pulsa Sobrescribir para reemplazarlo.": "{p1} on jo olemassa. Korvaa se painamalla Korvaa."
 }

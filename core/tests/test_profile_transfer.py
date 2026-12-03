@@ -195,6 +195,27 @@ class ProfileTransferTests(unittest.TestCase):
             self.assertEqual(ensure_catalogs(self.engine, ['main/tool', 'java/jdk'], log=lambda _:None), ['extras', 'java'])
         self.assertEqual(imported, ['extras', 'java'])
 
+    def test_export_overwrites_only_when_asked_and_never_instance_files(self):
+        self.engine.create_profile('source')
+        path = self.root/'out.mito.json'
+        path.write_text('old', encoding='utf-8')
+        with self.assertRaises(FileExistsError):
+            export_profile(self.engine, 'source', path, log=lambda _:None)
+        self.assertEqual(path.read_text(encoding='utf-8'), 'old')
+        export_profile(self.engine, 'source', path, log=lambda _:None, overwrite=True)
+        self.assertEqual(json.loads(path.read_text(encoding='utf-8')), {'apps': []})
+        self.assertFalse(path.with_name(path.name + '.mito-tmp').exists())
+        # Los archivos de la instancia nunca se sustituyen, aunque se pida.
+        for protected in (self.engine.root/'profiles/source.json', self.engine.root/'core/state/x.mito.json'):
+            with self.subTest(protected=protected), self.assertRaises(YitoError):
+                export_profile(self.engine, 'source', protected, log=lambda _:None, overwrite=True)
+        self.assertEqual(self.engine.profile('source')['workspace'], 'source')
+        # Un fallo a mitad conserva el archivo anterior y no deja temporales.
+        with patch('mito.profile_transfer.json.dump', side_effect=OSError('disk')), self.assertRaises(OSError):
+            export_profile(self.engine, 'source', path, log=lambda _:None, overwrite=True)
+        self.assertEqual(json.loads(path.read_text(encoding='utf-8')), {'apps': []})
+        self.assertFalse(path.with_name(path.name + '.mito-tmp').exists())
+
     def test_import_without_env_keeps_previous_review_signature(self):
         with patch('mito.engine.download', self.fetch):
             name = import_profile(self.engine, self.file, 'plain', lambda records: True, log=lambda _:None)

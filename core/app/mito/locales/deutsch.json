@@ -805,5 +805,8 @@
   "Editar en Configuración": "In Einstellungen bearbeiten",
   "Su ruta está en el persist de este componente.": "Ihr Pfad liegt im Persist dieser Komponente.",
   "Componente al que pertenece esta configuración: aparece en su Info.": "Komponente, zu der diese Konfiguration gehört: Sie erscheint in deren Info.",
-  "Abre el archivo con su aplicación o la carpeta en el Explorador.": "Öffnet die Datei mit ihrer Anwendung oder den Ordner im Explorer."
+  "Abre el archivo con su aplicación o la carpeta en el Explorador.": "Öffnet die Datei mit ihrer Anwendung oder den Ordner im Explorer.",
+  "Abrir workspace": "Workspace öffnen",
+  "No se puede sobrescribir un archivo de la instancia: {p1}": "Eine Datei der Instanz kann nicht überschrieben werden: {p1}",
+  "Ya existe {p1}. Pulsa Sobrescribir para reemplazarlo.": "{p1} existiert bereits. Drücke Überschreiben, um sie zu ersetzen."
 }

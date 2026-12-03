@@ -805,5 +805,8 @@
   "Editar en Configuración": "Rediger i Indstillinger",
   "Su ruta está en el persist de este componente.": "Stien ligger i komponentens persist.",
   "Componente al que pertenece esta configuración: aparece en su Info.": "Komponent, som denne konfiguration hører til: den vises i dens Info.",
-  "Abre el archivo con su aplicación o la carpeta en el Explorador.": "Åbner filen med dens program eller mappen i Stifinder."
+  "Abre el archivo con su aplicación o la carpeta en el Explorador.": "Åbner filen med dens program eller mappen i Stifinder.",
+  "Abrir workspace": "Åbn workspace",
+  "No se puede sobrescribir un archivo de la instancia: {p1}": "En fil i instansen kan ikke overskrives: {p1}",
+  "Ya existe {p1}. Pulsa Sobrescribir para reemplazarlo.": "{p1} findes allerede. Tryk på Overskriv for at erstatte den."
 }

@@ -1071,6 +1071,7 @@ class YitoApp(App):
                 downloads.display = False
                 yield downloads
                 yield Button(tr('Abrir Home'), id='open-home')
+                yield Button(tr('Abrir workspace'), id='open-workspace')
                 yield Button(tr('Configuración'), id='configuration')
                 yield Button(tr('Pocketools'), id='pocketools')
                 yield Button('MCP - disabled', id='mcp-button')
@@ -1634,6 +1635,23 @@ class YitoApp(App):
                 capture(self.engine.root, exc, operation='home.open-location')
                 self.notify(str(exc), severity='error')
             return
+        if action == 'open-workspace':
+            # Workspace del profile seleccionado (el mismo directorio inicial de sus pestañas).
+            # `profile` todavía no está asignado en este punto del manejador.
+            profile = self.current_profile()
+            if not profile:
+                self.notify(tr('Selecciona un profile'), severity='warning')
+                return
+            from .persistence import open_location
+            from .storage import inside
+            try:
+                workspace = inside(self.engine.root / 'workspaces', self.engine.profile(profile)['workspace'])
+                workspace.mkdir(parents=True, exist_ok=True)
+                open_location(workspace)
+            except (OSError, YitoError) as exc:
+                capture(self.engine.root, exc, operation='workspace.open-location')
+                self.notify(str(exc), severity='error')
+            return
         if action == 'browse':
             self.action_search()
             return
@@ -2181,7 +2199,8 @@ class YitoApp(App):
             elif action == 'export-profile':
                 from .profile_transfer import export_profile
                 path = export_profile(self.engine, profile, target[0], log=log,
-                                      include=target[2] if len(target) > 2 else ())
+                                      include=target[2] if len(target) > 2 else (),
+                                      overwrite=bool(target[3]) if len(target) > 3 else False)
                 log(tr('Profile exportado: {p1}', p1=(path)))
             elif action == 'import-profile':
                 from .profile_transfer import import_profile

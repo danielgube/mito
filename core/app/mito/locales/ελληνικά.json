@@ -805,5 +805,8 @@
   "Editar en Configuración": "Επεξεργασία στις Ρυθμίσεις",
   "Su ruta está en el persist de este componente.": "Η διαδρομή του είναι στο persist αυτού του στοιχείου.",
   "Componente al que pertenece esta configuración: aparece en su Info.": "Στοιχείο στο οποίο ανήκει αυτή η ρύθμιση: εμφανίζεται στο Info του.",
-  "Abre el archivo con su aplicación o la carpeta en el Explorador.": "Ανοίγει το αρχείο με την εφαρμογή του ή τον φάκελο στην Εξερεύνηση."
+  "Abre el archivo con su aplicación o la carpeta en el Explorador.": "Ανοίγει το αρχείο με την εφαρμογή του ή τον φάκελο στην Εξερεύνηση.",
+  "Abrir workspace": "Άνοιγμα workspace",
+  "No se puede sobrescribir un archivo de la instancia: {p1}": "Δεν μπορεί να αντικατασταθεί αρχείο της εγκατάστασης: {p1}",
+  "Ya existe {p1}. Pulsa Sobrescribir para reemplazarlo.": "Το {p1} υπάρχει ήδη. Πάτησε Αντικατάσταση για να το αντικαταστήσεις."
 }

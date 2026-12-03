@@ -805,5 +805,8 @@
   "Editar en Configuración": "Rediģēt iestatījumos",
   "Su ruta está en el persist de este componente.": "Tā ceļš ir šī komponenta persist mapē.",
   "Componente al que pertenece esta configuración: aparece en su Info.": "Komponents, kuram pieder šī konfigurācija: tā redzama tā Info.",
-  "Abre el archivo con su aplicación o la carpeta en el Explorador.": "Atver failu ar tā lietotni vai mapi Pārlūkā."
+  "Abre el archivo con su aplicación o la carpeta en el Explorador.": "Atver failu ar tā lietotni vai mapi Pārlūkā.",
+  "Abrir workspace": "Atvērt workspace",
+  "No se puede sobrescribir un archivo de la instancia: {p1}": "Instances failu nevar pārrakstīt: {p1}",
+  "Ya existe {p1}. Pulsa Sobrescribir para reemplazarlo.": "{p1} jau pastāv. Nospied Pārrakstīt, lai to aizstātu."
 }

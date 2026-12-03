@@ -805,5 +805,8 @@
   "Editar en Configuración": "Bewerken in Instellingen",
   "Su ruta está en el persist de este componente.": "Het pad ligt in de persist van dit component.",
   "Componente al que pertenece esta configuración: aparece en su Info.": "Component waartoe deze configuratie behoort: verschijnt in de Info ervan.",
-  "Abre el archivo con su aplicación o la carpeta en el Explorador.": "Opent het bestand met de bijbehorende toepassing of de map in Verkenner."
+  "Abre el archivo con su aplicación o la carpeta en el Explorador.": "Opent het bestand met de bijbehorende toepassing of de map in Verkenner.",
+  "Abrir workspace": "Workspace openen",
+  "No se puede sobrescribir un archivo de la instancia: {p1}": "Een bestand van de instantie kan niet worden overschreven: {p1}",
+  "Ya existe {p1}. Pulsa Sobrescribir para reemplazarlo.": "{p1} bestaat al. Druk op Overschrijven om het te vervangen."
 }

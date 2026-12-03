@@ -805,5 +805,8 @@
   "Editar en Configuración": "Editează în Setări",
   "Su ruta está en el persist de este componente.": "Calea sa este în persist-ul acestei componente.",
   "Componente al que pertenece esta configuración: aparece en su Info.": "Componenta căreia îi aparține această configurare: apare în Info-ul ei.",
-  "Abre el archivo con su aplicación o la carpeta en el Explorador.": "Deschide fișierul cu aplicația sa sau folderul în Explorer."
+  "Abre el archivo con su aplicación o la carpeta en el Explorador.": "Deschide fișierul cu aplicația sa sau folderul în Explorer.",
+  "Abrir workspace": "Deschide workspace",
+  "No se puede sobrescribir un archivo de la instancia: {p1}": "Un fișier al instanței nu poate fi suprascris: {p1}",
+  "Ya existe {p1}. Pulsa Sobrescribir para reemplazarlo.": "{p1} există deja. Apasă Suprascrie pentru a-l înlocui."
 }

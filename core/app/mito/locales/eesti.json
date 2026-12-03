@@ -805,5 +805,8 @@
   "Editar en Configuración": "Muuda seadetes",
   "Su ruta está en el persist de este componente.": "Selle tee on selle komponendi persistis.",
   "Componente al que pertenece esta configuración: aparece en su Info.": "Komponent, kuhu see konfiguratsioon kuulub: kuvatakse selle Infos.",
-  "Abre el archivo con su aplicación o la carpeta en el Explorador.": "Avab faili selle rakendusega või kausta Exploreris."
+  "Abre el archivo con su aplicación o la carpeta en el Explorador.": "Avab faili selle rakendusega või kausta Exploreris.",
+  "Abrir workspace": "Ava workspace",
+  "No se puede sobrescribir un archivo de la instancia: {p1}": "Eksemplari faili ei saa üle kirjutada: {p1}",
+  "Ya existe {p1}. Pulsa Sobrescribir para reemplazarlo.": "{p1} on juba olemas. Asendamiseks vajuta Kirjuta üle."
 }

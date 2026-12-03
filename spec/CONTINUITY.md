@@ -43,6 +43,10 @@
   por directiva, así que lo esperado es «De confianza». Comprobación por OpenSSL con
   las raíces de Windows: no aplica las restricciones de CryptoAPI (Disallowed, EKU).
 - Regresiones nuevas en core/tests/test_trust.py, sin ejecutar.
+- Botón «Abrir workspace» en la barra lateral. Primera versión cerraba el gestor
+  (UnboundLocalError: `profile` se asigna más abajo en on_button_pressed); ahora usa
+  current_profile(). Regresión `test_ui -k open_workspace`, con profile seleccionado,
+  sin ejecutar.
 - Configuración del profile unificada (paso 1 de 2): profile_settings_ui.ProfileSettingsDialog
   con TabbedContent (Variables, Archivos, Certificados; contadores al abrir) y un solo
   Guardar que valida las tres partes (configuration.validated, profile_files.entries,

@@ -219,6 +219,8 @@ icono en el escritorio que lo abra siempre con este profile.
 - **Actualizar MITO:** aparece cuando hay una release posterior.
 - **Descargas:** aparece con descargas en segundo plano; muestra su progreso.
 - **Abrir Home:** abre `home\` en el Explorador.
+- **Abrir workspace:** abre en el Explorador el workspace del profile seleccionado
+  (la carpeta donde arrancan sus pestañas); la crea si aún no existe.
 - **Configuración:** edita `config.properties` (idioma, shell, variables globales,
   catálogos, Pocketools, proxy…).
 - **Pocketools:** sincroniza, crea y edita paquetes de comandos.
@@ -677,6 +679,11 @@ reescribe al arrancar; si la **copias**, crea accesos nuevos desde la copia.
 - un **JSON** (`.mito.json`) con los componentes activos, las versiones retenidas y
   las variables del profile, si no tiene archivos de configuración;
 - un **ZIP** (`.mito.zip`) que añade los archivos de configuración, si los tiene.
+
+Si el archivo de destino ya existe, **Exportar** avisa y el botón pasa a
+**Sobrescribir**: sólo al pulsarlo se sustituye, escribiendo antes el nuevo archivo
+completo para no dejar nunca uno a medias. Desde la consola: `--overwrite`. Los
+archivos de la propia instancia (`profiles\`, `core\`) no se pueden sobrescribir.
 
 La pantalla de exportar lista los componentes: los **activos** van siempre (marcados
 y sin poder quitarlos) y los **desactivados** se pueden marcar para incluirlos.

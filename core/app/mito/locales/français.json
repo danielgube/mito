@@ -805,5 +805,8 @@
   "Editar en Configuración": "Modifier dans Paramètres",
   "Su ruta está en el persist de este componente.": "Son chemin se trouve dans le persist de ce composant.",
   "Componente al que pertenece esta configuración: aparece en su Info.": "Composant auquel appartient cette configuration : elle apparaît dans son Info.",
-  "Abre el archivo con su aplicación o la carpeta en el Explorador.": "Ouvre le fichier avec son application ou le dossier dans l’Explorateur."
+  "Abre el archivo con su aplicación o la carpeta en el Explorador.": "Ouvre le fichier avec son application ou le dossier dans l’Explorateur.",
+  "Abrir workspace": "Ouvrir le workspace",
+  "No se puede sobrescribir un archivo de la instancia: {p1}": "Impossible d’écraser un fichier de l’instance : {p1}",
+  "Ya existe {p1}. Pulsa Sobrescribir para reemplazarlo.": "{p1} existe déjà. Appuie sur Écraser pour le remplacer."
 }

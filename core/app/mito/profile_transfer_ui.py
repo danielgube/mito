@@ -147,11 +147,29 @@ class TransferPathDialog(ModalScreen):
             self.query_one('#transfer-error', Static).update(tr('Indica el nombre del nuevo profile.'))
             return
         if self.profile:
+            from pathlib import Path
+            overwrite = Path(path).expanduser().exists()
+            if overwrite and getattr(self, 'confirmed_overwrite', None) != path:
+                # Primera pulsación: avisar y pedir una segunda, explícita, para sustituirlo.
+                self.confirmed_overwrite = path
+                self.query_one('#transfer-error', Static).update(
+                    tr('Ya existe {p1}. Pulsa Sobrescribir para reemplazarlo.', p1=path))
+                accept = self.query_one('#transfer-accept', Button)
+                accept.label, accept.variant = tr('Sobrescribir'), 'warning'
+                return
             included = [installation for index, (installation, _) in enumerate(self.inactive)
                         if self.query_one(f'#export-inactive-{index}', Checkbox).value]
-            self.dismiss((path, name, included))
+            self.dismiss((path, name, included, overwrite))
             return
         self.dismiss((path, name))
+
+    def on_input_changed(self, event):
+        # Otra ruta: la confirmación de sobrescribir ya no vale.
+        if event.input.id == 'transfer-file' and self.profile and getattr(self, 'confirmed_overwrite', None):
+            self.confirmed_overwrite = None
+            self.query_one('#transfer-error', Static).update('')
+            accept = self.query_one('#transfer-accept', Button)
+            accept.label, accept.variant = tr('Exportar'), 'primary'
 
 
 class BundledImportsDialog(ModalScreen[bool]):

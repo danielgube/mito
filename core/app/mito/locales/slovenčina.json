@@ -805,5 +805,8 @@
   "Editar en Configuración": "Upraviť v Nastaveniach",
   "Su ruta está en el persist de este componente.": "Jeho cesta je v persist tohto komponentu.",
   "Componente al que pertenece esta configuración: aparece en su Info.": "Komponent, ku ktorému táto konfigurácia patrí: zobrazí sa v jeho Info.",
-  "Abre el archivo con su aplicación o la carpeta en el Explorador.": "Otvorí súbor jeho aplikáciou alebo priečinok v Prieskumníkovi."
+  "Abre el archivo con su aplicación o la carpeta en el Explorador.": "Otvorí súbor jeho aplikáciou alebo priečinok v Prieskumníkovi.",
+  "Abrir workspace": "Otvoriť workspace",
+  "No se puede sobrescribir un archivo de la instancia: {p1}": "Súbor inštancie nemožno prepísať: {p1}",
+  "Ya existe {p1}. Pulsa Sobrescribir para reemplazarlo.": "{p1} už existuje. Stlač Prepísať na nahradenie."
 }

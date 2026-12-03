@@ -805,5 +805,8 @@
   "Editar en Configuración": "Szerkesztés a Beállításokban",
   "Su ruta está en el persist de este componente.": "Az útvonala ennek az összetevőnek a persist mappájában van.",
   "Componente al que pertenece esta configuración: aparece en su Info.": "Az összetevő, amelyhez ez a konfiguráció tartozik: megjelenik az Infójában.",
-  "Abre el archivo con su aplicación o la carpeta en el Explorador.": "Megnyitja a fájlt az alkalmazásával vagy a mappát az Intézőben."
+  "Abre el archivo con su aplicación o la carpeta en el Explorador.": "Megnyitja a fájlt az alkalmazásával vagy a mappát az Intézőben.",
+  "Abrir workspace": "Workspace megnyitása",
+  "No se puede sobrescribir un archivo de la instancia: {p1}": "A példány fájlja nem írható felül: {p1}",
+  "Ya existe {p1}. Pulsa Sobrescribir para reemplazarlo.": "{p1} már létezik. A cseréhez nyomd meg: Felülírás."
 }

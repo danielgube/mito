@@ -805,5 +805,8 @@
   "Editar en Configuración": "Edit in Settings",
   "Su ruta está en el persist de este componente.": "Its path is in this component’s persist folder.",
   "Componente al que pertenece esta configuración: aparece en su Info.": "Component this configuration belongs to: it appears in its Info.",
-  "Abre el archivo con su aplicación o la carpeta en el Explorador.": "Opens the file with its application or the folder in Explorer."
+  "Abre el archivo con su aplicación o la carpeta en el Explorador.": "Opens the file with its application or the folder in Explorer.",
+  "Abrir workspace": "Open workspace",
+  "No se puede sobrescribir un archivo de la instancia: {p1}": "An instance file cannot be overwritten: {p1}",
+  "Ya existe {p1}. Pulsa Sobrescribir para reemplazarlo.": "{p1} already exists. Press Overwrite to replace it."
 }

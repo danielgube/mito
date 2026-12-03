@@ -805,5 +805,8 @@
   "Editar en Configuración": "Cuir in eagar sna Socruithe",
   "Su ruta está en el persist de este componente.": "Tá a chosán i bhfillteán persist na comhpháirte seo.",
   "Componente al que pertenece esta configuración: aparece en su Info.": "An chomhpháirt lena mbaineann an chumraíocht seo: feictear í ina Info.",
-  "Abre el archivo con su aplicación o la carpeta en el Explorador.": "Osclaíonn sé an comhad lena fheidhmchlár nó an fillteán san Explorer."
+  "Abre el archivo con su aplicación o la carpeta en el Explorador.": "Osclaíonn sé an comhad lena fheidhmchlár nó an fillteán san Explorer.",
+  "Abrir workspace": "Oscail workspace",
+  "No se puede sobrescribir un archivo de la instancia: {p1}": "Ní féidir comhad den chás a fhorscríobh: {p1}",
+  "Ya existe {p1}. Pulsa Sobrescribir para reemplazarlo.": "Tá {p1} ann cheana. Brúigh Forscríobh chun é a athsholáthar."
 }

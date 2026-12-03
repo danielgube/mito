@@ -805,5 +805,8 @@
   "Editar en Configuración": "Editar en Configuración",
   "Su ruta está en el persist de este componente.": "Su ruta está en el persist de este componente.",
   "Componente al que pertenece esta configuración: aparece en su Info.": "Componente al que pertenece esta configuración: aparece en su Info.",
-  "Abre el archivo con su aplicación o la carpeta en el Explorador.": "Abre el archivo con su aplicación o la carpeta en el Explorador."
+  "Abre el archivo con su aplicación o la carpeta en el Explorador.": "Abre el archivo con su aplicación o la carpeta en el Explorador.",
+  "Abrir workspace": "Abrir workspace",
+  "No se puede sobrescribir un archivo de la instancia: {p1}": "No se puede sobrescribir un archivo de la instancia: {p1}",
+  "Ya existe {p1}. Pulsa Sobrescribir para reemplazarlo.": "Ya existe {p1}. Pulsa Sobrescribir para reemplazarlo."
 }

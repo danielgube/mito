@@ -1162,6 +1162,12 @@ Sanitizar (marcada al detectar credenciales).
 
 ### Formato y exportación
 
+Por defecto el export nunca sobrescribe el destino. Con `overwrite` (botón
+Sobrescribir tras un primer aviso en el diálogo, o `--overwrite`) escribe
+`<destino>.mito-tmp` completo y lo sustituye con os.replace; un fallo borra el
+temporal y conserva el archivo anterior. Se rechaza sobrescribir dentro de
+`profiles/` o `core/`.
+
 Sin archivos en la tabla, el export sigue siendo el JSON anterior, legible por
 versiones previas de MITO. Con archivos, es un ZIP que nunca sobrescribe el destino:
 

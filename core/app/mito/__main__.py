@@ -79,6 +79,7 @@ def main(argv=None):
     export.add_argument('output')
     export.add_argument('--include', action='append', default=[], metavar='BUCKET/APP',
                         help='Componente instalado pero desactivado que también viaja (se instala sin activar)')
+    export.add_argument('--overwrite', action='store_true', help='Sustituir el archivo de destino si ya existe')
     imp_profile = profiles.add_parser('import')
     imp_profile.add_argument('source')
     imp_profile.add_argument('--name', required=True)
@@ -284,7 +285,7 @@ def main(argv=None):
                 print(f'Profile eliminado: {args.name}')
             elif args.action == 'export':
                 from .profile_transfer import export_profile
-                print(export_profile(engine, args.name, args.output, include=args.include))
+                print(export_profile(engine, args.name, args.output, include=args.include, overwrite=args.overwrite))
             elif args.action == 'import':
                 from .profile_transfer import import_profile
                 def ask(lines):

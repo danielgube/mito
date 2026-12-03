@@ -13,6 +13,7 @@ cada entorno; así el profile funciona en otra instancia.
 """
 from .i18n import tr
 import json
+import os
 import re
 from pathlib import Path
 import zipfile
@@ -45,9 +46,13 @@ def env_review(env):
     return review
 
 
-def export_profile(engine, profile, destination, log=print, include=()):
+def export_profile(engine, profile, destination, log=print, include=(), overwrite=False):
     """include: instalaciones (ID o bucket/app) desactivadas en el profile que también
-    viajan, en `inactive`: el destinatario las instala sin activarlas."""
+    viajan, en `inactive`: el destinatario las instala sin activarlas.
+
+    Sin overwrite nunca se pisa un archivo existente. Con overwrite se escribe un
+    temporal completo junto al destino y se sustituye de una vez; nunca dentro de
+    profiles/ ni core/, para no reemplazar archivos de la instancia."""
     from . import profile_files
     data = engine.profile(profile)
     records = engine.selected(data)
@@ -74,14 +79,34 @@ def export_profile(engine, profile, destination, log=print, include=()):
         if hidden:
             log(tr('Variables exportadas como XXX: {p1}', p1=', '.join(hidden)))
     destination = Path(destination).expanduser()
+    if overwrite:
+        resolved = destination.resolve()
+        for protected in (engine.root / 'profiles', engine.root / 'core'):
+            if resolved.is_relative_to(protected.resolve()):
+                raise YitoError(tr('No se puede sobrescribir un archivo de la instancia: {p1}', p1=destination))
+        if destination.exists() and not destination.is_file():
+            raise YitoError(tr('{p1} existe y no es un archivo', p1=destination))
     destination.parent.mkdir(parents=True, exist_ok=True)
-    if profile_files.entries(data.get('files', [])):
-        present, members = profile_files.pack(engine, profile, data, records, log)
-        return profile_files.write_archive(destination, {'format': 1, **shared, 'files': present}, members)
-    # Never overwrite an existing file (including an instance profile).
-    with destination.open('x', encoding='utf-8') as stream:
-        json.dump(shared, stream, ensure_ascii=False, indent=2)
-        stream.write('\n')
+    # Se escribe siempre en un archivo nuevo; con overwrite, un temporal que después
+    # sustituye al destino, para no dejar nunca un export a medias.
+    target = destination.with_name(destination.name + '.mito-tmp') if overwrite else destination
+    if overwrite:
+        target.unlink(missing_ok=True)
+    try:
+        if profile_files.entries(data.get('files', [])):
+            present, members = profile_files.pack(engine, profile, data, records, log)
+            profile_files.write_archive(target, {'format': 1, **shared, 'files': present}, members)
+        else:
+            # Never overwrite an existing file (including an instance profile).
+            with target.open('x', encoding='utf-8') as stream:
+                json.dump(shared, stream, ensure_ascii=False, indent=2)
+                stream.write('\n')
+        if overwrite:
+            os.replace(target, destination)
+    except BaseException:
+        if overwrite:
+            target.unlink(missing_ok=True)
+        raise
     return destination
 
 

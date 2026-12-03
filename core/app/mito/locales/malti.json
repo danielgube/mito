@@ -805,5 +805,8 @@
   "Editar en Configuración": "Editja fis-Settings",
   "Su ruta está en el persist de este componente.": "Il-mogħdija tiegħu hija fil-persist ta’ dan il-komponent.",
   "Componente al que pertenece esta configuración: aparece en su Info.": "Komponent li għalih tappartjeni din il-konfigurazzjoni: tidher fl-Info tiegħu.",
-  "Abre el archivo con su aplicación o la carpeta en el Explorador.": "Jiftaħ il-fajl bl-applikazzjoni tiegħu jew il-folder fl-Explorer."
+  "Abre el archivo con su aplicación o la carpeta en el Explorador.": "Jiftaħ il-fajl bl-applikazzjoni tiegħu jew il-folder fl-Explorer.",
+  "Abrir workspace": "Iftaħ il-workspace",
+  "No se puede sobrescribir un archivo de la instancia: {p1}": "Ma jistax jinkiteb fuq fajl tal-istanza: {p1}",
+  "Ya existe {p1}. Pulsa Sobrescribir para reemplazarlo.": "{p1} diġà jeżisti. Agħfas Issostitwixxi biex tissostitwih."
 }

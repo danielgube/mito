@@ -805,5 +805,8 @@
   "Editar en Configuración": "Редактирай в Настройки",
   "Su ruta está en el persist de este componente.": "Пътят му е в persist на този компонент.",
   "Componente al que pertenece esta configuración: aparece en su Info.": "Компонент, към който принадлежи тази конфигурация: показва се в неговото Info.",
-  "Abre el archivo con su aplicación o la carpeta en el Explorador.": "Отваря файла с неговото приложение или папката в Explorer."
+  "Abre el archivo con su aplicación o la carpeta en el Explorador.": "Отваря файла с неговото приложение или папката в Explorer.",
+  "Abrir workspace": "Отвори workspace",
+  "No se puede sobrescribir un archivo de la instancia: {p1}": "Файл на инстанцията не може да бъде презаписан: {p1}",
+  "Ya existe {p1}. Pulsa Sobrescribir para reemplazarlo.": "{p1} вече съществува. Натисни Презаписване, за да го замениш."
 }

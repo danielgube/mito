@@ -60,6 +60,10 @@ de publicación remota. Las decisiones vigentes están en
   confianza y los archivos de configuración que viajarán.
 - Importar un profile en un MITO recién extraído descarga antes los catálogos que
   falten; ya no hay que pulsar «Actualizar catálogos» primero.
+- Exportar un profile a un archivo que ya existe ofrece «Sobrescribir» (y `--overwrite`
+  en la CLI) en lugar de fallar; nunca sobre archivos de la propia instancia.
+- Botón «Abrir workspace» en la barra lateral: abre en el Explorador el workspace del
+  profile seleccionado.
 - Gestionar profile reúne Variables, Archivos y Certificados en un solo diálogo
   «Configuración» con pestañas y un único Guardar.
 - Los archivos de configuración del profile se pueden asociar a un componente

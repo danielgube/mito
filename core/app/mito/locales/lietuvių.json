@@ -805,5 +805,8 @@
   "Editar en Configuración": "Redaguoti nustatymuose",
   "Su ruta está en el persist de este componente.": "Jo kelias yra šio komponento persist aplanke.",
   "Componente al que pertenece esta configuración: aparece en su Info.": "Komponentas, kuriam priklauso ši konfigūracija: rodoma jo Info.",
-  "Abre el archivo con su aplicación o la carpeta en el Explorador.": "Atidaro failą jo programa arba aplanką naršyklėje."
+  "Abre el archivo con su aplicación o la carpeta en el Explorador.": "Atidaro failą jo programa arba aplanką naršyklėje.",
+  "Abrir workspace": "Atidaryti workspace",
+  "No se puede sobrescribir un archivo de la instancia: {p1}": "Egzemplioriaus failo perrašyti negalima: {p1}",
+  "Ya existe {p1}. Pulsa Sobrescribir para reemplazarlo.": "{p1} jau yra. Paspausk Perrašyti, kad jį pakeistum."
 }
