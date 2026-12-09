@@ -97,7 +97,7 @@ class ProfileTransferTests(unittest.TestCase):
         path = export_profile(self.engine,'source',self.root/'pinned.json')
         self.assertEqual(json.loads(path.read_text()), {'apps':['main/tool'],'pinned':{'main/tool':'0.9'}})
         self.assertNotIn('Host', path.read_text())
-        self.assertEqual(read_export(path), {'apps':['main/tool'],'inactive':[],'pinned':{'main/tool':'0.9'},'env':{},'trust':[]})
+        self.assertEqual(read_export(path), {'apps':['main/tool'],'inactive':[],'pinned':{'main/tool':'0.9'},'env':{},'trust':[],'setup':[]})
         # Otra instancia: el catálogo va por la 1, pero se instala y retiene la 0.9.
         other = Engine(self.root/'other')
         other.initialize()

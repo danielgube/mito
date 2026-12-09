@@ -53,6 +53,9 @@ async def click(pilot, target, timeout=5.0):
         # A just-pushed screen is current before its compose() children are mounted.
         await until(pilot, lambda: app.screen.query(target), timeout)
     widget = target if isinstance(target, Widget) else app.screen.query_one(target)
+    # En un contenedor desplazable (la barra lateral con una ventana baja) el destino
+    # puede estar fuera de la vista: el usuario desplazaría antes de pulsar.
+    widget.scroll_visible(immediate=True, animate=False)
 
     def reachable():
         # A Button ignores clicks while its pressed effect (-active, ~0.2 s) lasts.
