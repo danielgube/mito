@@ -73,6 +73,12 @@ Lee README.md, spec/ARCHITECTURE.md y spec/CONTINUITY.md antes de modificar cont
   Usuario actual → Raíz con certutil -user, tras acción explícita y el aviso de
   Windows. Registro en core/state/trust.json; quitar sólo lo que instaló MITO.
   Nunca instalar automáticamente ni desde un import sin pulsar Instalar.
+- «Preparación» (setup del profile) es la única ejecución por profile: comandos de
+  PowerShell genéricos, gestionados desde Configuración del profile, con el entorno
+  del profile y el workspace como carpeta. Viajan al exportar. Nunca se ejecutan sin
+  acción explícita: al importar se muestran literalmente y por defecto no; también
+  desde la pestaña o `mito profile setup`. Código de confianza, no sandbox; sin
+  adaptadores ni pasos por producto en el motor.
 - Las JVM reciben JAVA_TOOL_OPTIONS con -Duser.home del home y Windows-ROOT delante
   de los valores del usuario: es parte del home portátil, no una regla de producto.
 - Los iconos usan el compositor Pillow adaptado de EAP: ICO multirresolución y

@@ -46,7 +46,7 @@ class TransferPathDialog(ModalScreen):
         """components: [(instalación, bucket/app, activo)] del inventario al exportar.
         Los activos viajan siempre; los inactivos se pueden marcar para incluirlos.
         summary (informativo): {'env': {nombre: valor exportado}, 'trust': [url],
-        'files': [(etiqueta, sanitizar)]}."""
+        'files': [(etiqueta, sanitizar)], 'setup': [{'name', 'command'}]}."""
         super().__init__()
         self.root, self.profile, self.archive = root, profile, archive
         self.summary = summary or {}
@@ -76,6 +76,7 @@ class TransferPathDialog(ModalScreen):
                 env = self.summary.get('env') or {}
                 trust = self.summary.get('trust') or []
                 files = self.summary.get('files') or []
+                setup = self.summary.get('setup') or []
                 if env:
                     yield Static(tr('Variables que se exportarán:'))
                     yield Static('\n'.join(f'  {key}={value}' for key, value in env.items()), markup=False)
@@ -86,7 +87,10 @@ class TransferPathDialog(ModalScreen):
                     yield Static(tr('Archivos de configuración que se exportarán:'))
                     yield Static('\n'.join(f'  {label}' + (f' · {tr("sanitizado")}' if sanitize else '')
                                            for label, sanitize in files), markup=False)
-                if not (env or trust or files):
+                if setup:
+                    yield Static(tr('Comandos de preparación que se exportarán (al importar se preguntará antes de ejecutarlos):'))
+                    yield Static('\n'.join(f'  {index}. {step["name"]}' for index, step in enumerate(setup, 1)), markup=False)
+                if not (env or trust or files or setup):
                     yield Static(tr('Sin variables, sitios de confianza ni archivos de configuración.'))
                 yield Static(tr('Las variables globales de config.properties no se exportan.'))
             extension = '.mito.zip' if self.archive else '.mito.json'

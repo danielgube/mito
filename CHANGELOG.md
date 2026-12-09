@@ -49,6 +49,12 @@ de publicación remota. Las decisiones vigentes están en
 
 ### Añadido
 
+- **Preparación** en Gestionar profile → Configuración: comandos de PowerShell del
+  profile (instalar una extensión de VS Code que viaja como archivo, configurar Git…)
+  que se añaden, ordenan, editan y ejecutan desde la interfaz, con el entorno del
+  profile y su workspace como carpeta. Viajan al exportar; al importar se muestran tal
+  cual y sólo se ejecutan si se confirma (por defecto, «Ahora no»). También
+  `mito profile setup <profile> [--yes]`.
 - **Certificados** en Gestionar profile: lista de sitios HTTPS del profile que MITO
   comprueba con los certificados de Windows por su ruta de red y, si falta la CA raíz,
   permite instalarla sólo para el usuario (sin administrador, con el aviso de

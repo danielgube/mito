@@ -1,7 +1,7 @@
 """Configuración del profile en un único diálogo con pestañas.
 
-Variables, Archivos y Certificados se editan juntos y un solo Guardar escribe el
-profile con la validación de siempre. Cancelar o Esc descartan lo no guardado.
+Variables, Archivos, Certificados y Preparación se editan juntos y un solo Guardar
+escribe el profile con la validación de siempre. Cancelar o Esc descartan lo no guardado.
 Instalar o quitar raíces (pestaña Certificados) actúa en el momento porque cambia el
 almacén de Windows, no el profile.
 """
@@ -13,7 +13,7 @@ from .i18n import tr
 from .localized_ui import ModalScreen
 from .storage import YitoError
 
-TABS = ('variables', 'files', 'trust')
+TABS = ('variables', 'files', 'trust', 'setup')
 
 
 class VariablesPane(Vertical):
@@ -74,7 +74,9 @@ class VariablesPane(Vertical):
 
 
 class ProfileSettingsDialog(ModalScreen[bool]):
-    """Devuelve True al guardar y False al cancelar."""
+    """Devuelve True al guardar, 'run-setup' al guardar para ejecutar los comandos de
+    preparación (los lanza quien abrió el diálogo, como operación con log) y False al
+    cancelar."""
     BINDINGS = [('escape', 'cancel', 'Cerrar')]
     DEFAULT_CSS = """
     ProfileSettingsDialog { align: center middle; background: #00000088; }
@@ -105,6 +107,7 @@ class ProfileSettingsDialog(ModalScreen[bool]):
 
     def compose(self):
         from .profile_files_ui import FilesPane
+        from .profile_setup_ui import SetupPane
         from .trust_ui import TrustPane
         data = self.data
         with Vertical(id='profile-settings-dialog'):
@@ -116,6 +119,8 @@ class ProfileSettingsDialog(ModalScreen[bool]):
                     yield FilesPane(self.engine, self.profile, data)
                 with TabPane(tr('Certificados ({p1})', p1=len(data.get('trust', []))), id='tab-trust'):
                     yield TrustPane(self.engine.root, data.get('trust', []), editable=True)
+                with TabPane(tr('Preparación ({p1})', p1=len(data.get('setup', []))), id='tab-setup'):
+                    yield SetupPane(self.profile, data.get('setup', []))
             yield Static('', id='profile-settings-error', markup=False)
             with Horizontal(id='profile-settings-actions'):
                 yield Button(tr('Cancelar'), id='profile-settings-cancel')
@@ -128,10 +133,12 @@ class ProfileSettingsDialog(ModalScreen[bool]):
         self.query_one('#profile-settings-tabs', TabbedContent).active = f'tab-{tab}'
         self.query_one('#profile-settings-error', Static).update(message)
 
-    def save(self):
+    def save(self, run_setup=False):
         from .configuration import validated
         from .profile_files import entries
         from .profile_files_ui import FilesPane
+        from .profile_setup import normalize as setup_steps
+        from .profile_setup_ui import SetupPane
         from .storage import mutation
         from .trust import normalize
         from .trust_ui import TrustPane
@@ -156,13 +163,21 @@ class ProfileSettingsDialog(ModalScreen[bool]):
             self.show('trust', str(exc))
             return
         try:
+            setup = setup_steps(self.query_one(SetupPane).current())
+        except YitoError as exc:
+            self.show('setup', str(exc))
+            return
+        if run_setup and not setup:
+            self.show('setup', tr('Añade al menos un comando para ejecutarlo.'))
+            return
+        try:
             with mutation(self.engine.root):
                 current = self.path.read_bytes() if self.path.exists() else None
                 if current != self.original:
                     raise YitoError(tr('La configuración cambió fuera del diálogo. Ciérralo y vuelve a abrirlo.'))
                 data = self.engine.profile(self.profile)
                 data['env'] = env
-                for key, value in (('files', files), ('trust', trust)):
+                for key, value in (('files', files), ('trust', trust), ('setup', setup)):
                     if value:
                         data[key] = value
                     else:
@@ -173,7 +188,7 @@ class ProfileSettingsDialog(ModalScreen[bool]):
             capture(self.engine.root, exc, operation='profile.settings.save')
             self.query_one('#profile-settings-error', Static).update(str(exc))
             return
-        self.dismiss(True)
+        self.dismiss('run-setup' if run_setup else True)
 
     def on_button_pressed(self, event):
         event.stop()

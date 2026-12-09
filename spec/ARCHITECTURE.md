@@ -917,7 +917,8 @@ Las copias sobreviven a desactivación y eliminación de profile; eliminar la in
 retira todas las copias incluso inactivas, sin recorrer las junctions de datos.
 Actualizar reemplaza todas las copias existentes, incluso inactivas, conservando
 sus rutas y la persistencia independiente de cada profile.
-La regla no añade adaptadores de aplicaciones ni ejecuta hooks por profile.
+La regla no añade adaptadores de aplicaciones ni ejecuta hooks por profile (los
+comandos de preparación son aparte y siempre explícitos; ver Intercambio de profiles).
 
 
 persistence.locations resuelve cada entrada y alias de persist mediante persist_root,
@@ -1250,6 +1251,32 @@ SHA-256, URL, fecha) y sólo esas se pueden quitar (`-delstore`). Es la única
 escritura de MITO en el almacén de certificados, siempre explícita desde
 Gestionar profile → Certificados, el botón de la revisión de importación o
 `mito trust install`. No hay instalación automática ni AIA ni archivos .cer.
+
+### Comandos de preparación (setup)
+
+`setup` es una lista opcional del profile, `[{name, command}]` (profile_setup.py):
+hasta 50 comandos de PowerShell; `command` no vacío (≤ 8000 caracteres) y `name`
+opcional, que por defecto es su primera línea. Engine.profile y validate_shared lo
+validan; viaja en exports JSON y ZIP (clave admitida en el manifiesto).
+
+`run` ejecuta cada paso con `powershell.exe -NoProfile -NonInteractive -ExecutionPolicy
+Bypass -EncodedCommand`, con el entorno y la carpeta de `execution_context` (los de una
+pestaña del profile). El script fija la salida en UTF-8 y termina con el
+`$LASTEXITCODE` del último programa; no usa ErrorActionPreference=Stop, que en
+PowerShell 5.1 convierte en error cualquier línea de stderr de un programa. stdout y
+stderr van al log; un paso fallido se informa y se continúa con el siguiente.
+
+Es código de confianza de quien creó el profile, no un sandbox, y nunca se ejecuta
+sin una acción explícita. import_profile guarda siempre `setup` en el profile nuevo,
+pero sólo llama a `run` si `confirm_setup(nombre, pasos)` devuelve True, después de
+instalar, activar y guardar; sin callback no ejecuta nada. La interfaz muestra
+SetupConfirmDialog con cada comando literal y el foco en «Ahora no»; la CLI pregunta
+igual. Los profiles incluidos en `import/` y el repositorio de profiles pasan por la
+misma confirmación. Se repiten desde Gestionar profile → Configuración → Preparación
+(«Guardar y ejecutar ahora» devuelve `run-setup` y el gestor lo lanza como operación
+con log) y con `mito profile setup <profile> [--yes]`. El diálogo de exportar los
+lista. Es la única ejecución por profile: el aislamiento y la activación siguen sin
+hooks, y no hay adaptadores por producto.
 
 ### Profiles incluidos en la instancia
 

@@ -31,6 +31,16 @@ def show_windowless_error(message):
     return True
 
 
+def setup_lines(profile, steps):
+    """Comandos de preparación tal cual, para confirmarlos en consola."""
+    lines = [f'El profile {profile} trae {len(steps)} comandos de preparación (PowerShell, con el entorno del profile).',
+             'Son comandos de quien creó el profile: ejecútalos sólo si confías en su origen.']
+    for index, step in enumerate(steps, 1):
+        lines.append(f'  {index}. {step["name"]}')
+        lines += [f'       {line}' for line in step['command'].splitlines()]
+    return lines
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(prog='mito', description='Tu entorno de desarrollo en una carpeta')
     commands = parser.add_subparsers(dest='command')
@@ -83,6 +93,9 @@ def main(argv=None):
     imp_profile = profiles.add_parser('import')
     imp_profile.add_argument('source')
     imp_profile.add_argument('--name', required=True)
+    setup = profiles.add_parser('setup', help='Ejecutar los comandos de preparación del profile')
+    setup.add_argument('name')
+    setup.add_argument('--yes', action='store_true', help='No preguntar antes de ejecutarlos')
     profiles.add_parser('list')
     show = profiles.add_parser('show')
     show.add_argument('name')
@@ -318,7 +331,21 @@ def main(argv=None):
                     return [item['target'] for item in items if not item['own'] and item['state'] == 'different'
                             and ask([f'¿Sobrescribir {item["target"]}?'])]
                 import_profile(engine, args.source, args.name, confirm_plan=review,
-                    confirm_unverified=lambda downloads: ask(['Descargas sin hash:', *downloads]))
+                    confirm_unverified=lambda downloads: ask(['Descargas sin hash:', *downloads]),
+                    confirm_setup=lambda name, steps: ask(setup_lines(name, steps)))
+            elif args.action == 'setup':
+                from .profile_setup import run
+                steps = engine.profile(args.name).get('setup', [])
+                accepted = True
+                if steps and not args.yes:
+                    try:
+                        accepted = input('\n'.join(setup_lines(args.name, steps)) + '\n¿Ejecutar? [s/N] ').strip().lower() == 's'
+                    except (EOFError, KeyboardInterrupt):
+                        accepted = False
+                if not accepted:
+                    print('Sin ejecutar.')
+                elif any(code for _, code in run(engine, args.name, print)):
+                    raise SystemExit(1)
             elif args.action == 'list':
                 print('\n'.join(engine.profiles()) or 'Todavía no hay profiles')
             else:

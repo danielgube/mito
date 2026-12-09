@@ -205,7 +205,10 @@ class FilesPane(Vertical):
         from .profile_files import entries
         self.engine, self.profile = engine, profile
         self.data = data if data is not None else engine.profile(profile)
-        self.locks = engine.selected(self.data)
+        # Un componente activo aún sin instalar no debe impedir abrir la configuración:
+        # sus archivos de persist mostrarán «?» hasta que se instale.
+        installed = engine.installed()
+        self.locks = {app: installed[app] for app in self.data['apps'] if app in installed}
         self.initial = entries(self.data.get('files', []))
 
     def size_text(self, entry):

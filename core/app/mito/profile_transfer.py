@@ -73,6 +73,8 @@ def export_profile(engine, profile, destination, log=print, include=(), overwrit
         shared['pinned'] = pinned
     if data.get('trust'):
         shared['trust'] = list(data['trust'])
+    if data.get('setup'):
+        shared['setup'] = [dict(step) for step in data['setup']]
     if data['env']:
         shared['env'] = shareable_env(engine, data['env'])
         hidden = [key for key, value in shared['env'].items() if value != data['env'][key] and value == profile_files.MASK]
@@ -135,10 +137,11 @@ def validate_shared(data):
             raise YitoError(tr('Cada componente debe tener formato bucket/app'))
         pinned[key] = validate_version(version)
     from .engine import Engine
+    from .profile_setup import normalize as setup
     from .trust import normalize
     env = Engine.validate_env(data.get('env', {}))
     return {'apps': apps, 'inactive': inactive, 'pinned': pinned, 'env': dict(env),
-            'trust': normalize(data.get('trust', []))}
+            'trust': normalize(data.get('trust', [])), 'setup': setup(data.get('setup', []))}
 
 
 def read_export(source):
@@ -155,7 +158,7 @@ def read_export(source):
     if source.stat().st_size > 1024 * 1024:
         raise YitoError(tr('El archivo de profile exportado es demasiado grande'))
     data = read_json(source)
-    if not isinstance(data, dict) or not set(data) <= {'apps', 'inactive', 'pinned', 'env', 'trust'}:
+    if not isinstance(data, dict) or not set(data) <= {'apps', 'inactive', 'pinned', 'env', 'trust', 'setup'}:
         raise YitoError(tr('El archivo compartido debe contener únicamente una lista apps'))
     return validate_shared(data)
 
@@ -178,14 +181,18 @@ def ensure_catalogs(engine, keys, log=print):
     return missing
 
 
-def import_profile(engine, source, name, confirm_plan, confirm_unverified=None, log=print):
+def import_profile(engine, source, name, confirm_plan, confirm_unverified=None, log=print, confirm_setup=None):
     """confirm_plan(records) sin archivos, variables, sitios ni inactivos; con
     archivos, confirm_plan(records, items) y, con variables, `trust` o `inactive`,
     confirm_plan(records, items, env, trust, inactive) con env = env_review(...),
     trust la lista de URL e inactive los bucket/app que se instalan sin activar.
     La revisión ocurre antes de descargar, así que la interfaz puede instalar ahí
     las raíces que falten. Devuelve False para cancelar, True o los destinos (str)
-    que se sobrescriben."""
+    que se sobrescriben.
+
+    Los comandos `setup` se guardan siempre en el profile, pero sólo se ejecutan si
+    confirm_setup(nombre, pasos) devuelve True, con el profile ya importado y sus
+    componentes instalados. Sin confirm_setup no se ejecuta nada."""
     name = identifier(name)
     if name in engine.profiles():
         raise YitoError(tr('Ya existe ese profile; elige otro nombre'))
@@ -235,8 +242,16 @@ def import_profile(engine, source, name, confirm_plan, confirm_unverified=None, 
             data['files'] = shared['files']
         if shared['trust']:
             data['trust'] = shared['trust']
+        if shared['setup']:
+            data['setup'] = shared['setup']
         engine.save_profile(name, data)
         from .terminal import prepare
         prepare(engine)
     log(tr('Profile {p1} importado con {p3} componentes activos', p1=(name), p3=(len(active))))
+    if shared['setup']:
+        if confirm_setup is not None and confirm_setup(name, shared['setup']):
+            from .profile_setup import run
+            run(engine, name, log)
+        else:
+            log(tr('Comandos de preparación sin ejecutar. Puedes lanzarlos desde Configuración del profile → Preparación.'))
     return name

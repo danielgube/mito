@@ -1853,6 +1853,7 @@ class YitoApp(App):
                     from .profile_files import entries, label
                     from .profile_transfer import shareable_env
                     summary = {'env': shareable_env(self.engine, data['env']), 'trust': data.get('trust', []),
+                               'setup': data.get('setup', []),
                                'files': [(label(entry), bool(entry.get('sanitize'))) for entry in entries(data.get('files', []))]}
                     # Activos primero, en el orden del profile; después los desactivados.
                     installed = self.engine.installed()
@@ -1906,6 +1907,10 @@ class YitoApp(App):
             self.notify(str(exc), severity='error')
             return
         def closed(saved):
+            if saved == 'run-setup':
+                # Guardado; los comandos se ejecutan como operación, con su salida en el log.
+                self.begin('run-setup', profile, profile)
+                return
             if saved:
                 self.notify(tr('Configuración guardada. Abre nuevas pestañas o aplicaciones para usar el nuevo entorno.'))
             # Se abrió desde Gestionar profile: al cerrar se vuelve allí, no a Inicio.
@@ -2085,6 +2090,10 @@ class YitoApp(App):
         """Offer each candidate; Cancel stops this kind. Return False if cancelled."""
         return all(self.offer_host_data(identity, kind, folder) for folder in found)
 
+    async def confirm_setup(self, name, steps):
+        from .profile_setup_ui import SetupConfirmDialog
+        return await self.push_screen_wait(SetupConfirmDialog(name, steps))
+
     async def confirm_import(self, name, records, items=(), env=(), trust=(), inactive=()):
         from .profile_transfer_ui import ImportReviewDialog
         return await self.push_screen_wait(ImportReviewDialog(name, records, self.engine.installed(), items, env, trust,
@@ -2206,7 +2215,11 @@ class YitoApp(App):
                 from .profile_transfer import import_profile
                 profile = import_profile(self.engine, target[0], target[1],
                     confirm_plan=lambda records, items=(), env=(), trust=(), inactive=(): self.call_from_thread(self.confirm_import, target[1], records, items, env, trust, inactive),
-                    confirm_unverified=confirm, log=log)
+                    confirm_unverified=confirm, log=log,
+                    confirm_setup=lambda name, steps: self.call_from_thread(self.confirm_setup, name, steps))
+            elif action == 'run-setup':
+                from .profile_setup import run
+                run(self.engine, target, log)
             elif action == 'toggle':
                 self.engine.set_active(profile, target, active)
             elif action == 'remove-component':

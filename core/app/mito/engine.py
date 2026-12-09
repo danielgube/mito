@@ -133,6 +133,9 @@ class Engine:
         if 'trust' in result:
             from .trust import normalize
             result['trust'] = normalize(result['trust'])
+        if 'setup' in result:
+            from .profile_setup import normalize as setup
+            result['setup'] = setup(result['setup'])
         inside(self.root / 'workspaces', result['workspace'])
         return result
 

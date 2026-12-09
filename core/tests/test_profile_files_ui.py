@@ -52,6 +52,24 @@ class ProfileSettingsDialogTests(AsyncTestCase):
                 self.assertTrue(all(isinstance(row.size_text, str) for row in rows))
             await self.run_dialog(engine, 'files', body)
 
+    async def test_settings_open_with_active_component_not_installed(self):
+        # Regresión: un profile con un componente activo sin instalar (editado a mano o
+        # pendiente de instalar) cerraba MITO al abrir Configuración.
+        import json
+        from mito.profile_files_ui import FileRow
+        with tempfile.TemporaryDirectory() as tmp:
+            engine = self.engine(tmp)
+            path = engine.root / 'profiles/p.json'
+            data = json.loads(path.read_text(encoding='utf-8'))
+            data['apps'] = ['java/missing-jdk']
+            data['files'].append({'root': 'persist', 'app': 'java/missing-jdk', 'path': 'conf'})
+            path.write_text(json.dumps(data), encoding='utf-8')
+
+            async def body(app, pilot):
+                self.assertTrue(await until(pilot, lambda: len(app.screen.query(FileRow)) == 3))
+                self.assertEqual(list(app.screen.query(FileRow))[2].size_text, '?')
+            await self.run_dialog(engine, 'files', body)
+
     async def test_one_save_writes_variables_files_and_sites_and_cancel_discards(self):
         from textual.widgets import Input
         from mito.configuration_ui import SettingRow
@@ -83,6 +101,40 @@ class ProfileSettingsDialogTests(AsyncTestCase):
             self.assertEqual(data['env'], {'A': '2'})
             self.assertEqual(data['files'], [{'root': 'home', 'path': '.m2/settings.xml', 'sanitize': True}])
             self.assertEqual(data['trust'], ['https://repo.example', 'https://otro.example'])
+
+    async def test_setup_tab_adds_reorders_saves_and_requests_run(self):
+        from textual.widgets import Input, TextArea
+        from mito.profile_setup_ui import SetupRow
+        with tempfile.TemporaryDirectory() as tmp:
+            engine = self.engine(tmp)
+            data = engine.profile('p')
+            data['setup'] = [{'name': 'uno', 'command': 'one'}]
+            engine.save_profile('p', data)
+
+            async def add_and_move(app, pilot):
+                app.screen.query_one('#setup-add').press()
+                self.assertTrue(await until(pilot, lambda: len(app.screen.query(SetupRow)) == 2))
+                rows = list(app.screen.query(SetupRow))
+                rows[1].query_one('.setup-name', Input).value = 'dos'
+                rows[1].query_one('.setup-command', TextArea).text = 'two'
+                rows[1].query_one('.setup-up').press()
+                await pilot.pause()
+                app.screen.query_one('#profile-settings-save').press()
+            self.assertEqual(await self.run_dialog(engine, 'setup', add_and_move), [True])
+            self.assertEqual(engine.profile('p')['setup'], [{'name': 'dos', 'command': 'two'}, {'name': 'uno', 'command': 'one'}])
+
+            async def run_now(app, pilot):
+                app.screen.query_one('#setup-run').press()
+            # Guardar y ejecutar: guarda y devuelve la petición; la ejecución es una operación aparte.
+            self.assertEqual(await self.run_dialog(engine, 'setup', run_now), ['run-setup'])
+
+            async def remove_all(app, pilot):
+                for row in list(app.screen.query(SetupRow)):
+                    row.query_one('.setup-remove').press()
+                    await pilot.pause()
+                app.screen.query_one('#profile-settings-save').press()
+            self.assertEqual(await self.run_dialog(engine, 'setup', remove_all), [True])
+            self.assertNotIn('setup', engine.profile('p'))
 
     async def test_invalid_variable_keeps_dialog_and_profile(self):
         from textual.widgets import Input, Static

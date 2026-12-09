@@ -298,9 +298,10 @@ que define el profile además de sus componentes:
 - **Variables**: variables de entorno del profile.
 - **Archivos**: archivos de configuración que viajan al exportar.
 - **Certificados**: sitios HTTPS que el profile necesita.
+- **Preparación**: comandos que preparan el entorno tras importar el profile.
 
-Cada pestaña indica entre paréntesis cuántos elementos tiene. **Guardar** escribe las
-tres a la vez; la cruz, **Cancelar** y `Esc` descartan lo no guardado. Instalar o
+Cada pestaña indica entre paréntesis cuántos elementos tiene. **Guardar** escribe
+todas a la vez; la cruz, **Cancelar** y `Esc` descartan lo no guardado. Instalar o
 quitar una raíz en **Certificados** actúa en el momento, porque cambia el almacén de
 Windows, no el profile.
 
@@ -411,6 +412,37 @@ revisión ofrece **Comprobar certificados…** antes de descargar nada.
 
 Desde la consola: `mito.cmd trust check --profile curso` y
 `mito.cmd trust install --profile curso`.
+
+### Preparación
+
+Algunos pasos no son instalar un componente ni copiar un archivo: instalar en VS Code
+una extensión que viaja como archivo del profile, configurar Git, crear una carpeta…
+La pestaña **Preparación** de **Gestionar profile → Configuración** guarda esos pasos
+como comandos de PowerShell:
+
+- **Añadir comando** crea una fila con una descripción opcional y el comando, que
+  puede ocupar varias líneas. **↑** y **↓** cambian el orden; **Quitar** la elimina.
+- Se ejecutan en orden, con el mismo entorno que una pestaña del profile (`PATH`,
+  `JAVA_HOME`, variables…) y su workspace como carpeta de trabajo. Admiten las
+  variables de entorno de PowerShell, por ejemplo `$env:MITO_WORKSPACE`, y `%…%`
+  cuando el comando las expande (como `cmd /c`).
+- **Guardar y ejecutar ahora** guarda la configuración y los lanza; la salida de cada
+  uno aparece en el log. Si uno falla, se indica y se sigue con el siguiente.
+- Deben poder repetirse sin romper nada: se ejecutan otra vez cada vez que se piden.
+
+Ejemplo para instalar una extensión que viaja en `workspaces\<profile>\extensiones`
+(añádela también en **Archivos**, asociada a VS Code):
+
+```powershell
+code --install-extension "$env:MITO_WORKSPACE\extensiones\mi-extension.vsix"
+```
+
+Los comandos viajan al exportar y el diálogo de exportar los lista. **Al importar
+nunca se ejecutan solos**: cuando el profile está importado y sus componentes
+instalados, MITO muestra cada comando tal cual y pregunta; por defecto, **Ahora no**.
+Son código de quien creó el profile y se ejecutan con tus permisos: ejecútalos sólo
+si confías en su origen. Siempre puedes revisarlos y lanzarlos después desde la
+pestaña Preparación o con `mito.cmd profile setup <profile>`.
 
 ### Eliminar un profile
 
@@ -717,6 +749,8 @@ marcan para que las revises.
   (por ejemplo, un MITO recién extraído), lo descarga antes de mostrar el plan. Los
   catálogos que ya tienes no se actualizan. Los buckets deben estar configurados.
 - Si algo falla, el profile no se crea y los archivos escritos se revierten.
+- Si el profile trae comandos de **Preparación**, al terminar se muestran y sólo se
+  ejecutan si pulsas **Ejecutar comandos** (ver [Preparación](#preparación)).
 
 ```bat
 mito.cmd profile export curso curso.mito.zip
@@ -986,6 +1020,8 @@ mito.cmd profile create curso --workspace curso
 mito.cmd profile delete curso
 mito.cmd profile export curso curso.mito.zip
 mito.cmd profile import curso.mito.zip --name curso
+mito.cmd profile setup curso          :: comandos de preparación (pregunta antes)
+mito.cmd profile setup curso --yes    :: sin preguntar
 
 :: Componentes
 mito.cmd installed

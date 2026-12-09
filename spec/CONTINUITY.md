@@ -1,5 +1,23 @@
 # Estado al 23 de septiembre de 2026
 
+## Comandos de preparación del profile (9 de diciembre)
+
+Estado: implementado, sin ejecutar la suite. Regresiones nuevas en
+core/tests/test_profile_setup.py (validación, ejecución en orden con el entorno del
+profile y continuación tras fallo, viaje en el export, ejecución sólo con
+confirmación) y en test_profile_files_ui.py (pestaña Preparación: añadir, reordenar,
+guardar, «Guardar y ejecutar ahora» y quitar todo).
+
+- `setup` en el profile: `[{name, command}]` de PowerShell. Pestaña Preparación en
+  Configuración del profile, `mito profile setup <profile> [--yes]` y
+  SetupConfirmDialog tras importar (por defecto «Ahora no»).
+- Límites reales: no hay sandbox ni lista blanca; se ejecuta con los permisos del
+  usuario. No hay tiempo máximo por comando: uno que espere entrada se queda colgado
+  (stdin es DEVNULL, así que la mayoría falla en vez de esperar). No se distingue
+  entre pasos ya hechos y pendientes: los comandos deben ser repetibles.
+- Sin probar en la aplicación real: la confirmación al importar un ZIP con setup y la
+  pestaña en el tema del gestor.
+
 ## JVM en el home portátil, variables portables y env en el export (1 de diciembre)
 
 - Prueba real del usuario (red con proxy que inspecciona TLS, CA corporativa ya en el
