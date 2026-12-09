@@ -129,6 +129,16 @@ de publicación remota. Las decisiones vigentes están en
 
 La versión del código continúa en 0.1.5. El salto a 1.0.0 todavía no se ha realizado.
 
+## 0.4.1 — 2026-12-09
+
+### Commits incluidos
+
+- workspaces and ai\-context ([ece3e74](https://github.com/danielgube/mito/commit/ece3e7471b2e12491b0ca03409727f154fd66696))
+- profile post import commands capatibility added ([cd45b82](https://github.com/danielgube/mito/commit/cd45b82f5e9a582c1287b873c5e05db9f04a0181))
+- tests hotfixeds ([641c31a](https://github.com/danielgube/mito/commit/641c31a574e98788f3e9c9edcff4a32a29b16b3c))
+
+[Comparar cambios](https://github.com/danielgube/mito/compare/3b692bf955e569475f1c69c718a85289bbc2f969...641c31a574e98788f3e9c9edcff4a32a29b16b3c)
+
 ## 0.3.10 — 2026-12-02
 
 ### Commits incluidos
