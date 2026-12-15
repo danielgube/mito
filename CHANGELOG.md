@@ -129,6 +129,14 @@ de publicación remota. Las decisiones vigentes están en
 
 La versión del código continúa en 0.1.5. El salto a 1.0.0 todavía no se ha realizado.
 
+## 0.5.2 — 2026-12-15
+
+### Commits incluidos
+
+- theme features enabled ([dab90f3](https://github.com/danielgube/mito/commit/dab90f357d0bb7c433254e798ace7b74458b7368))
+
+[Comparar cambios](https://github.com/danielgube/mito/compare/a26cbfe1116ce3c6720686437e9a76bb8b260f43...dab90f357d0bb7c433254e798ace7b74458b7368)
+
 ## 0.5.1 — 2026-12-15
 
 ### Commits incluidos
