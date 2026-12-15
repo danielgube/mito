@@ -129,6 +129,15 @@ de publicación remota. Las decisiones vigentes están en
 
 La versión del código continúa en 0.1.5. El salto a 1.0.0 todavía no se ha realizado.
 
+## 0.5.1 — 2026-12-15
+
+### Commits incluidos
+
+- url and size avaiable fixed ([abf334e](https://github.com/danielgube/mito/commit/abf334e5d773371bb4afbf0e2a2c8ccac8a9fbc0))
+- tests hotfixeds ([bc8e42e](https://github.com/danielgube/mito/commit/bc8e42eba2096bab554f33381f20d5cdbda2bf4f))
+
+[Comparar cambios](https://github.com/danielgube/mito/compare/333889435afc02e4e7110b7d683f9edc9a5c61d7...bc8e42eba2096bab554f33381f20d5cdbda2bf4f)
+
 ## 0.4.1 — 2026-12-09
 
 ### Commits incluidos
