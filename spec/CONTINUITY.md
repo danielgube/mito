@@ -32,9 +32,13 @@ no seguidas ni vaciadas, segmentos de la barra y formato).
   hora sin cambios; los archivos en uso se conservan. No toca `update/` (ZIP offline
   aportados por el usuario), logs ni `%LOCALAPPDATA%\Temp\mito-update-*` del host.
 - Coste: `shutil.disk_usage` es una llamada; el tamaño es un recorrido `os.scandir`
-  en un worker exclusivo (grupo `storage`) al abrir, al pulsar la barra, tras limpiar
+  en un worker (grupo `storage`) al abrir, al pulsar la barra, tras limpiar
   y al terminar operaciones salvo `STORAGE_STEADY_ACTIONS`. Sin temporizadores ni
-  sondeo. Una medición nueva cancela la anterior.
+  sondeo. Una sola medición a la vez: las peticiones durante una se agrupan en otra
+  al terminar (`storage_stale`). Antes era `exclusive=True` y la nueva cancelaba la
+  anterior; el worker cancelado hacía fallar `workers.wait_for_complete()` en
+  test_update_checks (WorkerCancelled), visto en la suite del usuario. Regresión en
+  test_space.py, sin ejecutar.
 - MITO = toda la carpeta de la instancia (incluye `.git`, `workspaces`, `releases` en
   desarrollo). Tamaño lógico, no espacio asignado. No sigue symlinks ni junctions.
 - Límites: la antigüedad de una entrada es la de su carpeta superior; una operación de

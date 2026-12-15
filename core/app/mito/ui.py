@@ -2040,20 +2040,47 @@ class YitoApp(App):
             widget.disabled = widget.id != 'copy-log'
         self.operation(action, profile, target, active, badge, coupled, arguments, shortcut, color)
 
-    @work(thread=True, exclusive=True, group='storage', exit_on_error=False)
+    storage_measuring = False
+    storage_stale = False
+
     def measure_storage(self):
-        """Free space at once, then the instance walk; a newer request cancels this one."""
+        """One measurement at a time: a request during one runs once it ends.
+
+        Never cancels a running walk: a cancelled worker makes
+        workers.wait_for_complete() raise, and restarting a walk wastes the part done."""
+        if self.storage_measuring:
+            self.storage_stale = True
+            return
+        self.storage_measuring, self.storage_stale = True, False
+        self.measure_storage_worker()
+
+    @work(thread=True, group='storage', exit_on_error=False)
+    def measure_storage_worker(self):
+        """Free space at once, then the instance walk (cancelled only when MITO exits)."""
         from textual.worker import get_current_worker
         from .space import measure, volume
         worker = get_current_worker()
         try:
-            self.call_from_thread(self.show_storage, volume(self.engine.root), True)
-            usage = measure(self.engine.root, lambda: worker.is_cancelled)
-        except OSError:
-            self.call_from_thread(self.show_storage, None, False)
-            return
-        if usage is not None and not worker.is_cancelled:
-            self.call_from_thread(self.show_storage, usage, False)
+            try:
+                self.call_from_thread(self.show_storage, volume(self.engine.root), True)
+                usage = measure(self.engine.root, lambda: worker.is_cancelled)
+            except OSError:
+                usage = False
+            if worker.is_cancelled:
+                return
+            if usage is False:
+                self.call_from_thread(self.show_storage, None, False)
+            elif usage is not None:
+                self.call_from_thread(self.show_storage, usage, False)
+        finally:
+            # Also after an unexpected error, so later requests are not ignored forever.
+            if not worker.is_cancelled:
+                self.call_from_thread(self.storage_measured)
+
+    def storage_measured(self):
+        self.storage_measuring = False
+        if self.storage_stale:
+            self.measure_storage()
 
     def show_storage(self, usage, measuring):
         from pathlib import Path

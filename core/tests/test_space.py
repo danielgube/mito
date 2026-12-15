@@ -134,6 +134,40 @@ class StorageDialogTests(AsyncTestCase):
                 self.assertFalse(app.busy)
                 self.assertFalse((root/'core/staging/install-1').exists())
 
+    async def test_new_measurements_wait_instead_of_cancelling(self):
+        # A cancelled worker makes workers.wait_for_complete() raise in every UI test
+        # that finishes an operation while the startup measurement is running.
+        import threading
+        from unittest.mock import patch
+        from mito.engine import Engine
+        from mito.space import measure
+        from mito.ui import YitoApp
+        release, calls = threading.Event(), []
+
+        def slow(root, cancelled):
+            calls.append(root)
+            release.wait(5)
+            return measure(root, cancelled)
+
+        with tempfile.TemporaryDirectory() as tmp, patch('mito.network.Network.check', return_value=True), \
+             patch('mito.space.measure', side_effect=slow):
+            engine = Engine(Path(tmp))
+            engine.create_profile('one')
+            app = YitoApp(engine)
+            async with app.run_test(size=(150, 45)) as pilot:
+                await pilot.pause()
+                for _ in range(3):
+                    app.measure_storage()
+                release.set()
+                for _ in range(100):
+                    await app.workers.wait_for_complete()
+                    await pilot.pause()
+                    if not app.storage_measuring:
+                        break
+                self.assertFalse(app.storage_measuring)
+                # The startup walk plus one for all the requests made during it.
+                self.assertEqual(len(calls), 2)
+
 
 if __name__ == '__main__':
     unittest.main()
