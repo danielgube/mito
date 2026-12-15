@@ -673,7 +673,7 @@ class DownloadIntegrityDialog(ModalScreen):
             yield Static(tr('Lo que ha llegado no es el archivo publicado, así que MITO lo ha descartado y no ha instalado nada.'))
             if getattr(self.error, 'confirm', False):
                 yield Static(tr('Causa más probable: el proxy de la red pide confirmar el acceso a {p1}. Ábrelo en el navegador, acepta el aviso y vuelve a intentarlo.',
-                                p1=self.error.host or '?'), markup=False)
+                                p1=urllib.parse.urlsplit(self.browse).hostname or self.error.host or '?'), markup=False)
             elif self.error.portal:
                 yield Static(tr('Causa más probable: el portal de autenticación de la red. Pulsa INTERNET, conéctate y vuelve a intentarlo.'))
             else:
@@ -855,6 +855,109 @@ class OperationDialog(ModalScreen):
             self.dismiss(None)
 
 
+# Operations that do not change the instance size; every other one re-measures it once.
+STORAGE_STEADY_ACTIONS = frozenset({'check-updates', 'launch', 'application-shortcut', 'mito-shortcut',
+                                    'open-with', 'host-open', 'hold-version', 'release-version'})
+STORAGE_COLORS = ('#FFD166', '#b5dc64', '#7d8b96', '#2a4a3c')
+
+
+class StorageBar(Static):
+    """Volume usage left of the key hints; measured on demand, never polled."""
+
+    def on_click(self):
+        self.app.open_storage()
+
+
+class StorageDialog(ModalScreen[None]):
+    BINDINGS = [('escape', 'close', 'Cerrar')]
+    DEFAULT_CSS = """
+    StorageDialog { align: center middle; background: $background 70%; }
+    #storage-dialog { width: 64; height: auto; padding: 1 2; border: round #b5dc64; background: #153429; }
+    #storage-details { height: auto; margin-bottom: 1; }
+    #storage-progress { width: 100%; height: 1; margin-bottom: 1; }
+    #storage-progress Bar { width: 1fr; }
+    #storage-dialog Horizontal { height: auto; align-horizontal: right; }
+    #storage-dialog Horizontal Button { margin-left: 1; }
+    """
+
+    cleaning = False
+
+    def compose(self):
+        from textual.widgets import ProgressBar
+        with Vertical(id='storage-dialog'):
+            yield DialogHeader(tr('Almacenamiento'), 'storage-close')
+            yield Static(tr('Midiendo…'), id='storage-details')
+            progress = ProgressBar(id='storage-progress', show_eta=False)
+            progress.display = False
+            yield progress
+            with Horizontal():
+                yield Button(tr('Eliminar temporales'), id='storage-clean', variant='warning', disabled=True)
+
+    def on_mount(self):
+        self.show(getattr(self.app, 'storage_usage', None))
+
+    def start_cleaning(self):
+        from textual.widgets import ProgressBar
+        self.cleaning = True
+        self.query_one('#storage-clean', Button).disabled = True
+        self.query_one('#storage-close', Button).disabled = True
+        self.query_one('#storage-details', Static).update(tr('Eliminando temporales…'))
+        bar = self.query_one('#storage-progress', ProgressBar)
+        bar.update(total=None, progress=0)
+        bar.display = True
+
+    def cleaning_progress(self, done, total):
+        from textual.widgets import ProgressBar
+        self.query_one('#storage-progress', ProgressBar).update(total=max(total, 1), progress=done)
+
+    def stop_cleaning(self):
+        from textual.widgets import ProgressBar
+        self.cleaning = False
+        self.query_one('#storage-progress', ProgressBar).display = False
+        self.query_one('#storage-close', Button).disabled = False
+        self.show(getattr(self.app, 'storage_usage', None), measuring=True)
+
+    def show(self, usage, measuring=False):
+        if self.cleaning:
+            return
+        from .space import human
+        details = self.query_one('#storage-details', Static)
+        button = self.query_one('#storage-clean', Button)
+        if usage is None or usage.get('mito') is None:
+            details.update(tr('Midiendo…'))
+            button.disabled = True
+            return
+        kinds = usage.get('temporary_kinds', {})
+        rows = [
+            (tr('Disco'), human(usage['total'])),
+            (tr('Libre'), human(usage['free'])),
+            ('MITO', human(usage['mito'])),
+            (tr('Temporales'), human(usage['temporary'])),
+            ('  ' + tr('Operaciones interrumpidas (core\\staging)'), human(kinds.get('staging', 0))),
+            ('  ' + tr('TEMP de los profiles (home\\tmp)'), human(kinds.get('tmp', 0))),
+            ('  ' + tr('Descargas sin publicar (core\\cache\\downloads)'), human(kinds.get('downloads', 0))),
+        ]
+        text = Text()
+        for label, value in rows:
+            text.append(f'{label:<48}', style='bold' if not label.startswith(' ') else '')
+            text.append(f'{value:>10}\n', style='#b5dc64' if label.startswith(' ') else 'bold')
+        text.append('\n' + tr('Se conservan los archivos en uso y los tocados en la última hora.'), style='#95a9bd')
+        details.update(text)
+        button.disabled = measuring or not usage['temporary']
+
+    def on_button_pressed(self, event):
+        # Never let the press reach YitoApp.on_button_pressed: it would begin() an operation.
+        event.stop()
+        if event.button.id == 'storage-close':
+            self.action_close()
+        elif event.button.id == 'storage-clean' and not self.cleaning:
+            self.app.start_clean_temporary()
+
+    def action_close(self):
+        if not self.cleaning:
+            self.dismiss(None)
+
+
 class YitoApp(App):
     TITLE = f'MITO · {__version__}'
     SUB_TITLE = 'My Integrated Terminal Orchestrator'
@@ -869,6 +972,13 @@ class YitoApp(App):
     .title { color: #b5dc64; text-style: bold; margin-bottom: 1; }
     #actions-title { margin-top: 2; }
     #sidebar Button { width: 100%; margin-top: 1; }
+    #open-locations { height: auto; }
+    #open-locations Button { width: 1fr; min-width: 6; }
+    #open-home { margin-right: 1; }
+    #status-bar { dock: bottom; height: 1; background: $footer-background; }
+    #status-bar Footer { dock: none; width: 1fr; align-horizontal: right; }
+    #storage-bar { width: auto; height: 1; padding: 0 1; color: $footer-foreground; }
+    #storage-bar:hover { background: #29513d; }
     Input, Select { margin-bottom: 1; }
     DataTable { height: 1fr; }
     #details-scroll { height: 9; }
@@ -1070,8 +1180,9 @@ class YitoApp(App):
                 downloads = Button(tr('Descargas · {p1} en curso', p1=0), id='downloads-button', variant='primary')
                 downloads.display = False
                 yield downloads
-                yield Button(tr('Abrir Home'), id='open-home')
-                yield Button(tr('Abrir workspace'), id='open-workspace')
+                with Horizontal(id='open-locations'):
+                    yield Button('Home', id='open-home')
+                    yield Button('Workspace', id='open-workspace')
                 yield Button(tr('Configuración'), id='configuration')
                 yield Button(tr('Pocketools'), id='pocketools')
                 yield Button('MCP - disabled', id='mcp-button')
@@ -1111,7 +1222,11 @@ class YitoApp(App):
         with Horizontal(id='log-panel'):
             yield RichLog(id='log', wrap=True, markup=False)
             yield Button(tr('Copiar log'), id='copy-log')
-        yield Footer()
+        with Horizontal(id='status-bar'):
+            storage = StorageBar('', id='storage-bar')
+            storage.tooltip = tr('Espacio de MITO, sus temporales y libre del disco. Pulsa para ver detalles y eliminar temporales.')
+            yield storage
+            yield Footer()
 
     def _handle_exception(self, error):
         capture(self.engine.root, error, handled=False, operation='ui.fatal')
@@ -1132,6 +1247,7 @@ class YitoApp(App):
             self.write_log(message)
         from .terminal_identity import apply_safely
         apply_safely(self.engine.root)
+        self.measure_storage()
         self.check_network()
         self.start_network_poll()
         self.check_component_updates()
@@ -1924,6 +2040,111 @@ class YitoApp(App):
             widget.disabled = widget.id != 'copy-log'
         self.operation(action, profile, target, active, badge, coupled, arguments, shortcut, color)
 
+    @work(thread=True, exclusive=True, group='storage', exit_on_error=False)
+    def measure_storage(self):
+        """Free space at once, then the instance walk; a newer request cancels this one."""
+        from textual.worker import get_current_worker
+        from .space import measure, volume
+        worker = get_current_worker()
+        try:
+            self.call_from_thread(self.show_storage, volume(self.engine.root), True)
+            usage = measure(self.engine.root, lambda: worker.is_cancelled)
+        except OSError:
+            self.call_from_thread(self.show_storage, None, False)
+            return
+        if usage is not None and not worker.is_cancelled:
+            self.call_from_thread(self.show_storage, usage, False)
+
+    def show_storage(self, usage, measuring):
+        from pathlib import Path
+        from .space import bar, human
+        # The bar lives on the base screen; a modal may be on top while a worker reports.
+        widgets = list(self.screen_stack[0].query(StorageBar)) if self.screen_stack else []
+        if not widgets:
+            return
+        widget = widgets[0]
+        if usage is None:
+            widget.update(tr('Almacenamiento no disponible'))
+            return
+        known = getattr(self, 'storage_usage', None)
+        if measuring and known:
+            usage = {**known, **usage}
+        elif not measuring:
+            self.storage_usage = usage
+        text = Text()
+        drive = Path(self.engine.root).drive
+        if drive:
+            text.append(f'{drive} ')
+        for cells, color in zip(bar(usage), STORAGE_COLORS):
+            text.append('█'*cells, style=color)
+        text.append(' ')
+        free, total = human(usage['free']), human(usage['total'])
+        if usage.get('mito') is None:
+            text.append(tr('MITO midiendo… · libre {p1} de {p2}', p1=free, p2=total))
+        else:
+            text.append(tr('MITO {p1} · libre {p2} de {p3}', p1=human(usage['mito']), p2=free, p3=total))
+            if usage.get('temporary'):
+                text.append(' · ')
+                text.append(tr('temporales {p1}', p1=human(usage['temporary'])), style='#FFD166')
+            if measuring:
+                text.append(' …')
+        widget.update(text)
+        if not measuring and isinstance(self.screen, StorageDialog):
+            self.screen.show(usage)
+
+    def open_storage(self):
+        if not isinstance(self.screen, StorageDialog):
+            self.push_screen(StorageDialog())
+            self.measure_storage()
+
+    def start_clean_temporary(self):
+        """Modal cleaning: the dialog shows progress and MITO stays busy until it ends."""
+        if self.busy:
+            self.notify(tr('Espera a que termine la operación en curso'), severity='warning')
+            return
+        # The dialog is modal and cannot be closed while cleaning, so the base screen
+        # needs no disabling; busy keeps other operations from starting meanwhile.
+        self.start_busy_indicator()
+        if isinstance(self.screen, StorageDialog):
+            self.screen.start_cleaning()
+        self.clean_temporary()
+
+    @work(thread=True, exclusive=True, group='storage-clean', exit_on_error=False)
+    def clean_temporary(self):
+        from .space import clean, human
+        last = [0.0]
+
+        def progress(done, total):
+            # At most ~10 repaints per second, however many files are deleted.
+            now = time.monotonic()
+            if done >= total or now - last[0] >= 0.1:
+                last[0] = now
+                self.call_from_thread(self.storage_cleaning_progress, done, total)
+
+        try:
+            freed, kept = clean(self.engine.root, progress)
+        except (OSError, YitoError) as exc:
+            capture(self.engine.root, exc, operation='storage.clean')
+            self.call_from_thread(self.notify, str(exc), severity='error')
+        else:
+            message = tr('Temporales eliminados: {p1} liberados', p1=human(freed))
+            if kept:
+                message += ' · ' + tr('{p1} elementos conservados (en uso o recientes)', p1=kept)
+            self.call_from_thread(self.write_log, message)
+            self.call_from_thread(self.notify, message)
+        finally:
+            self.call_from_thread(self.clean_temporary_done)
+
+    def storage_cleaning_progress(self, done, total):
+        if isinstance(self.screen, StorageDialog):
+            self.screen.cleaning_progress(done, total)
+
+    def clean_temporary_done(self):
+        self.stop_busy_indicator()
+        if isinstance(self.screen, StorageDialog):
+            self.screen.stop_cleaning()
+        self.measure_storage()
+
     def start_busy_indicator(self):
         self.busy = True
         self.busy_sequence += 1
@@ -2282,9 +2503,11 @@ class YitoApp(App):
         finally:
             scope.close()
             self.call_from_thread(self.close_operation_dialog)
-            self.call_from_thread(self.operation_done, profile)
+            self.call_from_thread(self.operation_done, profile, action)
 
-    async def operation_done(self, profile):
+    async def operation_done(self, profile, action=None):
+        if action is not None and action not in STORAGE_STEADY_ACTIONS:
+            self.measure_storage()
         for widget in self.query('Button, Checkbox, Select'):
             widget.disabled = False
         select = self.query_one('#profile', Select)

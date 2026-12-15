@@ -177,6 +177,17 @@ class TransferTests(unittest.TestCase):
             server.shutdown()
             server.server_close()
             thread.join()
+        # A proxy that redirects to its own notice host: the browser opens the requested
+        # site (where the proxy shows the notice again), never the notice host's root,
+        # which the proxy itself blocks as an unrated site.
+        from mito.transfer import web_page_error
+        exc=web_page_error('http://192.0.2.17:6080/php/urlblock.php?args=x',
+                           'https://downloads.example/releases/app-1.0-full.nupkg?sig=secret', 10, page)
+        self.assertTrue(exc.confirm)
+        self.assertEqual(exc.browse, 'https://downloads.example/')
+        self.assertEqual(exc.host, '192.0.2.17')
+        self.assertIn('downloads.example', str(exc))
+        self.assertNotIn('secret', str(exc)+exc.browse+exc.url)
         # Login portals and plain block pages keep the previous classification.
         self.assertFalse(confirmation_page(b'<form method="post"><input type="password" name="p"><button>OK</button></form>'))
         self.assertFalse(confirmation_page(b'<html><p>Blocked</p></html>'))

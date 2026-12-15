@@ -218,9 +218,9 @@ icono en el escritorio que lo abra siempre con este profile.
   componentes instalados (normalmente se hace sola una vez al día).
 - **Actualizar MITO:** aparece cuando hay una release posterior.
 - **Descargas:** aparece con descargas en segundo plano; muestra su progreso.
-- **Abrir Home:** abre `home\` en el Explorador.
-- **Abrir workspace:** abre en el Explorador el workspace del profile seleccionado
-  (la carpeta donde arrancan sus pestañas); la crea si aún no existe.
+- **Home** y **Workspace** (en la misma fila): abren en el Explorador `home\` y el
+  workspace del profile seleccionado (la carpeta donde arrancan sus pestañas); el
+  workspace se crea si aún no existe.
 - **Configuración:** edita `config.properties` (idioma, shell, variables globales,
   catálogos, Pocketools, proxy…).
 - **Pocketools:** sincroniza, crea y edita paquetes de comandos.
@@ -261,6 +261,15 @@ host** y, con más de una actualización pendiente, **Actualizar todos (N)**.
 
 La zona inferior muestra el log de la sesión. **Copiar log** copia el texto completo;
 los errores aparecen en rojo.
+
+A la izquierda de los atajos, la **barra de almacenamiento** muestra lo que ocupa
+MITO, sus temporales y el espacio libre del disco. Se mide al abrir y tras instalar,
+actualizar, eliminar o activar; no se recalcula continuamente. Púlsala para ver el
+desglose y **Eliminar temporales**: restos de operaciones interrumpidas
+(`core\staging`), el TEMP de los profiles (`home\tmp`) y descargas aún sin instalar
+(`core\cache\downloads`, habrá que descargarlas de nuevo). Se conservan los archivos
+en uso, los modificados en la última hora y cualquier copia que pueda contener datos
+tuyos.
 
 ### Atajos
 

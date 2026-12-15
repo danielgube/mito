@@ -84,11 +84,14 @@ def public_url(url):
 def web_page_error(final_url, url='', size=None, page=b''):
     parsed = urllib.parse.urlsplit(final_url)
     host = parsed.hostname or '?'
-    if parsed.scheme in ('http', 'https') and parsed.hostname and confirmation_page(page):
+    # The requested site, not the server that answered: a proxy may redirect to its
+    # own notice host, whose root it blocks as an unrated site.
+    requested = urllib.parse.urlsplit(url or final_url)
+    if requested.scheme in ('http', 'https') and requested.hostname and confirmation_page(page):
         # The origin, not the artifact path: accepting in the browser must not start the download there.
-        browse = urllib.parse.urlunsplit((parsed.scheme, parsed.netloc, '/', '', ''))
+        browse = urllib.parse.urlunsplit((requested.scheme, requested.netloc, '/', '', ''))
         return DownloadIntegrityError(tr('El proxy de la red pide confirmar el acceso a {p1} antes de descargar. Ábrelo en el navegador, acepta el aviso y reintenta.',
-                            p1=host), url=public_url(url or final_url), size=size, host=host, portal=True,
+                            p1=requested.hostname), url=public_url(url or final_url), size=size, host=host, portal=True,
                             confirm=True, browse=browse)
     return DownloadIntegrityError(tr('La red devolvió una página web en lugar del archivo ({p1}); puede ser el portal de autenticación o un bloqueo del proxy. Pulsa INTERNET y reintenta.',
                         p1=host), url=public_url(url or final_url), size=size, host=host, portal=True)

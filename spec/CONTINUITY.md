@@ -1,5 +1,48 @@
 # Estado al 23 de septiembre de 2026
 
+## Barra de almacenamiento, temporales y Home/Workspace compactos (15 de diciembre)
+
+Estado: implementado, sin ejecutar la suite ni probar en la aplicación real.
+Regresiones nuevas en core/tests/test_space.py (tamaño de instancia y temporales,
+cancelación, datos de usuario en staging, limpieza con antigüedad mínima, junctions
+no seguidas ni vaciadas, segmentos de la barra y formato).
+
+- La barra lateral muestra **Home** y **Workspace** en una sola fila (mismos ids
+  `open-home`/`open-workspace`, mismo orden). Las etiquetas son nombres de MITO y no
+  se traducen; se retiraron las claves «Abrir Home» y «Abrir workspace».
+- El pie (`#status-bar`) tiene `StorageBar` a la izquierda y el Footer de atajos
+  alineado a la derecha: unidad, barra de 20 celdas (temporales, resto de MITO, otros
+  datos del volumen, libre) y «MITO X · libre Y de Z · temporales T».
+- Pulsar la barra abre `StorageDialog` (desglose y «Eliminar temporales») y vuelve a
+  medir. La limpieza (`space.clean`) corre en un worker, se niega si hay una operación
+  en curso y toma el lock de mutación. Borra archivo a archivo (atributo de solo
+  lectura incluido) e informa de bytes borrados/total: el diálogo muestra una
+  ProgressBar (máx. ~10 repintados/s), no se puede cerrar mientras borra y MITO
+  queda `busy` (Salir y otras operaciones esperan).
+- Corregido tras la primera prueba del usuario: los botones del diálogo no hacían
+  `event.stop()`; el clic llegaba a `YitoApp.on_button_pressed`, que lanzaba
+  `begin('storage-clean')` como operación desconocida y marcaba busy, así que la
+  limpieza respondía «Espera a que termine la operación en curso» sin borrar nada.
+- El lock de descarga se toma con el nombre de carpeta `<bucket>/<app>` de la caché;
+  coincide con la clave del componente mientras `identifier` no la transforme.
+- Temporales: entradas de `core/staging` salvo `relocated-persist-*` y `host-data-*`
+  (pueden contener datos del usuario), contenido de `home/tmp` (TEMP de los profiles)
+  y `core/cache/downloads/<bucket>/<app>` (vía `download_cache.discard`, que respeta
+  el lock de descarga). Staging y tmp sólo se borran si su entrada lleva más de una
+  hora sin cambios; los archivos en uso se conservan. No toca `update/` (ZIP offline
+  aportados por el usuario), logs ni `%LOCALAPPDATA%\Temp\mito-update-*` del host.
+- Coste: `shutil.disk_usage` es una llamada; el tamaño es un recorrido `os.scandir`
+  en un worker exclusivo (grupo `storage`) al abrir, al pulsar la barra, tras limpiar
+  y al terminar operaciones salvo `STORAGE_STEADY_ACTIONS`. Sin temporizadores ni
+  sondeo. Una medición nueva cancela la anterior.
+- MITO = toda la carpeta de la instancia (incluye `.git`, `workspaces`, `releases` en
+  desarrollo). Tamaño lógico, no espacio asignado. No sigue symlinks ni junctions.
+- Límites: la antigüedad de una entrada es la de su carpeta superior; una operación de
+  más de una hora que sólo escriba en subcarpetas profundas de staging podría verse
+  como antigua (la limpieza la bloquea el lock de mutación sólo si esa operación lo
+  tiene). Borrar descargas sin publicar obliga a descargarlas de nuevo. Con antivirus,
+  el recorrido puede tardar en instancias con muchos archivos.
+
 ## Comandos de preparación del profile (9 de diciembre)
 
 Estado: implementado, sin ejecutar la suite. Regresiones nuevas en
@@ -2151,6 +2194,14 @@ El [plan original](MCP_PLAN.md) conserva decisiones y criterios previstos.
   Regresiones en test_transfer.py y test_ui.py, pendientes de ejecutar por el usuario.
   Límite: el usuario debe reintentar tras aceptar; si el proxy asocia la aceptación a
   cookies del navegador y no a la IP/usuario, la descarga de MITO seguirá bloqueada.
+- Corrección (15 de diciembre): el proxy pasó a redirigir la descarga de extras/claude
+  a su propio servidor de avisos (http://35.190.46.17:6080/php/...). browse era el
+  origen de ese servidor y su raíz la bloquea el propio proxy («Acceso Bloqueado»,
+  categoría Unrated). Ahora browse y el texto usan el origen del sitio pedido (p. ej.
+  https://downloads.claude.ai/), donde el proxy vuelve a mostrar el aviso; el host
+  final sigue en los detalles. Regresión en test_transfer.py, sin ejecutar. Sin
+  verificar en la red real: si el aviso sólo salta con rutas de descarga y no en la
+  raíz del sitio, el navegador no mostrará nada que aceptar.
 
 - release y Git tras el proxy con inspección TLS: el git de las pestañas (shim, HOME =
   home de MITO) lee home/.gitconfig con http.https://github.com/.schannelCheckRevoke
