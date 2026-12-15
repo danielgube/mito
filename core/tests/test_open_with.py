@@ -131,7 +131,7 @@ class OpenWithTests(unittest.TestCase):
 
 class OpenWithDialogTests(AsyncTestCase):
     async def test_dialog_lists_adds_from_common_and_text_and_removes(self):
-        from textual.app import App
+        from mito.localized_ui import App
         from textual.widgets import Button, DataTable, Input, Select
         from mito.open_with_ui import OpenWithDialog
         results = []
@@ -163,7 +163,7 @@ class OpenWithDialogTests(AsyncTestCase):
         self.assertEqual(results, [{'Foliate': ['.pdf', '.mp3', '.avi']}])
 
     async def test_preset_adds_its_extensions_without_duplicates(self):
-        from textual.app import App
+        from mito.localized_ui import App
         from textual.widgets import Button, DataTable, Select
         from mito.open_with import PRESETS, extensions
         from mito.open_with_ui import OpenWithDialog

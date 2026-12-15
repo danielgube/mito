@@ -16,6 +16,7 @@ shortcut.badgeText=MITO
 shortcut.badgeColor=naranja
 terminal.defaultShell=cmd
 mito.language=system
+mito.theme=mito
 mito.update_url=https://api.github.com/repos/danielgube/mito/releases/latest
 mcp.jobs.monitor=false
 # Error reports to the public MITO project. Set false to keep only local logs.

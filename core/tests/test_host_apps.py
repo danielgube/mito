@@ -165,7 +165,7 @@ class HostDiscoveryTests(unittest.TestCase):
 
 class HostDiscoverDialogTests(unittest.IsolatedAsyncioTestCase):
     async def test_filter_add_and_browse(self):
-        from textual.app import App
+        from mito.localized_ui import App
         from textual.widgets import Button, Input
         from mito.host_apps_ui import HostDiscoverDialog
         results = []

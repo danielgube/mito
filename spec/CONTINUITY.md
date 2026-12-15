@@ -1,5 +1,38 @@
 # Estado al 23 de septiembre de 2026
 
+## Tema «mito» y tema guardado (15 de diciembre)
+
+Estado: implementado, sin ejecutar tests ni probar en la aplicación real.
+- Antes MITO no registraba tema: usaba textual-dark y colores fijos en el CSS, así que
+  la paleta (^p → Theme) no ofrecía «mito», otros temas sólo cambiaban los widgets de
+  Textual y la elección se perdía al cerrar.
+- themes.py: tema «mito» = parámetros de textual-dark (los widgets de Textual se ven
+  igual que antes) + variables `$mito-*` (background, surface, row, row-alt, header,
+  accent, accent-hover, text) con la paleta verde. Cualquier otro tema las rellena con
+  sus propios colores (PALETTE: background, surface, panel, panel-lighten-1, primary,
+  primary-lighten-1, foreground). El CSS de todos los diálogos usa ya `$mito-*`; los
+  colores de estado (rojo, ámbar), los de filas de host y los de Windows Terminal
+  (terminal.py) siguen fijos.
+- localized_ui.App: base que registra «mito» y completa `$mito-*`. YitoApp y los Host
+  de los tests heredan de ella: con una App de Textual normal el CSS de los diálogos
+  no compilaría (variable desconocida).
+- Guardado: `mito.theme` en config.properties (PROPERTIES, choices = mito + temas de
+  Textual; aparece por defecto en Configuración y en DEFAULT_CONFIG). Al abrir se
+  aplica (valor ausente o desconocido → mito) sin escribir nada. Elegir en la paleta
+  lo guarda con Configuration.save (conserva comentarios, mutation lock); guardar en
+  Configuración lo aplica al momento. themes.BUILTIN copia la lista de Textual para que
+  la CLI no importe textual; test_themes comprueba que coincide.
+- Límites: el nombre del comando en la paleta («Theme») y los nombres de los temas son
+  de Textual, sin traducir. Si Configuración está abierta y se cambia el tema desde la
+  paleta, guardar el diálogo falla con «La configuración cambió fuera del diálogo»
+  (reabrirlo). La barra de almacenamiento conserva sus colores de datos fijos.
+- Regresiones en core/tests/test_themes.py; test_ui espera `mito.theme` al guardar.
+- Ajuste: en Configuración global `mito.theme` es la primera fila (sólo la vista; el
+  archivo conserva su orden). El tema por defecto se muestra como «mito (por defecto)»
+  (traducido) en el desplegable y en la paleta, donde va primero
+  (localized_ui.DefaultFirstThemes sustituye al ThemeProvider de Textual en
+  search_themes, con el placeholder traducido). El valor guardado sigue siendo `mito`.
+
 ## Barra de almacenamiento, temporales y Home/Workspace compactos (15 de diciembre)
 
 Estado: implementado, sin ejecutar la suite ni probar en la aplicación real.

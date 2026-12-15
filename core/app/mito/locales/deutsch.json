@@ -845,5 +845,8 @@
   "Se conservan los archivos en uso y los tocados en la última hora.": "Verwendete und in der letzten Stunde geänderte Dateien bleiben erhalten.",
   "Temporales eliminados: {p1} liberados": "Temporäre Dateien gelöscht: {p1} freigegeben",
   "{p1} elementos conservados (en uso o recientes)": "{p1} Elemente behalten (in Verwendung oder neu)",
-  "Eliminando temporales…": "Temporäre Dateien werden gelöscht…"
+  "Eliminando temporales…": "Temporäre Dateien werden gelöscht…",
+  "No se pudo guardar el tema: {p1}": "Das Design konnte nicht gespeichert werden: {p1}",
+  "{p1} (por defecto)": "{p1} (Standard)",
+  "Buscar temas…": "Designs suchen…"
 }

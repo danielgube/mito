@@ -845,5 +845,8 @@
   "Se conservan los archivos en uso y los tocados en la última hora.": "Naudojami ir per paskutinę valandą pakeisti failai išsaugomi.",
   "Temporales eliminados: {p1} liberados": "Laikinieji failai ištrinti: atlaisvinta {p1}",
   "{p1} elementos conservados (en uso o recientes)": "{p1} elementai išsaugoti (naudojami arba nauji)",
-  "Eliminando temporales…": "Trinami laikinieji failai…"
+  "Eliminando temporales…": "Trinami laikinieji failai…",
+  "No se pudo guardar el tema: {p1}": "Nepavyko įrašyti temos: {p1}",
+  "{p1} (por defecto)": "{p1} (numatytoji)",
+  "Buscar temas…": "Ieškoti temų…"
 }

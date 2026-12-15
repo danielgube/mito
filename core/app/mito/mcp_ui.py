@@ -11,7 +11,7 @@ class MCPDialog(ModalScreen):
     BINDINGS = [('escape', 'close', 'Cerrar')]
     DEFAULT_CSS = """
     MCPDialog { align: center middle; background: $background 70%; }
-    #mcp-dialog { width: 90; height: 90%; padding: 1 2; border: round #b5dc64; background: #153429; }
+    #mcp-dialog { width: 90; height: 90%; padding: 1 2; border: round $mito-accent; background: $mito-surface; }
     #mcp-body { height: 1fr; }
     #mcp-body Horizontal { height: auto; }
     #mcp-copy-row { align-horizontal: right; }
@@ -76,7 +76,7 @@ class MCPJobsDialog(ModalScreen):
     BINDINGS = [('escape', 'close', 'Cerrar')]
     DEFAULT_CSS = """
     MCPJobsDialog { align: center middle; background: $background 70%; }
-    #mcp-jobs-dialog { width: 90; height: 90%; padding: 1 2; border: round #b5dc64; background: #153429; }
+    #mcp-jobs-dialog { width: 90; height: 90%; padding: 1 2; border: round $mito-accent; background: $mito-surface; }
     #mcp-jobs-body { height: 1fr; }
     #mcp-jobs-body Horizontal { height: auto; }
     #mcp-jobs-body Button { margin-right: 1; }

@@ -232,7 +232,7 @@ class TrustDialog(ModalScreen[object]):
     BINDINGS = [('escape', 'cancel', 'Cancelar')]
     DEFAULT_CSS = """
     TrustDialog { align: center middle; background: $background 70%; }
-    #trust-dialog { width: 96; height: auto; max-height: 100%; padding: 1 2; border: round #b5dc64; background: #153429; }
+    #trust-dialog { width: 96; height: auto; max-height: 100%; padding: 1 2; border: round $mito-accent; background: $mito-surface; }
     #trust-dialog > Static { height: auto; margin-bottom: 1; }
     #trust-actions { height: auto; align-horizontal: right; }
     """

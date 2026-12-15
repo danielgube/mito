@@ -10,7 +10,7 @@ class InstallModeDialog(ModalScreen):
     BINDINGS = [('escape', 'cancel', 'Cancelar')]
     DEFAULT_CSS = """
     InstallModeDialog { align: center middle; background: #00000088; }
-    #install-mode { width: 72; height: auto; max-height: 85%; padding: 1 2; border: round #b5dc64; background: #153429; }
+    #install-mode { width: 72; height: auto; max-height: 85%; padding: 1 2; border: round $mito-accent; background: $mito-surface; }
     #install-mode Static { height: auto; margin-bottom: 1; }
     #install-mode Button { width: 100%; margin-top: 1; }
     """
@@ -64,7 +64,7 @@ class DownloadsDialog(ModalScreen):
     BINDINGS = [('escape', 'cancel', 'Cerrar')]
     DEFAULT_CSS = """
     DownloadsDialog { align: center middle; background: #00000088; }
-    #downloads-dialog { width: 95%; max-width: 120; height: 80%; padding: 1 2; border: round #b5dc64; background: #153429; }
+    #downloads-dialog { width: 95%; max-width: 120; height: 80%; padding: 1 2; border: round $mito-accent; background: $mito-surface; }
     #downloads-note { height: auto; margin-bottom: 1; }
     #downloads-rows { height: 1fr; }
     .download-row { height: auto; margin-bottom: 1; }
@@ -160,7 +160,7 @@ class QuitDownloadsDialog(ModalScreen):
     BINDINGS = [('escape', 'cancel', 'Cancelar')]
     DEFAULT_CSS = """
     QuitDownloadsDialog { align: center middle; background: #00000088; }
-    #quit-downloads { width: 70; height: auto; padding: 1 2; border: round #FFD166; background: #153429; }
+    #quit-downloads { width: 70; height: auto; padding: 1 2; border: round #FFD166; background: $mito-surface; }
     #quit-downloads Static { height: auto; margin-bottom: 1; }
     #quit-downloads Button { width: 100%; margin-top: 1; }
     """

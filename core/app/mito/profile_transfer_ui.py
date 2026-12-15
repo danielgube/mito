@@ -37,7 +37,7 @@ class TransferPathDialog(ModalScreen):
     BINDINGS = [('escape', 'cancel', 'Cancelar')]
     DEFAULT_CSS = """
     TransferPathDialog { align: center middle; background: #00000088; }
-    #transfer-path { width: 86; height: auto; max-height: 85%; padding: 1 2; border: round #b5dc64; background: #153429; }
+    #transfer-path { width: 86; height: auto; max-height: 85%; padding: 1 2; border: round $mito-accent; background: $mito-surface; }
     #transfer-path Input, #transfer-path Button { margin-top: 1; width: 100%; }
     #transfer-path .export-component { height: 1; border: none; padding: 0; margin: 0; background: transparent; }
     """
@@ -181,7 +181,7 @@ class BundledImportsDialog(ModalScreen[bool]):
     BINDINGS = [('escape', 'cancel', 'Cancelar')]
     DEFAULT_CSS = """
     BundledImportsDialog { align: center middle; background: #00000088; }
-    #bundled-imports { width: 76; height: auto; max-height: 85%; padding: 1 2; border: round #b5dc64; background: #153429; }
+    #bundled-imports { width: 76; height: auto; max-height: 85%; padding: 1 2; border: round $mito-accent; background: $mito-surface; }
     #bundled-imports Static { height: auto; margin-bottom: 1; }
     #bundled-imports Button { width: 100%; margin-top: 1; }
     """
@@ -214,7 +214,7 @@ class ImportReviewDialog(ModalScreen):
     BINDINGS = [('escape', 'cancel', 'Cancelar')]
     DEFAULT_CSS = """
     ImportReviewDialog { align: center middle; background: #00000088; }
-    #import-review { width: 90; height: auto; max-height: 85%; padding: 1 2; border: round #b5dc64; background: #153429; }
+    #import-review { width: 90; height: auto; max-height: 85%; padding: 1 2; border: round $mito-accent; background: $mito-surface; }
     #import-review Static { height: auto; margin-bottom: 1; }
     #import-review Checkbox { margin-bottom: 1; }
     #import-review Button { width: 100%; margin-top: 1; }

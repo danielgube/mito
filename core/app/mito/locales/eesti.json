@@ -845,5 +845,8 @@
   "Se conservan los archivos en uso y los tocados en la última hora.": "Kasutusel olevad ja viimase tunni jooksul muudetud failid jäetakse alles.",
   "Temporales eliminados: {p1} liberados": "Ajutised failid kustutatud: vabastati {p1}",
   "{p1} elementos conservados (en uso o recientes)": "{p1} üksust jäeti alles (kasutusel või hiljutised)",
-  "Eliminando temporales…": "Ajutiste failide kustutamine…"
+  "Eliminando temporales…": "Ajutiste failide kustutamine…",
+  "No se pudo guardar el tema: {p1}": "Teemat ei õnnestunud salvestada: {p1}",
+  "{p1} (por defecto)": "{p1} (vaikimisi)",
+  "Buscar temas…": "Otsi teemasid…"
 }

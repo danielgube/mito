@@ -6,6 +6,7 @@ import tempfile
 
 from .storage import YitoError, identifier, mutation
 from .i18n import DEFAULT_SETTING, LANGUAGE_CHOICES
+from .themes import CHOICES as THEME_CHOICES, DEFAULT_THEME
 
 
 # None means a free-text value; tuples are the complete set of allowed values.
@@ -16,6 +17,7 @@ PROPERTIES = {
     'posthog.api_key': (None, ''),
     'mcp.jobs.monitor': (('true', 'false'), 'false'),
     'mito.language': (LANGUAGE_CHOICES, DEFAULT_SETTING),
+    'mito.theme': (THEME_CHOICES, DEFAULT_THEME),
     'mito.update_url': (None, 'https://api.github.com/repos/danielgube/mito/releases/latest'),
     'enable_proxy_authentication': (('true', 'false'), 'false'),
     'proxy_authentication_url': (None, ''),

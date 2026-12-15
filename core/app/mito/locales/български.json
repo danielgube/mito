@@ -845,5 +845,8 @@
   "Se conservan los archivos en uso y los tocados en la última hora.": "Файловете в употреба и променените през последния час се запазват.",
   "Temporales eliminados: {p1} liberados": "Временните файлове са изтрити: освободени {p1}",
   "{p1} elementos conservados (en uso o recientes)": "{p1} елемента запазени (в употреба или скорошни)",
-  "Eliminando temporales…": "Изтриване на временните файлове…"
+  "Eliminando temporales…": "Изтриване на временните файлове…",
+  "No se pudo guardar el tema: {p1}": "Темата не можа да бъде запазена: {p1}",
+  "{p1} (por defecto)": "{p1} (по подразбиране)",
+  "Buscar temas…": "Търсене на теми…"
 }

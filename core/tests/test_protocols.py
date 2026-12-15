@@ -181,7 +181,7 @@ class FakeSession:
 
 class ProtocolDialogTests(AsyncTestCase):
     async def test_claim_watch_and_close_release(self):
-        from textual.app import App
+        from mito.localized_ui import App
         from textual.widgets import Button, Input
         from mito.protocols_ui import ProtocolDialog
         session = FakeSession()

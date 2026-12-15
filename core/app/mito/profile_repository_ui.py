@@ -12,7 +12,7 @@ class ProfileRepositoryDialog(ModalScreen):
     BINDINGS = [('escape', 'cancel', 'Cerrar')]
     DEFAULT_CSS = """
     ProfileRepositoryDialog { align: center middle; background: #00000088; }
-    #profile-repository-dialog { width: 95%; max-width: 130; height: 85%; padding: 1 2; border: round #b5dc64; background: #153429; }
+    #profile-repository-dialog { width: 95%; max-width: 130; height: 85%; padding: 1 2; border: round $mito-accent; background: $mito-surface; }
     #profile-repository-dialog > Static { height: auto; margin-bottom: 1; }
     #profile-repository-rows { height: 1fr; }
     .repository-row { height: auto; min-height: 3; margin-bottom: 1; align-vertical: middle; }

@@ -845,5 +845,8 @@
   "Se conservan los archivos en uso y los tocados en la última hora.": "Files in use and those touched in the last hour are kept.",
   "Temporales eliminados: {p1} liberados": "Temporary files deleted: {p1} freed",
   "{p1} elementos conservados (en uso o recientes)": "{p1} items kept (in use or recent)",
-  "Eliminando temporales…": "Deleting temporary files…"
+  "Eliminando temporales…": "Deleting temporary files…",
+  "No se pudo guardar el tema: {p1}": "Could not save the theme: {p1}",
+  "{p1} (por defecto)": "{p1} (default)",
+  "Buscar temas…": "Search for themes…"
 }

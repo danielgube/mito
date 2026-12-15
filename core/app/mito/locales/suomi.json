@@ -845,5 +845,8 @@
   "Se conservan los archivos en uso y los tocados en la última hora.": "Käytössä olevat ja viimeisen tunnin aikana muutetut tiedostot säilytetään.",
   "Temporales eliminados: {p1} liberados": "Väliaikaiset tiedostot poistettu: vapautettu {p1}",
   "{p1} elementos conservados (en uso o recientes)": "{p1} kohdetta säilytetty (käytössä tai tuoreita)",
-  "Eliminando temporales…": "Poistetaan väliaikaisia tiedostoja…"
+  "Eliminando temporales…": "Poistetaan väliaikaisia tiedostoja…",
+  "No se pudo guardar el tema: {p1}": "Teeman tallentaminen epäonnistui: {p1}",
+  "{p1} (por defecto)": "{p1} (oletus)",
+  "Buscar temas…": "Hae teemoja…"
 }

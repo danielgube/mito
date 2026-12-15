@@ -10,7 +10,7 @@ class SelfUpdateDialog(ModalScreen[bool]):
     BINDINGS = [('escape', 'cancel', 'Cancelar')]
     DEFAULT_CSS = '''
     SelfUpdateDialog { align: center middle; background: $background 70%; }
-    #self-update-dialog { width: 76; height: auto; max-height: 95%; padding: 1 2; border: round #b5dc64; background: #153429; overflow-y: auto; }
+    #self-update-dialog { width: 76; height: auto; max-height: 95%; padding: 1 2; border: round $mito-accent; background: $mito-surface; overflow-y: auto; }
     #self-update-dialog Static { height: auto; margin-bottom: 1; }
     #self-update-dialog Horizontal { height: 3; align-horizontal: right; }
     #self-update-dialog Button { margin-left: 1; }

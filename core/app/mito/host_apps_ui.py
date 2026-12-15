@@ -11,7 +11,7 @@ class HostInfoDialog(ModalScreen):
     BINDINGS = [('escape', 'close', 'Cerrar')]
     DEFAULT_CSS = """
     HostInfoDialog { align: center middle; background: #00000088; }
-    #host-info { width: 90%; max-width: 110; height: auto; padding: 1 2; border: round #b5dc64; background: #153429; }
+    #host-info { width: 90%; max-width: 110; height: auto; padding: 1 2; border: round $mito-accent; background: $mito-surface; }
     #host-info > Static { height: auto; }
     #host-location { height: auto; min-height: 3; margin-top: 1; align-vertical: middle; }
     #host-location Static { width: 1fr; }
@@ -51,7 +51,7 @@ class RemoveHostDialog(ModalScreen[bool]):
     BINDINGS = [('escape', 'cancel', 'Cancelar')]
     DEFAULT_CSS = """
     RemoveHostDialog { align: center middle; background: #00000088; }
-    #remove-host { width: 70; height: auto; padding: 1 2; border: round #e27878; background: #153429; }
+    #remove-host { width: 70; height: auto; padding: 1 2; border: round #e27878; background: $mito-surface; }
     #remove-host Static { height: auto; margin-bottom: 1; }
     #remove-host Button { margin-right: 1; }
     #remove-host Horizontal { height: 3; }
@@ -85,7 +85,7 @@ class HostDiscoverDialog(ModalScreen[object]):
     BINDINGS = [('escape', 'cancel', 'Cancelar')]
     DEFAULT_CSS = """
     HostDiscoverDialog { align: center middle; background: #00000088; }
-    #host-discover { width: 90%; max-width: 110; height: auto; max-height: 100%; padding: 1 2; border: round #b5dc64; background: #153429; }
+    #host-discover { width: 90%; max-width: 110; height: auto; max-height: 100%; padding: 1 2; border: round $mito-accent; background: $mito-surface; }
     #host-discover > Static { height: auto; margin-bottom: 1; }
     #host-discover-list { height: 16; margin: 1 0; }
     #host-discover-actions { height: 3; align-horizontal: right; }
@@ -162,7 +162,7 @@ class HostDataConfirm(ModalScreen[bool]):
     BINDINGS = [('escape', 'cancel', 'Cancelar')]
     DEFAULT_CSS = """
     HostDataConfirm { align: center middle; background: #00000088; }
-    #host-data-confirm { width: 90%; max-width: 110; height: auto; padding: 1 2; border: round #b5dc64; background: #153429; }
+    #host-data-confirm { width: 90%; max-width: 110; height: auto; padding: 1 2; border: round $mito-accent; background: $mito-surface; }
     #host-data-confirm Static { height: auto; margin-bottom: 1; }
     #host-data-confirm Horizontal { height: 3; }
     #host-data-confirm Button { width: auto; margin-right: 2; }

@@ -228,7 +228,11 @@ class UITests(AsyncTestCase):
                 self.assertIsInstance(app.screen, ConfigurationDialog)
                 shell_row = next(r for r in app.screen.query(SettingRow) if r.key == 'terminal.defaultShell')
                 self.assertEqual(shell_row.query_one('.setting-value', Select).value, 'cmd')
-                row = app.screen.query_one(SettingRow)
+                rows = list(app.screen.query(SettingRow))
+                # The theme goes first; the rest keep the file's order.
+                self.assertEqual(rows[0].key, 'mito.theme')
+                self.assertEqual(str(rows[0].query_one('.setting-value', Select).value), 'mito')
+                row = next(r for r in rows if r.key == 'env.CUSTOM')
                 self.assertEqual(row.query_one('.setting-key', Input).value, 'CUSTOM')
                 row.query_one('.setting-value', Input).value = 'cancelled'
                 await pilot.press('escape')
@@ -269,7 +273,7 @@ class UITests(AsyncTestCase):
                 await click(pilot, '#configuration-save')
                 await until(pilot, lambda: not isinstance(app.screen, ConfigurationDialog))
                 self.assertNotIsInstance(app.screen, ConfigurationDialog)
-                self.assertEqual(parse(path.read_text(encoding='utf-8')), {'mito.language':'system', 'mcp.jobs.monitor':'false', 'terminal.defaultShell':'powershell', 'enable_proxy_authentication':'true', 'proxy_authentication_username_field':'login', 'env.NEW':'a=b'})
+                self.assertEqual(parse(path.read_text(encoding='utf-8')), {'mito.language':'system', 'mito.theme':'mito', 'mcp.jobs.monitor':'false', 'terminal.defaultShell':'powershell', 'enable_proxy_authentication':'true', 'proxy_authentication_username_field':'login', 'env.NEW':'a=b'})
                 self.assertIn('# Keep this comment',path.read_text())
 
     async def test_pocketool_configuration_and_update_dialog(self):

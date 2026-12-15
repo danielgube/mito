@@ -845,5 +845,8 @@
   "Se conservan los archivos en uso y los tocados en la última hora.": "Il-fajls li qed jintużaw u dawk mibdula fl-aħħar siegħa jinżammu.",
   "Temporales eliminados: {p1} liberados": "Fajls temporanji mħassra: {p1} meħlusa",
   "{p1} elementos conservados (en uso o recientes)": "{p1} elementi miżmuma (qed jintużaw jew reċenti)",
-  "Eliminando temporales…": "Qed jitħassru l-fajls temporanji…"
+  "Eliminando temporales…": "Qed jitħassru l-fajls temporanji…",
+  "No se pudo guardar el tema: {p1}": "Ma setax jiġi ssejvjat it-tema: {p1}",
+  "{p1} (por defecto)": "{p1} (default)",
+  "Buscar temas…": "Fittex temi…"
 }

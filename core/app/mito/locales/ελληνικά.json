@@ -845,5 +845,8 @@
   "Se conservan los archivos en uso y los tocados en la última hora.": "Διατηρούνται τα αρχεία σε χρήση και όσα άλλαξαν την τελευταία ώρα.",
   "Temporales eliminados: {p1} liberados": "Τα προσωρινά αρχεία διαγράφηκαν: ελευθερώθηκαν {p1}",
   "{p1} elementos conservados (en uso o recientes)": "{p1} στοιχεία διατηρήθηκαν (σε χρήση ή πρόσφατα)",
-  "Eliminando temporales…": "Διαγραφή προσωρινών αρχείων…"
+  "Eliminando temporales…": "Διαγραφή προσωρινών αρχείων…",
+  "No se pudo guardar el tema: {p1}": "Δεν ήταν δυνατή η αποθήκευση του θέματος: {p1}",
+  "{p1} (por defecto)": "{p1} (προεπιλογή)",
+  "Buscar temas…": "Αναζήτηση θεμάτων…"
 }

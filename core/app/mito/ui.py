@@ -5,8 +5,8 @@ import time
 import urllib.parse
 from rich.text import Text
 from textual import work
-from textual.app import App, ComposeResult
-from .localized_ui import ModalScreen
+from textual.app import ComposeResult
+from .localized_ui import App, ModalScreen
 from textual.containers import Grid, Horizontal, HorizontalScroll, Vertical, VerticalScroll
 from textual.widgets import Button, Checkbox, ContentSwitcher, DataTable, Footer, Header, Input, Label, RichLog, Select, Static, TextArea
 from .storage import YitoError, mutation, read_json, write_json
@@ -28,7 +28,7 @@ class ManifestDialog(ModalScreen):
     BINDINGS = [('escape', 'close', 'Cerrar')]
     DEFAULT_CSS = """
     ManifestDialog { align: center middle; background: $background 70%; }
-    #manifest-dialog { width: 90%; height: 90%; padding: 1 2; border: round #b5dc64; background: #153429; }
+    #manifest-dialog { width: 90%; height: 90%; padding: 1 2; border: round $mito-accent; background: $mito-surface; }
     #manifest-component { height: auto; margin-bottom: 1; }
     #manifest-content { height: 1fr; }
     """
@@ -60,7 +60,7 @@ class InstallVersionDialog(ModalScreen[bool]):
     BINDINGS = [('escape', 'cancel', 'Cancelar')]
     DEFAULT_CSS = """
     InstallVersionDialog { align: center middle; background: $background 70%; }
-    #install-version-dialog { width: 68; height: auto; max-height: 90%; padding: 1 2; border: round #b5dc64; background: #153429; }
+    #install-version-dialog { width: 68; height: auto; max-height: 90%; padding: 1 2; border: round $mito-accent; background: $mito-surface; }
     #install-version-dialog Static { height: auto; margin-bottom: 1; }
     #install-version-dialog Horizontal { height: auto; align-horizontal: right; }
     #install-version-dialog Button { margin-left: 1; }
@@ -91,7 +91,7 @@ class VersionRetentionDialog(ModalScreen[object]):
     BINDINGS = [('escape', 'cancel', 'Cancelar')]
     DEFAULT_CSS = """
     VersionRetentionDialog { align: center middle; background: $background 70%; }
-    #version-retention-dialog { width: 72; height: auto; max-height: 90%; padding: 1 2; border: round #b5dc64; background: #153429; }
+    #version-retention-dialog { width: 72; height: auto; max-height: 90%; padding: 1 2; border: round $mito-accent; background: $mito-surface; }
     #version-retention-dialog Static { height: auto; margin-bottom: 1; }
     #version-retention-actions { height: auto; align-horizontal: right; }
     #version-retention-actions Button { margin-left: 1; }
@@ -130,7 +130,7 @@ class VersionsDialog(ModalScreen[object]):
     BINDINGS = [('escape', 'cancel', 'Cancelar')]
     DEFAULT_CSS = """
     VersionsDialog { align: center middle; background: $background 70%; }
-    #versions-dialog { width: 76; height: auto; max-height: 90%; padding: 1 2; border: round #b5dc64; background: #153429; }
+    #versions-dialog { width: 76; height: auto; max-height: 90%; padding: 1 2; border: round $mito-accent; background: $mito-surface; }
     #versions-dialog Static { height: auto; margin-bottom: 1; }
     #versions-dialog Select, #versions-dialog Input, #versions-more { margin-bottom: 1; }
     #versions-actions { height: auto; align-horizontal: right; }
@@ -233,7 +233,7 @@ class OpenApplicationDialog(ModalScreen[object]):
     BINDINGS = [('escape', 'cancel', 'Cancelar')]
     DEFAULT_CSS = """
     OpenApplicationDialog { align: center middle; background: $background 70%; }
-    #open-application-dialog { width: 62; height: auto; padding: 1 2; border: round #b5dc64; background: #153429; }
+    #open-application-dialog { width: 62; height: auto; padding: 1 2; border: round $mito-accent; background: $mito-surface; }
     #open-application-dialog Static { height: auto; margin-bottom: 1; }
     #open-application-dialog Horizontal { height: auto; align-horizontal: right; }
     #open-application-dialog Button { margin-left: 1; }
@@ -290,7 +290,7 @@ class ShortcutDialog(ModalScreen[object]):
     BINDINGS = [('escape', 'cancel', 'Cancelar')]
     DEFAULT_CSS = """
     ShortcutDialog { align: center middle; background: $background 70%; }
-    #shortcut-dialog { width: 54; height: auto; padding: 1 2; border: round #b5dc64; background: #153429; }
+    #shortcut-dialog { width: 54; height: auto; padding: 1 2; border: round $mito-accent; background: $mito-surface; }
     #shortcut-dialog Horizontal { height: auto; align-horizontal: right; }
     #shortcut-dialog Button { margin-left: 1; }
     #shortcut-colors { width: 100%; height: 7; grid-size: 4 2; grid-columns: 1fr 1fr 1fr 1fr; grid-rows: 3 3; grid-gutter: 1 0; }
@@ -393,7 +393,7 @@ class RemoveComponentDialog(ModalScreen[bool]):
     BINDINGS = [('escape', 'cancel', 'Cancelar')]
     DEFAULT_CSS = """
     RemoveComponentDialog { align: center middle; background: $background 70%; }
-    #remove-dialog { width: 68; height: auto; max-height: 90%; padding: 1 2; border: round #e27878; background: #153429; }
+    #remove-dialog { width: 68; height: auto; max-height: 90%; padding: 1 2; border: round #e27878; background: $mito-surface; }
     #remove-dialog Horizontal { height: auto; align-horizontal: right; margin-top: 1; }
     #remove-dialog Button { margin-left: 1; }
     """
@@ -428,17 +428,17 @@ class ComponentInfoDialog(ModalScreen):
     BINDINGS = [('escape', 'close', 'Cerrar')]
     DEFAULT_CSS = """
     ComponentInfoDialog { align: center middle; background: $background 70%; }
-    #component-info { width: 90%; max-width: 110; height: 85%; padding: 1 0 1 2; border: round #b5dc64; background: #153429; }
+    #component-info { width: 90%; max-width: 110; height: 85%; padding: 1 0 1 2; border: round $mito-accent; background: $mito-surface; }
     #component-info > DialogHeader { margin-right: 2; }
     #info-content { height: 1fr; padding: 0; }
     #info-content-body { height: auto; padding-right: 3; }
     #info-content Static { height: auto; }
     .info-group { height: auto; border-top: solid #52765a; margin-top: 1; padding-top: 1; }
-    .info-group-title { color: #b5dc64; text-style: bold; margin-bottom: 1; }
-    .info-subtitle { color: #b5dc64; text-style: bold; margin: 1 0; }
+    .info-group-title { color: $mito-accent; text-style: bold; margin-bottom: 1; }
+    .info-subtitle { color: $mito-accent; text-style: bold; margin: 1 0; }
     .info-path { height: auto; min-height: 3; margin-bottom: 1; align-vertical: middle; }
     .info-path-text { width: 1fr; height: auto; }
-    .info-path-label { color: #b5dc64; text-style: bold; }
+    .info-path-label { color: $mito-accent; text-style: bold; }
     .info-path Button { width: 10; min-width: 10; margin-left: 2; }
     #info-description { height: auto; margin: 1 0; }
     """
@@ -622,7 +622,7 @@ class UnverifiedDownloadsDialog(ModalScreen[bool]):
     BINDINGS = [('escape', 'cancel', 'Cancelar')]
     DEFAULT_CSS = """
     UnverifiedDownloadsDialog { align: center middle; background: #00000088; }
-    #unverified-dialog { width: 78; height: auto; max-height: 85%; padding: 1 2; border: round #e5ba65; background: #153429; }
+    #unverified-dialog { width: 78; height: auto; max-height: 85%; padding: 1 2; border: round #e5ba65; background: $mito-surface; }
     #unverified-dialog Static { height: auto; margin-bottom: 1; }
     #unverified-dialog Button { margin-top: 1; width: 100%; }
     """
@@ -655,7 +655,7 @@ class DownloadIntegrityDialog(ModalScreen):
     BINDINGS = [('escape', 'close', 'Cerrar')]
     DEFAULT_CSS = """
     DownloadIntegrityDialog { align: center middle; background: #00000088; }
-    #integrity-dialog { width: 90; max-width: 95%; height: auto; max-height: 85%; padding: 1 2; border: round #e27878; background: #153429; }
+    #integrity-dialog { width: 90; max-width: 95%; height: auto; max-height: 85%; padding: 1 2; border: round #e27878; background: $mito-surface; }
     #integrity-dialog Static { height: auto; margin-bottom: 1; }
     #integrity-title { color: #e27878; text-style: bold; }
     #integrity-details { height: 4; margin-bottom: 1; }
@@ -710,7 +710,7 @@ class LongStepDialog(ModalScreen):
     """Centered notice for an engine step without progress; closes itself."""
     DEFAULT_CSS = """
     LongStepDialog { align: center middle; background: #00000088; }
-    #long-step-dialog { width: 72; max-width: 95%; height: auto; padding: 1 2; border: round #e5ba65; background: #153429; }
+    #long-step-dialog { width: 72; max-width: 95%; height: auto; padding: 1 2; border: round #e5ba65; background: $mito-surface; }
     #long-step-dialog Static { height: auto; margin-bottom: 1; }
     #long-step-title { color: #e5ba65; text-style: bold; }
     #long-step-elapsed { color: #9fb59a; margin-bottom: 0; }
@@ -768,7 +768,7 @@ class OperationDialog(ModalScreen):
     closes itself when the operation ends. Cancelling is offered until publishing."""
     DEFAULT_CSS = """
     OperationDialog { align: center middle; background: #00000088; }
-    #operation-dialog { width: 76; max-width: 95%; height: auto; padding: 1 2; border: round #e5ba65; background: #153429; }
+    #operation-dialog { width: 76; max-width: 95%; height: auto; padding: 1 2; border: round #e5ba65; background: $mito-surface; }
     #operation-dialog Static { height: auto; margin-bottom: 1; }
     #operation-title { color: #e5ba65; text-style: bold; }
     #operation-bar { width: 100%; margin-bottom: 1; }
@@ -872,7 +872,7 @@ class StorageDialog(ModalScreen[None]):
     BINDINGS = [('escape', 'close', 'Cerrar')]
     DEFAULT_CSS = """
     StorageDialog { align: center middle; background: $background 70%; }
-    #storage-dialog { width: 64; height: auto; padding: 1 2; border: round #b5dc64; background: #153429; }
+    #storage-dialog { width: 64; height: auto; padding: 1 2; border: round $mito-accent; background: $mito-surface; }
     #storage-details { height: auto; margin-bottom: 1; }
     #storage-progress { width: 100%; height: 1; margin-bottom: 1; }
     #storage-progress Bar { width: 1fr; }
@@ -940,7 +940,8 @@ class StorageDialog(ModalScreen[None]):
         text = Text()
         for label, value in rows:
             text.append(f'{label:<48}', style='bold' if not label.startswith(' ') else '')
-            text.append(f'{value:>10}\n', style='#b5dc64' if label.startswith(' ') else 'bold')
+            accent = self.app.theme_variables.get('mito-accent', '#b5dc64')
+            text.append(f'{value:>10}\n', style=accent if label.startswith(' ') else 'bold')
         text.append('\n' + tr('Se conservan los archivos en uso y los tocados en la última hora.'), style='#95a9bd')
         details.update(text)
         button.disabled = measuring or not usage['temporary']
@@ -963,13 +964,13 @@ class YitoApp(App):
     SUB_TITLE = 'My Integrated Terminal Orchestrator'
     BINDINGS = [('ctrl+q', 'quit', 'Salir'), ('ctrl+f', 'search', 'Buscar componentes'), ('escape', 'home', 'Inicio')]
     CSS = '''
-    Screen { background: #102820; color: #e7efdf; }
-    Header { background: #215139; }
+    Screen { background: $mito-background; color: $mito-text; }
+    Header { background: $mito-header; }
     #body { height: 1fr; }
-    #sidebar { width: 34; padding: 1 2; background: #153429; }
+    #sidebar { width: 34; padding: 1 2; background: $mito-surface; }
     ContentSwitcher { width: 1fr; }
     .page { padding: 1 2; }
-    .title { color: #b5dc64; text-style: bold; margin-bottom: 1; }
+    .title { color: $mito-accent; text-style: bold; margin-bottom: 1; }
     #actions-title { margin-top: 2; }
     #sidebar Button { width: 100%; margin-top: 1; }
     #open-locations { height: auto; }
@@ -978,7 +979,7 @@ class YitoApp(App):
     #status-bar { dock: bottom; height: 1; background: $footer-background; }
     #status-bar Footer { dock: none; width: 1fr; align-horizontal: right; }
     #storage-bar { width: auto; height: 1; padding: 0 1; color: $footer-foreground; }
-    #storage-bar:hover { background: #29513d; }
+    #storage-bar:hover { background: $mito-row-alt; }
     Input, Select { margin-bottom: 1; }
     DataTable { height: 1fr; }
     #details-scroll { height: 9; }
@@ -986,7 +987,7 @@ class YitoApp(App):
     #bucket-filters Checkbox { width: auto; height: 1; min-height: 1; border: none; padding: 0 1; margin-right: 1; }
     Checkbox > .toggle--button { color: #8A4B50; }
     Checkbox.-on > .toggle--button { color: #69FF64; }
-    #details { height: auto; padding: 1; background: #1b3b2e; }
+    #details { height: auto; padding: 1; background: $mito-row; }
     #catalog-actions { height: 4; }
     #catalog-actions Button { width: 1fr; margin-right: 1; }
     #log-panel { height: 8; border-top: solid #264858; }
@@ -996,18 +997,18 @@ class YitoApp(App):
     #summary { height: auto; min-height: 3; }
     #installed-list { height: 1fr; }
     .component { height: 1; margin-bottom: 1; padding: 0 1; align-vertical: middle; }
-    .component-row-dark { background: #1b3b2e; }
-    .component-row-light { background: #29513d; }
-    .component-section { height: 1; margin: 0 0 1 0; padding: 0 1; color: #b5dc64; text-style: bold; }
+    .component-row-dark { background: $mito-row; }
+    .component-row-light { background: $mito-row-alt; }
+    .component-section { height: 1; margin: 0 0 1 0; padding: 0 1; color: $mito-accent; text-style: bold; }
     .component Checkbox { width: auto; height: 1; min-height: 1; content-align: left middle; border: none; background: transparent; padding: 0; }
     .component .component-toggle { width: 3; min-width: 3; text-overflow: clip; }
     .component .component-name { width: auto; height: 1; padding-left: 1; content-align: left middle; }
-    .component .component-version { width: auto; min-width: 1; margin-left: 0; padding: 0; background: transparent; color: #b5dc64; text-style: underline; content-align: left middle; }
+    .component .component-version { width: auto; min-width: 1; margin-left: 0; padding: 0; background: transparent; color: $mito-accent; text-style: underline; content-align: left middle; }
     .component .component-spacer { width: 1fr; height: 1; }
     .component Button { width: 10; min-width: 10; height: 1; min-height: 1; padding: 0 1; border: none; }
     .component .component-info { width: 6; min-width: 6; margin-left: 1; }
     .component .component-remove { width: 6; min-width: 6; }
-    .component .component-open { width: 5; min-width: 5; color: #b5dc64; text-style: bold; }
+    .component .component-open { width: 5; min-width: 5; color: $mito-accent; text-style: bold; }
     .component .component-update { width: 14; margin-left: 1; }
     .component .component-remove { margin-left: 1; }
     .component .app-shortcut { width: 6; min-width: 6; margin-left: 1; }
@@ -1032,6 +1033,9 @@ class YitoApp(App):
         self.translator = Translator.from_root(engine.root)
         translate_bindings(self, self.translator)
         self.engine = engine
+        from .themes import configured
+        # Saved theme; changes from the palette or Configuración are saved again.
+        self.saved_theme = self.theme = configured(engine.root)
         self.initial_profile = profile
         self.entries = []
         self.catalog_installed = set()
@@ -1241,6 +1245,7 @@ class YitoApp(App):
             initial = self.initial_profile if self.initial_profile in names else remembered_profile(self.engine)
             self.query_one('#profile', Select).value = initial or names[0]
         self.refresh_terminal_default()
+        self.theme_changed_signal.subscribe(self, self.save_theme)
         await self.refresh_home()
         from .relocation import pop_notice
         for message in pop_notice(self.engine.root):
@@ -1991,6 +1996,22 @@ class YitoApp(App):
             self.push_screen(DeleteProfileDialog(profile),
                              lambda confirmed: self.begin(action, profile, None) if confirmed else None)
 
+    def save_theme(self, theme):
+        """Theme chosen in the command palette: stored as mito.theme in config.properties."""
+        from .configuration import Configuration
+        if theme.name == self.saved_theme:
+            return
+        try:
+            configuration = Configuration(self.engine)
+            values = dict(configuration.values)
+            values['mito.theme'] = theme.name
+            configuration.save(values.items())
+        except (OSError, ValueError, YitoError) as exc:
+            capture(self.engine.root, exc, operation='theme.save')
+            self.notify(tr('No se pudo guardar el tema: {p1}', p1=str(exc)), severity='error')
+            return
+        self.saved_theme = theme.name
+
     def open_configuration(self, profile=None):
         from .configuration_ui import ConfigurationDialog
         from .storage import YitoError
@@ -2005,6 +2026,9 @@ class YitoApp(App):
                 self.notify(tr('Configuración guardada. Abre nuevas pestañas o aplicaciones para usar el nuevo entorno.'))
                 if not profile:
                     self.refresh_terminal_default()
+                    from .themes import configured
+                    # Already saved by the dialog: apply it without writing again.
+                    self.saved_theme = self.theme = configured(self.engine.root)
                     from .i18n import Translator
                     if Translator.from_root(self.engine.root).language != self.translator.language:
                         self.notify(tr('Vuelve a abrir el gestor MITO para aplicar el idioma seleccionado.'), timeout=10)

@@ -845,5 +845,8 @@
   "Se conservan los archivos en uso y los tocados en la última hora.": "Filer som används och som ändrats den senaste timmen behålls.",
   "Temporales eliminados: {p1} liberados": "Tillfälliga filer borttagna: {p1} frigjort",
   "{p1} elementos conservados (en uso o recientes)": "{p1} objekt behölls (används eller nya)",
-  "Eliminando temporales…": "Tar bort tillfälliga filer…"
+  "Eliminando temporales…": "Tar bort tillfälliga filer…",
+  "No se pudo guardar el tema: {p1}": "Det gick inte att spara temat: {p1}",
+  "{p1} (por defecto)": "{p1} (standard)",
+  "Buscar temas…": "Sök teman…"
 }

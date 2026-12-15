@@ -18,7 +18,7 @@ class WorkDialog(ModalScreen):
     BINDINGS = [('escape', 'close', 'Cerrar')]
     DEFAULT_CSS = """
     WorkDialog { align: center middle; background: #00000088; }
-    .pocketool-panel { width: 90%; max-width: 120; height: auto; max-height: 95%; padding: 1 2; border: round #b5dc64; background: #153429; }
+    .pocketool-panel { width: 90%; max-width: 120; height: auto; max-height: 95%; padding: 1 2; border: round $mito-accent; background: $mito-surface; }
     .pocketool-panel Horizontal { height: auto; }
     .pocketool-panel Button { margin: 0 1 1 0; }
     .pocketool-panel Input, .pocketool-panel Select { margin-bottom: 1; }
@@ -123,7 +123,7 @@ class DiscardDialog(ModalScreen):
     BINDINGS = [('escape', 'cancel', 'Cancelar')]
     DEFAULT_CSS = """
     DiscardDialog { align: center middle; background: #00000088; }
-    #pocketool-discard { width: 62; height: auto; padding: 1 2; border: round #b5dc64; background: #153429; }
+    #pocketool-discard { width: 62; height: auto; padding: 1 2; border: round $mito-accent; background: $mito-surface; }
     #pocketool-discard Horizontal { height: auto; }
     """
 

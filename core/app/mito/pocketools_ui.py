@@ -13,7 +13,7 @@ class PocketoolsDialog(ModalScreen):
     BINDINGS = [('escape', 'close', 'Cerrar')]
     DEFAULT_CSS = """
     PocketoolsDialog { align: center middle; background: #00000088; }
-    #pocketools-dialog { width: 90%; max-width: 120; height: 80%; padding: 1 2; border: round #b5dc64; background: #153429; }
+    #pocketools-dialog { width: 90%; max-width: 120; height: 80%; padding: 1 2; border: round $mito-accent; background: $mito-surface; }
     #pocketools-list { height: 1fr; margin-top: 1; }
     .pocketool-row { height: auto; min-height: 5; padding: 1 0; border-top: solid #456451; align-vertical: middle; }
     .pocketool-description { width: 1fr; height: auto; margin-right: 2; }

@@ -845,5 +845,8 @@
   "Se conservan los archivos en uso y los tocados en la última hora.": "Pliki w użyciu i zmienione w ostatniej godzinie są zachowywane.",
   "Temporales eliminados: {p1} liberados": "Usunięto pliki tymczasowe: zwolniono {p1}",
   "{p1} elementos conservados (en uso o recientes)": "Zachowano {p1} elementów (w użyciu lub niedawne)",
-  "Eliminando temporales…": "Usuwanie plików tymczasowych…"
+  "Eliminando temporales…": "Usuwanie plików tymczasowych…",
+  "No se pudo guardar el tema: {p1}": "Nie udało się zapisać motywu: {p1}",
+  "{p1} (por defecto)": "{p1} (domyślny)",
+  "Buscar temas…": "Szukaj motywów…"
 }

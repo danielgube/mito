@@ -5,7 +5,7 @@ import unittest
 from async_support import AsyncTestCase, click
 from unittest.mock import patch
 
-from textual.app import App
+from mito.localized_ui import App
 from textual.widgets import Button, Checkbox, Input, Select, Static, TextArea
 from mito.engine import Engine
 from mito.i18n import Translator

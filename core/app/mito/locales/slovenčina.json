@@ -845,5 +845,8 @@
   "Se conservan los archivos en uso y los tocados en la última hora.": "Súbory v používaní a zmenené za poslednú hodinu sa ponechajú.",
   "Temporales eliminados: {p1} liberados": "Dočasné súbory odstránené: uvoľnené {p1}",
   "{p1} elementos conservados (en uso o recientes)": "{p1} položiek ponechaných (v používaní alebo nedávne)",
-  "Eliminando temporales…": "Odstraňujú sa dočasné súbory…"
+  "Eliminando temporales…": "Odstraňujú sa dočasné súbory…",
+  "No se pudo guardar el tema: {p1}": "Motív sa nepodarilo uložiť: {p1}",
+  "{p1} (por defecto)": "{p1} (predvolený)",
+  "Buscar temas…": "Hľadať motívy…"
 }

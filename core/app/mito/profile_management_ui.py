@@ -9,7 +9,7 @@ class ManageProfileDialog(ModalScreen):
     BINDINGS = [('escape', 'cancel', 'Cerrar')]
     DEFAULT_CSS = """
     ManageProfileDialog { align: center middle; background: #00000088; }
-    #manage-profile-dialog { width: 62; height: auto; max-height: 90%; padding: 1 2; border: round #b5dc64; background: #153429; }
+    #manage-profile-dialog { width: 62; height: auto; max-height: 90%; padding: 1 2; border: round $mito-accent; background: $mito-surface; }
     #manage-profile-dialog > Button { width: 100%; margin-top: 1; }
     #managed-profile-name { text-align: center; margin-bottom: 1; }
     #profile-transfer-actions { height: 4; }
@@ -56,7 +56,7 @@ class DeleteProfileDialog(ModalScreen[bool]):
     BINDINGS = [('escape', 'cancel', 'Cancelar')]
     DEFAULT_CSS = """
     DeleteProfileDialog { align: center middle; background: #00000088; }
-    #delete-profile-dialog { width: 66; height: auto; padding: 1 2; border: round #e27878; background: #153429; }
+    #delete-profile-dialog { width: 66; height: auto; padding: 1 2; border: round #e27878; background: $mito-surface; }
     #delete-profile-dialog Static { height: auto; margin-bottom: 1; }
     #delete-profile-dialog Button { width: 100%; margin-top: 1; }
     """

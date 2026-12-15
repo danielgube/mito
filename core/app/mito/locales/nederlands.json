@@ -845,5 +845,8 @@
   "Se conservan los archivos en uso y los tocados en la última hora.": "Bestanden in gebruik en bestanden van het afgelopen uur blijven bewaard.",
   "Temporales eliminados: {p1} liberados": "Tijdelijke bestanden verwijderd: {p1} vrijgemaakt",
   "{p1} elementos conservados (en uso o recientes)": "{p1} items bewaard (in gebruik of recent)",
-  "Eliminando temporales…": "Tijdelijke bestanden verwijderen…"
+  "Eliminando temporales…": "Tijdelijke bestanden verwijderen…",
+  "No se pudo guardar el tema: {p1}": "Kan het thema niet opslaan: {p1}",
+  "{p1} (por defecto)": "{p1} (standaard)",
+  "Buscar temas…": "Thema's zoeken…"
 }

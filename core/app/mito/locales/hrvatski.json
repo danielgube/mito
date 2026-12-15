@@ -845,5 +845,8 @@
   "Se conservan los archivos en uso y los tocados en la última hora.": "Datoteke u uporabi i one mijenjane u zadnjih sat vremena se čuvaju.",
   "Temporales eliminados: {p1} liberados": "Privremene datoteke izbrisane: oslobođeno {p1}",
   "{p1} elementos conservados (en uso o recientes)": "{p1} stavki zadržano (u uporabi ili nedavne)",
-  "Eliminando temporales…": "Brisanje privremenih datoteka…"
+  "Eliminando temporales…": "Brisanje privremenih datoteka…",
+  "No se pudo guardar el tema: {p1}": "Tema nije spremljena: {p1}",
+  "{p1} (por defecto)": "{p1} (zadano)",
+  "Buscar temas…": "Traži teme…"
 }

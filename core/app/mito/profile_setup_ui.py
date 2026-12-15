@@ -106,7 +106,7 @@ class SetupConfirmDialog(ModalScreen[bool]):
     BINDINGS = [('escape', 'skip', 'Ahora no')]
     DEFAULT_CSS = """
     SetupConfirmDialog { align: center middle; background: #00000088; }
-    #setup-confirm { width: 95%; max-width: 120; height: auto; max-height: 90%; padding: 1 2; border: round #ffd166; background: #153429; }
+    #setup-confirm { width: 95%; max-width: 120; height: auto; max-height: 90%; padding: 1 2; border: round #ffd166; background: $mito-surface; }
     #setup-confirm > Static { height: auto; margin-bottom: 1; }
     #setup-confirm-steps { height: auto; max-height: 24; margin-bottom: 1; }
     .setup-confirm-name { height: auto; text-style: bold; }

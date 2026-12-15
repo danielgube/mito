@@ -18,7 +18,7 @@ class ProtocolDialog(ModalScreen[None]):
     BINDINGS = [('escape', 'close', 'Cerrar')]
     DEFAULT_CSS = """
     ProtocolDialog { align: center middle; background: $background 70%; }
-    #protocol-dialog { width: 90; height: auto; max-height: 100%; padding: 1 2; border: round #b5dc64; background: #153429; }
+    #protocol-dialog { width: 90; height: auto; max-height: 100%; padding: 1 2; border: round $mito-accent; background: $mito-surface; }
     #protocol-dialog Static { height: auto; }
     #protocol-dialog Horizontal { height: auto; }
     #protocol-dialog Button { margin-left: 1; }
@@ -26,7 +26,7 @@ class ProtocolDialog(ModalScreen[None]):
     .protocol-row { height: auto; margin-bottom: 1; }
     .protocol-name { width: 1fr; }
     .protocol-target { color: #a8c0b0; margin-left: 2; }
-    .protocol-claimed { color: #b5dc64; margin-left: 2; }
+    .protocol-claimed { color: $mito-accent; margin-left: 2; }
     .protocol-toggle { width: 14; min-width: 14; }
     #protocol-scheme { width: 1fr; }
     #protocol-help { margin-bottom: 1; }

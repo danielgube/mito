@@ -80,7 +80,7 @@ class ProfileSettingsDialog(ModalScreen[bool]):
     BINDINGS = [('escape', 'cancel', 'Cerrar')]
     DEFAULT_CSS = """
     ProfileSettingsDialog { align: center middle; background: #00000088; }
-    #profile-settings-dialog { width: 95%; max-width: 136; height: 90%; padding: 1 2; border: round #b5dc64; background: #153429; }
+    #profile-settings-dialog { width: 95%; max-width: 136; height: 90%; padding: 1 2; border: round $mito-accent; background: $mito-surface; }
     #profile-settings-tabs { height: 1fr; }
     #profile-settings-tabs TabPane { height: 1fr; padding: 1 0 0 0; }
     /* Pestañas con aspecto de botón: el subrayado de Textual apenas se ve en el tema. */
@@ -88,9 +88,9 @@ class ProfileSettingsDialog(ModalScreen[bool]):
     #profile-settings-tabs Underline { display: none; }
     #profile-settings-tabs Tab { height: 3; padding: 0 3; margin: 0 1 0 0; content-align: center middle;
                                  background: #1f2f28; color: #c9d8c1; text-style: bold; }
-    #profile-settings-tabs Tab:hover { background: #29513d; color: #ffffff; }
-    #profile-settings-tabs Tab.-active { background: #b5dc64; color: #102820; }
-    #profile-settings-tabs Tab.-active:hover { background: #c8e884; color: #102820; }
+    #profile-settings-tabs Tab:hover { background: $mito-row-alt; color: #ffffff; }
+    #profile-settings-tabs Tab.-active { background: $mito-accent; color: $mito-background; }
+    #profile-settings-tabs Tab.-active:hover { background: $mito-accent-hover; color: $mito-background; }
     #tab-trust { overflow-y: auto; }
     #profile-settings-error { height: auto; color: #ff7070; margin-top: 1; }
     #profile-settings-actions { height: auto; align-horizontal: right; margin-top: 1; }

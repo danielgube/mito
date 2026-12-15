@@ -845,5 +845,8 @@
   "Se conservan los archivos en uso y los tocados en la última hora.": "Se conservan los archivos en uso y los tocados en la última hora.",
   "Temporales eliminados: {p1} liberados": "Temporales eliminados: {p1} liberados",
   "{p1} elementos conservados (en uso o recientes)": "{p1} elementos conservados (en uso o recientes)",
-  "Eliminando temporales…": "Eliminando temporales…"
+  "Eliminando temporales…": "Eliminando temporales…",
+  "No se pudo guardar el tema: {p1}": "No se pudo guardar el tema: {p1}",
+  "{p1} (por defecto)": "{p1} (por defecto)",
+  "Buscar temas…": "Buscar temas…"
 }

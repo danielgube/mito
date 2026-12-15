@@ -845,5 +845,8 @@
   "Se conservan los archivos en uso y los tocados en la última hora.": "A használatban lévő és az elmúlt órában módosított fájlok megmaradnak.",
   "Temporales eliminados: {p1} liberados": "Ideiglenes fájlok törölve: {p1} felszabadítva",
   "{p1} elementos conservados (en uso o recientes)": "{p1} elem megtartva (használatban vagy friss)",
-  "Eliminando temporales…": "Ideiglenes fájlok törlése…"
+  "Eliminando temporales…": "Ideiglenes fájlok törlése…",
+  "No se pudo guardar el tema: {p1}": "A téma mentése nem sikerült: {p1}",
+  "{p1} (por defecto)": "{p1} (alapértelmezett)",
+  "Buscar temas…": "Témák keresése…"
 }

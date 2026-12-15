@@ -845,5 +845,8 @@
   "Se conservan los archivos en uso y los tocados en la última hora.": "Lietošanā esošie un pēdējā stundā mainītie faili tiek saglabāti.",
   "Temporales eliminados: {p1} liberados": "Pagaidu faili izdzēsti: atbrīvoti {p1}",
   "{p1} elementos conservados (en uso o recientes)": "{p1} vienumi saglabāti (lietošanā vai nesen)",
-  "Eliminando temporales…": "Dzēš pagaidu failus…"
+  "Eliminando temporales…": "Dzēš pagaidu failus…",
+  "No se pudo guardar el tema: {p1}": "Neizdevās saglabāt motīvu: {p1}",
+  "{p1} (por defecto)": "{p1} (noklusējums)",
+  "Buscar temas…": "Meklēt motīvus…"
 }

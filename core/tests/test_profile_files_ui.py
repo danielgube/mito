@@ -21,7 +21,7 @@ class ProfileSettingsDialogTests(AsyncTestCase):
         return engine
 
     async def run_dialog(self, engine, tab, body):
-        from textual.app import App
+        from mito.localized_ui import App
         from mito.profile_settings_ui import ProfileSettingsDialog
         results = []
 

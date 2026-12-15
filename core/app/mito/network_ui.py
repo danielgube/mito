@@ -19,8 +19,8 @@ class NetworkSetupDialog(ModalScreen):
     BINDINGS = [('escape', 'cancel', 'Cancelar')]
     DEFAULT_CSS = """
     NetworkSetupDialog { align: center middle; background: #00000088; }
-    #network-setup { width: 80; height: auto; padding: 1 2; border: round #b5dc64; background: #153429; }
-    #network-setup-keys { margin: 1 0; color: #b5dc64; }
+    #network-setup { width: 80; height: auto; padding: 1 2; border: round $mito-accent; background: $mito-surface; }
+    #network-setup-keys { margin: 1 0; color: $mito-accent; }
     #network-setup Button { margin-top: 1; width: 100%; }
     """
 
@@ -84,7 +84,7 @@ class NetworkInfoDialog(ModalScreen):
     BINDINGS = [('escape', 'close', 'Cerrar')]
     DEFAULT_CSS = """
     NetworkInfoDialog { align: center middle; background: #00000088; }
-    #network-info { width: 90%; max-width: 100; height: auto; max-height: 90%; padding: 1 2; border: round #b5dc64; background: #153429; }
+    #network-info { width: 90%; max-width: 100; height: auto; max-height: 90%; padding: 1 2; border: round $mito-accent; background: $mito-surface; }
     #network-info-body { height: auto; max-height: 30; overflow-y: auto; }
     #network-info Button.network-info-refresh { margin-top: 1; width: 100%; }
     """
@@ -139,7 +139,7 @@ class ProxyDialog(ModalScreen):
     BINDINGS = [('escape', 'cancel', 'Cancelar')]
     DEFAULT_CSS = """
     ProxyDialog { align: center middle; background: #00000088; }
-    #proxy-dialog { width: 66; height: auto; padding: 1 2; border: round #b5dc64; background: #153429; }
+    #proxy-dialog { width: 66; height: auto; padding: 1 2; border: round $mito-accent; background: $mito-surface; }
     #proxy-dialog Input { margin-top: 1; }
     #proxy-dialog Button { margin-top: 1; width: 100%; }
     """

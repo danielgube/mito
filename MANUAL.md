@@ -810,6 +810,7 @@ comillas ni escapes.
 | Clave | Uso |
 | --- | --- |
 | `mito.language` | `system` (detecta Windows) o uno de los 24 idiomas oficiales de la UE. Reabre el gestor. |
+| `mito.theme` | Tema del gestor: `mito` (por defecto) o uno de los de Textual (`nord`, `dracula`, `textual-light`…). También se elige con `^p` → Theme y se guarda aquí; se aplica al momento. |
 | `terminal.defaultShell` | `cmd`, `powershell` o `mito` para el botón **+**. |
 | `env.<NOMBRE>` | Variable global para todos los profiles. |
 | `bucket.<nombre>` | Fuente de catálogo: Git HTTP/HTTPS o carpeta local. |

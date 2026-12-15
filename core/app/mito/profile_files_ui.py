@@ -122,7 +122,7 @@ class DetectFilesDialog(ModalScreen):
     BINDINGS = [('escape', 'cancel', 'Cerrar')]
     DEFAULT_CSS = """
     DetectFilesDialog { align: center middle; background: #00000088; }
-    #detect-files-dialog { width: 95%; max-width: 130; height: auto; max-height: 90%; padding: 1 2; border: round #b5dc64; background: #153429; }
+    #detect-files-dialog { width: 95%; max-width: 130; height: auto; max-height: 90%; padding: 1 2; border: round $mito-accent; background: $mito-surface; }
     #detect-files-dialog > Static { height: auto; margin-bottom: 1; }
     #detect-files-rows { height: auto; max-height: 24; }
     .detect-row { height: 3; align-vertical: middle; }

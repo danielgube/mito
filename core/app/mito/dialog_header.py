@@ -7,7 +7,7 @@ class DialogHeader(Horizontal):
     DEFAULT_CSS = """
     DialogHeader { height: 3; margin-bottom: 1; align-vertical: middle; }
     DialogHeader .header-spacer { width: 3; }
-    DialogHeader .dialog-title { width: 1fr; height: 3; content-align: center middle; text-style: bold; color: #b5dc64; }
+    DialogHeader .dialog-title { width: 1fr; height: 3; content-align: center middle; text-style: bold; color: $mito-accent; }
     DialogHeader Button.dialog-close { width: 3; min-width: 3; height: 3; margin: 0; padding: 0; border: none; background: transparent; color: #ff7070; text-style: bold; }
     DialogHeader Button.dialog-close:hover, DialogHeader Button.dialog-close:focus { background: #563330; }
     """

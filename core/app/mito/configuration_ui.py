@@ -23,14 +23,21 @@ class SettingRow(Horizontal):
         choices = PROPERTIES.get(self.key, (None, ''))[0] if not self.free else None
         if choices:
             current = self.value.lower()
-            options = [(tr('Automático (Windows)') if self.key == 'mito.language' and value == 'system' else value, value)
-                       for value in choices]
+            options = [(self.label(value), value) for value in choices]
             if current not in choices:
                 options.append((tr('{p0} (valor no válido)', p0=(current)), current))
             yield Select(options, value=current, allow_blank=False, classes='setting-value')
         else:
             yield Input(self.value, placeholder=tr('Valor'), classes='setting-value')
         yield Button(tr('Eliminar'), classes='setting-remove', variant='error')
+
+    def label(self, value):
+        if self.key == 'mito.language' and value == 'system':
+            return tr('Automático (Windows)')
+        if self.key == 'mito.theme':
+            from .localized_ui import theme_label
+            return theme_label(value)
+        return value
 
     def pair(self, profile):
         key = self.query_one('.setting-key', Input).value.strip() if self.free else self.key
@@ -43,7 +50,7 @@ class ConfigurationDialog(ModalScreen[bool]):
     BINDINGS = [('escape', 'cancel', 'Cerrar')]
     DEFAULT_CSS = """
     ConfigurationDialog { align: center middle; background: #00000088; }
-    #configuration-dialog { width: 95%; max-width: 136; height: 90%; padding: 1 2; border: round #b5dc64; background: #153429; }
+    #configuration-dialog { width: 95%; max-width: 136; height: 90%; padding: 1 2; border: round $mito-accent; background: $mito-surface; }
     #configuration-context { height: auto; margin-bottom: 1; }
     #configuration-rows { height: 1fr; min-height: 3; }
     .setting-row { height: 3; margin: 0; align-vertical: middle; }
@@ -63,7 +70,7 @@ class ConfigurationDialog(ModalScreen[bool]):
         self.settings = Configuration(engine, profile)
         self.profile = profile
         if not profile:
-            for key in ('mito.language', 'mcp.jobs.monitor', 'terminal.defaultShell'):
+            for key in ('mito.language', 'mito.theme', 'mcp.jobs.monitor', 'terminal.defaultShell'):
                 self.settings.values.setdefault(key, PROPERTIES[key][1])
 
     def compose(self):
@@ -71,7 +78,8 @@ class ConfigurationDialog(ModalScreen[bool]):
             yield DialogHeader(tr('CONFIGURACIÓN DEL PROFILE') if self.profile else tr('CONFIGURACIÓN'), 'configuration-close')
             yield Static(tr('Profile: {p1} · Variables que sobrescriben las globales.', p1=(self.profile)) if self.profile else tr('config.properties · Variables comunes a todos los profiles.'), id='configuration-context', markup=False)
             with VerticalScroll(id='configuration-rows'):
-                for key, value in self.settings.values.items():
+                # The theme first: it is what people change most. The file keeps its order.
+                for key, value in sorted(self.settings.values.items(), key=lambda item: item[0] != 'mito.theme'):
                     yield SettingRow(key, value, bool(self.profile))
             with Horizontal(id='configuration-add-row'):
                 options = [(tr('Variable de entorno'), 'env.')]

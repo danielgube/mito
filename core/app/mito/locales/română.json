@@ -845,5 +845,8 @@
   "Se conservan los archivos en uso y los tocados en la última hora.": "Fișierele în uz și cele modificate în ultima oră se păstrează.",
   "Temporales eliminados: {p1} liberados": "Fișiere temporare șterse: {p1} eliberați",
   "{p1} elementos conservados (en uso o recientes)": "{p1} elemente păstrate (în uz sau recente)",
-  "Eliminando temporales…": "Se șterg fișierele temporare…"
+  "Eliminando temporales…": "Se șterg fișierele temporare…",
+  "No se pudo guardar el tema: {p1}": "Tema nu a putut fi salvată: {p1}",
+  "{p1} (por defecto)": "{p1} (implicită)",
+  "Buscar temas…": "Caută teme…"
 }

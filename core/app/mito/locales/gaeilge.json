@@ -845,5 +845,8 @@
   "Se conservan los archivos en uso y los tocados en la última hora.": "Coinnítear comhaid atá in úsáid agus iad siúd a athraíodh san uair dheireanach.",
   "Temporales eliminados: {p1} liberados": "Comhaid shealadacha scriosta: {p1} saortha",
   "{p1} elementos conservados (en uso o recientes)": "{p1} mír coinnithe (in úsáid nó le déanaí)",
-  "Eliminando temporales…": "Comhaid shealadacha á scriosadh…"
+  "Eliminando temporales…": "Comhaid shealadacha á scriosadh…",
+  "No se pudo guardar el tema: {p1}": "Níorbh fhéidir an téama a shábháil: {p1}",
+  "{p1} (por defecto)": "{p1} (réamhshocrú)",
+  "Buscar temas…": "Cuardaigh téamaí…"
 }
