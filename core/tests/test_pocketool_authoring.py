@@ -47,6 +47,37 @@ class AuthoringTests(unittest.TestCase):
         with self.assertRaises(YitoError):
             author.create_package(self.engine, 'ceniza', 'Duplicate')
 
+    def test_cmd_template_restores_code_page_and_exit_code(self):
+        template = author.script_template(self.engine, 'cmd')
+        self.assertTrue(template.startswith(author.CMD_PROLOGUE))
+        self.assertIn('chcp 65001', template)
+        self.assertIn('call :main %*', template)
+        self.assertNotIn('chcp 65001', template.split(':main\n', 1)[1])
+        author.create_package(self.engine, 'ceniza', 'Code page')
+        body = template + 'echo inside & chcp\nexit /b 3\n'
+        author.save_script(self.engine, 'ceniza', 'probe', 'cmd', body)
+        script = self.engine.root / 'pocketools/ceniza/probe.cmd'
+        self.assertNotIn(b'\n', script.read_bytes().replace(b'\r\n', b''))
+        result = subprocess.run(['cmd.exe', '/d', '/c', f'chcp 437 >nul & call "{script}" & chcp'],
+                                capture_output=True, text=True, encoding='ascii', errors='replace')
+        code_pages = [line.rstrip('.').split()[-1] for line in result.stdout.splitlines() if ':' in line]
+        self.assertEqual(code_pages, ['65001', '437'])
+        self.assertEqual(subprocess.run(['cmd.exe', '/d', '/c', str(script)], capture_output=True).returncode, 3)
+
+    def test_update_reports_lf_batch_files_without_rewriting(self):
+        author.create_package(self.engine, 'ceniza', 'Line endings')
+        folder = self.engine.root / 'pocketools/ceniza'
+        (folder / 'support').mkdir()
+        (folder / 'support/start.cmd').write_bytes(b'@echo off\nrem LF\n')
+        (folder / 'ok.bat').write_bytes(b'@echo off\r\nrem CRLF\r\n')
+        (folder / '.git').mkdir()
+        (folder / '.git/hook.cmd').write_bytes(b'echo ignored\n')
+        messages = []
+        update(self.engine, 'ceniza', log=messages.append)
+        self.assertEqual(len(messages), 1)
+        self.assertIn('support/start.cmd', messages[0])
+        self.assertEqual((folder / 'support/start.cmd').read_bytes(), b'@echo off\nrem LF\n')
+
     def test_live_source_remains_portable_after_moving_mito(self):
         author.create_package(self.engine, 'ceniza', 'Portable')
         moved = self.base / 'moved-mito'

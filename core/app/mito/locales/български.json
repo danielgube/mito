@@ -848,5 +848,12 @@
   "Eliminando temporales…": "Изтриване на временните файлове…",
   "No se pudo guardar el tema: {p1}": "Темата не можа да бъде запазена: {p1}",
   "{p1} (por defecto)": "{p1} (по подразбиране)",
-  "Buscar temas…": "Търсене на теми…"
+  "Buscar temas…": "Търсене на теми…",
+  "Duplicar": "Дублиране",
+  "Se conserva {p1}: ya existe en el destino": "Запазва се {p1}: вече съществува в целта",
+  "No se pudo copiar {p1}: {p2}. Cierra las aplicaciones del profile y reintenta.": "Неуспешно копиране на {p1}: {p2}. Затворете приложенията на profile и опитайте отново.",
+  "Copiado: {p1}": "Копирано: {p1}",
+  "Profile {p1} duplicado como {p2}": "Profile {p1} е дублиран като {p2}",
+  "Escribe el comando debajo de :main. Al salir se restaura la página de códigos; los .cmd que llames deben tener finales CRLF.": "Напишете командата под :main. При изход кодовата страница се възстановява; извикваните .cmd файлове трябва да са с CRLF край на редовете.",
+  "Aviso: {p1} usa finales de línea LF y CMD puede leerlo mal. Guárdalo con CRLF.": "Внимание: {p1} използва LF край на редовете и CMD може да го прочете грешно. Запазете го с CRLF."
 }

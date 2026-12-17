@@ -848,5 +848,12 @@
   "Eliminando temporales…": "Qed jitħassru l-fajls temporanji…",
   "No se pudo guardar el tema: {p1}": "Ma setax jiġi ssejvjat it-tema: {p1}",
   "{p1} (por defecto)": "{p1} (default)",
-  "Buscar temas…": "Fittex temi…"
+  "Buscar temas…": "Fittex temi…",
+  "Duplicar": "Idduplika",
+  "Se conserva {p1}: ya existe en el destino": "{p1} jinżamm: diġà jeżisti fid-destinazzjoni",
+  "No se pudo copiar {p1}: {p2}. Cierra las aplicaciones del profile y reintenta.": "Ma setax jiġi kkupjat {p1}: {p2}. Agħlaq l-applikazzjonijiet tal-profil u erġa’ pprova.",
+  "Copiado: {p1}": "Ikkupjat: {p1}",
+  "Profile {p1} duplicado como {p2}": "Il-profil {p1} ġie dduplikat bħala {p2}",
+  "Escribe el comando debajo de :main. Al salir se restaura la página de códigos; los .cmd que llames deben tener finales CRLF.": "Ikteb il-kmand taħt :main. Meta toħroġ, il-paġna tal-kodiċi terġa' lura; il-fajls .cmd li ssejjaħ iridu jkollhom tmiem tal-linja CRLF.",
+  "Aviso: {p1} usa finales de línea LF y CMD puede leerlo mal. Guárdalo con CRLF.": "Twissija: {p1} juża tmiem tal-linja LF u CMD jista' jaqrah ħażin. Issejvjah b'CRLF."
 }

@@ -848,5 +848,12 @@
   "Eliminando temporales…": "Poistetaan väliaikaisia tiedostoja…",
   "No se pudo guardar el tema: {p1}": "Teeman tallentaminen epäonnistui: {p1}",
   "{p1} (por defecto)": "{p1} (oletus)",
-  "Buscar temas…": "Hae teemoja…"
+  "Buscar temas…": "Hae teemoja…",
+  "Duplicar": "Monista",
+  "Se conserva {p1}: ya existe en el destino": "Säilytetään {p1}: on jo kohteessa",
+  "No se pudo copiar {p1}: {p2}. Cierra las aplicaciones del profile y reintenta.": "Kohteen {p1} kopiointi epäonnistui: {p2}. Sulje profiilin sovellukset ja yritä uudelleen.",
+  "Copiado: {p1}": "Kopioitu: {p1}",
+  "Profile {p1} duplicado como {p2}": "Profiili {p1} monistettu nimellä {p2}",
+  "Escribe el comando debajo de :main. Al salir se restaura la página de códigos; los .cmd que llames deben tener finales CRLF.": "Kirjoita komento kohdan :main alle. Koodisivu palautetaan lopuksi; kutsumissasi .cmd-tiedostoissa on oltava CRLF-rivinvaihdot.",
+  "Aviso: {p1} usa finales de línea LF y CMD puede leerlo mal. Guárdalo con CRLF.": "Varoitus: {p1} käyttää LF-rivinvaihtoja, ja CMD voi lukea sen väärin. Tallenna se CRLF-muodossa."
 }

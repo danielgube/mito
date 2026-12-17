@@ -848,5 +848,12 @@
   "Eliminando temporales…": "Tar bort tillfälliga filer…",
   "No se pudo guardar el tema: {p1}": "Det gick inte att spara temat: {p1}",
   "{p1} (por defecto)": "{p1} (standard)",
-  "Buscar temas…": "Sök teman…"
+  "Buscar temas…": "Sök teman…",
+  "Duplicar": "Duplicera",
+  "Se conserva {p1}: ya existe en el destino": "{p1} behålls: finns redan på målet",
+  "No se pudo copiar {p1}: {p2}. Cierra las aplicaciones del profile y reintenta.": "Det gick inte att kopiera {p1}: {p2}. Stäng profilens program och försök igen.",
+  "Copiado: {p1}": "Kopierat: {p1}",
+  "Profile {p1} duplicado como {p2}": "Profil {p1} duplicerad som {p2}",
+  "Escribe el comando debajo de :main. Al salir se restaura la página de códigos; los .cmd que llames deben tener finales CRLF.": "Skriv kommandot under :main. Teckentabellen återställs vid avslut; .cmd-filer som du anropar måste ha CRLF-radslut.",
+  "Aviso: {p1} usa finales de línea LF y CMD puede leerlo mal. Guárdalo con CRLF.": "Varning: {p1} använder LF-radslut och CMD kan läsa den fel. Spara den med CRLF."
 }

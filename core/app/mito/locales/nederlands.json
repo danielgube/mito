@@ -848,5 +848,12 @@
   "Eliminando temporales…": "Tijdelijke bestanden verwijderen…",
   "No se pudo guardar el tema: {p1}": "Kan het thema niet opslaan: {p1}",
   "{p1} (por defecto)": "{p1} (standaard)",
-  "Buscar temas…": "Thema's zoeken…"
+  "Buscar temas…": "Thema's zoeken…",
+  "Duplicar": "Dupliceren",
+  "Se conserva {p1}: ya existe en el destino": "{p1} blijft behouden: bestaat al op de bestemming",
+  "No se pudo copiar {p1}: {p2}. Cierra las aplicaciones del profile y reintenta.": "Kan {p1} niet kopiëren: {p2}. Sluit de toepassingen van het profiel en probeer het opnieuw.",
+  "Copiado: {p1}": "Gekopieerd: {p1}",
+  "Profile {p1} duplicado como {p2}": "Profiel {p1} gedupliceerd als {p2}",
+  "Escribe el comando debajo de :main. Al salir se restaura la página de códigos; los .cmd que llames deben tener finales CRLF.": "Schrijf de opdracht onder :main. Bij afsluiten wordt de codepagina hersteld; .cmd-bestanden die u aanroept moeten CRLF-regeleinden hebben.",
+  "Aviso: {p1} usa finales de línea LF y CMD puede leerlo mal. Guárdalo con CRLF.": "Waarschuwing: {p1} gebruikt LF-regeleinden en CMD kan het verkeerd lezen. Sla het op met CRLF."
 }

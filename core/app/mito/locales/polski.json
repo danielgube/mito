@@ -848,5 +848,12 @@
   "Eliminando temporales…": "Usuwanie plików tymczasowych…",
   "No se pudo guardar el tema: {p1}": "Nie udało się zapisać motywu: {p1}",
   "{p1} (por defecto)": "{p1} (domyślny)",
-  "Buscar temas…": "Szukaj motywów…"
+  "Buscar temas…": "Szukaj motywów…",
+  "Duplicar": "Duplikuj",
+  "Se conserva {p1}: ya existe en el destino": "Zachowano {p1}: już istnieje w miejscu docelowym",
+  "No se pudo copiar {p1}: {p2}. Cierra las aplicaciones del profile y reintenta.": "Nie można skopiować {p1}: {p2}. Zamknij aplikacje profilu i spróbuj ponownie.",
+  "Copiado: {p1}": "Skopiowano: {p1}",
+  "Profile {p1} duplicado como {p2}": "Profil {p1} zduplikowano jako {p2}",
+  "Escribe el comando debajo de :main. Al salir se restaura la página de códigos; los .cmd que llames deben tener finales CRLF.": "Wpisz polecenie pod :main. Przy wyjściu strona kodowa zostanie przywrócona; wywoływane pliki .cmd muszą mieć końce wierszy CRLF.",
+  "Aviso: {p1} usa finales de línea LF y CMD puede leerlo mal. Guárdalo con CRLF.": "Ostrzeżenie: {p1} używa końców wierszy LF i CMD może go źle odczytać. Zapisz go z CRLF."
 }

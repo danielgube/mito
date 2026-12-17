@@ -848,5 +848,12 @@
   "Eliminando temporales…": "Suppression des fichiers temporaires…",
   "No se pudo guardar el tema: {p1}": "Impossible d'enregistrer le thème : {p1}",
   "{p1} (por defecto)": "{p1} (par défaut)",
-  "Buscar temas…": "Rechercher des thèmes…"
+  "Buscar temas…": "Rechercher des thèmes…",
+  "Duplicar": "Dupliquer",
+  "Se conserva {p1}: ya existe en el destino": "{p1} est conservé : il existe déjà dans la destination",
+  "No se pudo copiar {p1}: {p2}. Cierra las aplicaciones del profile y reintenta.": "Impossible de copier {p1} : {p2}. Fermez les applications du profile et réessayez.",
+  "Copiado: {p1}": "Copié : {p1}",
+  "Profile {p1} duplicado como {p2}": "Profile {p1} dupliqué sous le nom {p2}",
+  "Escribe el comando debajo de :main. Al salir se restaura la página de códigos; los .cmd que llames deben tener finales CRLF.": "Écrivez la commande sous :main. La page de codes est restaurée à la sortie ; les .cmd que vous appelez doivent utiliser des fins de ligne CRLF.",
+  "Aviso: {p1} usa finales de línea LF y CMD puede leerlo mal. Guárdalo con CRLF.": "Avertissement : {p1} utilise des fins de ligne LF et CMD peut mal le lire. Enregistrez-le en CRLF."
 }

@@ -848,5 +848,12 @@
   "Eliminando temporales…": "Trinami laikinieji failai…",
   "No se pudo guardar el tema: {p1}": "Nepavyko įrašyti temos: {p1}",
   "{p1} (por defecto)": "{p1} (numatytoji)",
-  "Buscar temas…": "Ieškoti temų…"
+  "Buscar temas…": "Ieškoti temų…",
+  "Duplicar": "Dubliuoti",
+  "Se conserva {p1}: ya existe en el destino": "Paliekama {p1}: paskirties vietoje jau yra",
+  "No se pudo copiar {p1}: {p2}. Cierra las aplicaciones del profile y reintenta.": "Nepavyko nukopijuoti {p1}: {p2}. Uždarykite profilio programas ir bandykite dar kartą.",
+  "Copiado: {p1}": "Nukopijuota: {p1}",
+  "Profile {p1} duplicado como {p2}": "Profilis {p1} dubliuotas kaip {p2}",
+  "Escribe el comando debajo de :main. Al salir se restaura la página de códigos; los .cmd que llames deben tener finales CRLF.": "Komandą rašykite po :main. Išeinant atkuriamas kodų puslapis; kviečiami .cmd failai turi turėti CRLF eilučių pabaigas.",
+  "Aviso: {p1} usa finales de línea LF y CMD puede leerlo mal. Guárdalo con CRLF.": "Įspėjimas: {p1} naudoja LF eilučių pabaigas, todėl CMD gali jį perskaityti klaidingai. Išsaugokite jį su CRLF."
 }

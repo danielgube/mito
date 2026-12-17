@@ -174,6 +174,11 @@ El botón **Acceso directo**, dentro de Gestionar profile, genera un acceso a **
 en el escritorio: abre el gestor con el profile seleccionado y permite elegir
 hasta cuatro caracteres para su icono. No se generan enlaces en la raíz.
 
+**Duplicar**, junto a Crear profile, copia el profile seleccionado con el nombre
+escrito: definición completa, entradas de workspace de Archivos y persist propio de
+componentes aislados. No copia proyectos del workspace ni integraciones con el host,
+ni ejecuta Preparación.
+
 **Eliminar profile** elimina su configuración y selecciona otro. No permite borrar
 el último; conserva los componentes, home y workspace. Se guarda una copia de la
 configuración eliminada en `core/state/deleted-profiles`. Las pestañas ya abiertas
@@ -234,6 +239,7 @@ mito.cmd search --compatible
 mito.cmd install java/temurin25-jdk
 mito.cmd installed
 mito.cmd profile create desarrollo --workspace mi-proyecto
+mito.cmd profile duplicate desarrollo desarrollo2
 mito.cmd profile delete desarrollo
 mito.cmd start --profile java11
 mito.cmd shortcut --profile java11 --badge J11

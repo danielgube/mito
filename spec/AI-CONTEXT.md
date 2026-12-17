@@ -153,7 +153,7 @@ No se modifica el PATH global ni se registran programas.
 `ui`, `start`, `bootstrap`, `doctor`, `installed`, `logs`, `search [q] [--compatible]`,
 `bucket import <nombre> <origen>`, `bucket refresh [nombre]`,
 `install <bucket/app> [--profile]`, `activate|deactivate <id> --profile P`,
-`profile create|delete|list|show|export|import`, `trust check|install --profile P`,
+`profile create|duplicate|delete|list|show|export|import`, `trust check|install --profile P`,
 `shell|terminal --profile P --type cmd|powershell`,
 `run --profile P --app bucket/app [--bin X|--shortcut X] [--coupled] -- args`,
 `host-run`, `pocketool-run`, `app-shortcut`, `shortcut`, `migrate-storage`,

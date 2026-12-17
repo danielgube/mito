@@ -135,6 +135,38 @@ def validate_local_tree(source):
             inside(source, path.relative_to(source).as_posix())
 
 
+BATCH_SUFFIXES = ('.cmd', '.bat')
+LINE_ENDING_SCAN = 1024 * 1024
+
+
+def lf_batch_files(folder):
+    """Batch files with LF-only line breaks: CMD misreads them, worse under chcp 65001.
+
+    Only reported, never rewritten: they may belong to the user's repository.
+    """
+    folder = Path(folder)
+    found = []
+    for current, directories, files in os.walk(folder, followlinks=False):
+        directories[:] = [name for name in directories if name != '.git']
+        for name in files:
+            path = Path(current)/name
+            if path.suffix.lower() not in BATCH_SUFFIXES or path.is_symlink():
+                continue
+            try:
+                with path.open('rb') as stream:
+                    data = stream.read(LINE_ENDING_SCAN)
+            except OSError:
+                continue
+            if data.count(b'\n') > data.count(b'\r\n'):
+                found.append(path.relative_to(folder).as_posix())
+    return sorted(found, key=str.casefold)
+
+
+def warn_line_endings(folder, log):
+    for name in lf_batch_files(folder):
+        log(tr('Aviso: {p1} usa finales de línea LF y CMD puede leerlo mal. Guárdalo con CRLF.', p1=name))
+
+
 def local_snapshot(source, payload):
     source = Path(source).resolve()
     if payload.resolve().is_relative_to(source):
@@ -159,6 +191,7 @@ def update(engine, name, log=print, *, expected_source=None):
         if is_live_source(engine.root, name, configured[name]):
             validate_local_tree(destination)
             prepare_commands(destination)
+            warn_line_endings(destination, log)
             return info(destination)
         # A local repository must never be destroyed by replacing its snapshot.
         if (destination / '.git').exists():
@@ -175,6 +208,7 @@ def update(engine, name, log=print, *, expected_source=None):
             description = info(payload)
             from .pocketool_execution import prepare_commands
             prepare_commands(payload)
+            warn_line_endings(payload, log)
             destination.parent.mkdir(parents=True, exist_ok=True)
             backup = stage/'previous'
             if destination.exists():

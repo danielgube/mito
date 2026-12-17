@@ -453,6 +453,22 @@ Son código de quien creó el profile y se ejecutan con tus permisos: ejecútalo
 si confías en su origen. Siempre puedes revisarlos y lanzarlos después desde la
 pestaña Preparación o con `mito.cmd profile setup <profile>`.
 
+### Duplicar un profile
+
+Para empezar un profile parecido a otro (por ejemplo, la misma pila con otra versión
+de Java), selecciona el profile de origen, abre **Gestionar profile**, escribe el
+nombre nuevo y pulsa **Duplicar**. Equivale a `mito.cmd profile duplicate <origen> <nuevo>`.
+
+La copia tiene los mismos componentes activos, variables, tabla de **Archivos**,
+sitios de **Certificados** y comandos de **Preparación** (sin ejecutarlos), y un
+workspace propio en el que sólo se copian las entradas de workspace de **Archivos**
+(no tus proyectos). Los datos persistentes propios del profile, como la
+configuración y extensiones de VS Code, también se copian. El home es común a todos
+los profiles, así que `.m2\settings.xml` o `.gitconfig` ya son los mismos. Después
+activa, desactiva o instala lo que cambie. No se copian «Abrir con», «En host»,
+aplicaciones del host ni accesos directos. Cierra las aplicaciones del profile de
+origen antes de duplicar para que no haya archivos bloqueados.
+
 ### Eliminar un profile
 
 **Eliminar profile** pide confirmación. Conserva su workspace, componentes y datos,
@@ -926,8 +942,17 @@ o Git LFS. Los repositorios privados necesitan credenciales ya configuradas en G
 En **Comandos → Nuevo comando** escribe el nombre (letras ASCII, números, `-`, `_`)
 y el contenido. CMD es el tipo por defecto; también PowerShell. La plantilla
 incluye como comentarios las variables disponibles (`MITO_PROFILE`, `MITO_ROOT`,
-`MITO_WORKSPACE`, `HOME`…). PowerShell se guarda con BOM; CMD selecciona UTF-8.
+`MITO_WORKSPACE`, `HOME`…). PowerShell se guarda con BOM. CMD se guarda con
+finales CRLF y la plantilla pasa la consola a UTF-8 sólo mientras dura el comando:
+el cuerpo va debajo de `:main` y, al salir (también con `exit /b` o un error),
+restaura la página de códigos anterior y conserva el código de salida.
 Para cada `.ps1` se genera un `.cmd` homónimo para poder llamarlo desde CMD.
+
+CMD lee mal los `.cmd`/`.bat` con finales sólo LF, sobre todo con la consola en
+UTF-8: se come caracteres («"em" no se reconoce…»). Los scripts que llame un
+comando deben tener CRLF; en un repositorio Git, fíjalo con `.gitattributes`
+(`*.cmd text eol=crlf`). **Actualizar** avisa de los `.cmd`/`.bat` del paquete con
+finales LF, pero no los modifica.
 
 **Abrir carpeta** permite añadir scripts auxiliares de cualquier lenguaje; usa
 `%~dp0` (CMD) o `$PSScriptRoot` (PowerShell) para localizarlos. **Guardar** escribe
@@ -1027,6 +1052,7 @@ mito.cmd search --compatible python
 mito.cmd profile list
 mito.cmd profile show curso
 mito.cmd profile create curso --workspace curso
+mito.cmd profile duplicate curso curso2
 mito.cmd profile delete curso
 mito.cmd profile export curso curso.mito.zip
 mito.cmd profile import curso.mito.zip --name curso

@@ -57,14 +57,22 @@ def component_icon_source(engine, lock, profile, shortcut=None):
     from .isolation import payload_path
     executable, arguments = engine.application_target(lock) if shortcut is None else engine.application_target(lock, shortcut)
     payload = payload_path(engine.root, lock, profile)
+    # A per-profile copy is published on first launch, not on activation; until
+    # then its binaries are those of the base installation.
+    payloads = list(dict.fromkeys([payload, inside(engine.root, lock['path'])]))
     from .arguments import split
+    candidates = []
     for shortcut in effective(lock['manifest']).get('shortcuts', []):
         if shortcut[0] == executable and (split(shortcut[2]) if len(shortcut) > 2 else []) == arguments:
             if len(shortcut) > 3 and shortcut[3]:
-                icon = engine.component_path(payload, shortcut[3])
-                if icon.is_file():
-                    return icon
+                candidates.append(shortcut[3])
             break
+    candidates.append(executable)
+    for relative in candidates:
+        for folder in payloads:
+            path = engine.component_path(folder, relative)
+            if path.is_file():
+                return path
     return engine.component_path(payload, executable)
 
 

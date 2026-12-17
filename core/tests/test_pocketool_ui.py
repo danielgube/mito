@@ -159,7 +159,8 @@ class PocketoolUiTests(AsyncTestCase):
         async with app.run_test(size=(140, 48)) as pilot:
             await click(pilot, '#commands-new')
             editor = app.screen.query_one('#command-content', TextArea)
-            self.assertTrue(editor.text.startswith('@echo off\nchcp 65001 >nul\n'))
+            self.assertTrue(editor.text.startswith('@echo off\nsetlocal\n'))
+            self.assertIn('call :main %*', editor.text)
             self.assertIn('::MITO_PROFILE=two', editor.text)
             self.assertIn('::MITO_WORKSPACE=' + str(self.engine.root / 'workspaces/shared-work'), editor.text)
             self.assertIn('::HOME=' + str(self.engine.root / 'home'), editor.text)

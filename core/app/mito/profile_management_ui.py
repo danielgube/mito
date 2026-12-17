@@ -12,9 +12,9 @@ class ManageProfileDialog(ModalScreen):
     #manage-profile-dialog { width: 62; height: auto; max-height: 90%; padding: 1 2; border: round $mito-accent; background: $mito-surface; }
     #manage-profile-dialog > Button { width: 100%; margin-top: 1; }
     #managed-profile-name { text-align: center; margin-bottom: 1; }
-    #profile-transfer-actions { height: 4; }
-    #profile-transfer-actions Button { width: 1fr; margin-top: 1; }
-    #export-profile { margin-right: 2; }
+    #profile-transfer-actions, #profile-create-actions { height: 4; }
+    #profile-transfer-actions Button, #profile-create-actions Button { width: 1fr; margin-top: 1; }
+    #export-profile, #create { margin-right: 2; }
     """
 
     def __init__(self, profile, can_delete):
@@ -26,7 +26,10 @@ class ManageProfileDialog(ModalScreen):
             yield DialogHeader(tr('GESTIONAR PROFILE'), 'manage-profile-close')
             yield Static(self.profile or tr('Ningún profile seleccionado'), id='managed-profile-name', markup=False)
             yield Input(placeholder=tr('Nombre del nuevo profile'), id='new-profile')
-            yield Button(tr('Crear profile'), id='create', variant='primary')
+            with Horizontal(id='profile-create-actions'):
+                yield Button(tr('Crear profile'), id='create', variant='primary')
+                # Copia el profile seleccionado (componentes, variables, archivos, persist).
+                yield Button(tr('Duplicar'), id='duplicate-profile', disabled=not self.profile)
             with Horizontal(id='profile-transfer-actions'):
                 yield Button(tr('Exportar'), id='export-profile', disabled=not self.profile)
                 yield Button(tr('Importar'), id='import-profile')
@@ -45,8 +48,9 @@ class ManageProfileDialog(ModalScreen):
         if action == 'manage-profile-close':
             self.action_cancel()
             return
-        name = self.query_one('#new-profile', Input).value.strip() if action == 'create' else None
-        if action == 'create' and not name:
+        named = action in ('create', 'duplicate-profile')
+        name = self.query_one('#new-profile', Input).value.strip() if named else None
+        if named and not name:
             self.query_one('#new-profile', Input).focus()
             return
         self.dismiss((action, name))

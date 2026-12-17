@@ -30,13 +30,25 @@ class PocketoolsDialog(ModalScreen):
         self.configured = sources(engine.root)
         self.busy = False
 
+    def command_count(self, name):
+        """Same folder the Comandos dialog lists: the working copy, else the published one."""
+        from . import pocketool_authoring as author
+        try:
+            folder = author.source_folder(self.engine, name)
+        except (YitoError, OSError, ValueError):
+            folder = None
+        try:
+            return len(author.commands(folder or inside(self.engine.root/'pocketools', name)))
+        except (YitoError, OSError):
+            return 0
+
     def description(self, name):
         path = inside(self.engine.root/'pocketools', name)
         try:
             description = info(path)
         except (YitoError, OSError):
             description = tr('Sin sincronizar o pocketool.json no válido')
-        return f'{name}\n{description}\n{self.configured[name]}'
+        return f'{name} ({self.command_count(name)})\n{description}\n{self.configured[name]}'
 
     def compose(self):
         with Vertical(id='pocketools-dialog'):

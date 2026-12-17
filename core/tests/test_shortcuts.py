@@ -161,10 +161,27 @@ class ShortcutTests(unittest.TestCase):
         with Image.open(generated) as image:
             self.assertEqual(image.ico.getimage((256,256)).getpixel((0,0)),(0,0,255,255))
         icon.unlink()
+        base = self.root/self.record['path']
+        self.assertEqual(component_icon_source(self.engine,record,'test'),base/'app.exe')
+        (payload/'app.exe').write_bytes(b'copy')
         self.assertEqual(component_icon_source(self.engine,record,'test'),payload/'app.exe')
         manifest['shortcuts'][0][3] = 'C:/outside.ico'
         with self.assertRaises(YitoError):
             component_icon_source(self.engine,record,'test')
+
+    def test_isolated_link_before_first_launch_uses_base_icon(self):
+        from mito.isolation import payload_path
+        base = self.root/self.record['path']
+        manifest = dict(self.record['manifest'], persist='data', shortcuts=[['app.exe','App','','brand.ico']])
+        record = dict(self.record, manifest=manifest, manifest_sha256=fingerprint(manifest))
+        write_json(base/'.mito.json', {'key':record['key'], 'record':record, 'manifest_sha256':record['manifest_sha256']})
+        Image.new('RGBA',(256,256),'red').save(base/'brand.ico', sizes=[(32,32),(256,256)])
+        self.assertFalse(payload_path(self.root, record, 'test').exists())
+        with patch('mito.shortcuts.desktop_path', return_value=self.root/'desktop'), patch('mito.shortcuts.write_link') as write:
+            application_link(self.engine, 'test', self.installation, 'DEV')
+        with Image.open(write.call_args.args[3]) as image:
+            self.assertEqual(image.ico.getimage((256,256)).getpixel((0,0)), (255,0,0,255))
+        self.assertFalse(payload_path(self.root, record, 'test').exists())
 
     def test_owned_launch_assigns_before_running_and_waits_for_job_tree(self):
         with patch('mito.processes.ProcessJob') as job_type:

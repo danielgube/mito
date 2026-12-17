@@ -848,5 +848,12 @@
   "Eliminando temporales…": "A eliminar ficheiros temporários…",
   "No se pudo guardar el tema: {p1}": "Não foi possível guardar o tema: {p1}",
   "{p1} (por defecto)": "{p1} (predefinido)",
-  "Buscar temas…": "Procurar temas…"
+  "Buscar temas…": "Procurar temas…",
+  "Duplicar": "Duplicar",
+  "Se conserva {p1}: ya existe en el destino": "Mantém-se {p1}: já existe no destino",
+  "No se pudo copiar {p1}: {p2}. Cierra las aplicaciones del profile y reintenta.": "Não foi possível copiar {p1}: {p2}. Feche as aplicações do profile e tente novamente.",
+  "Copiado: {p1}": "Copiado: {p1}",
+  "Profile {p1} duplicado como {p2}": "Profile {p1} duplicado como {p2}",
+  "Escribe el comando debajo de :main. Al salir se restaura la página de códigos; los .cmd que llames deben tener finales CRLF.": "Escreva o comando abaixo de :main. Ao sair, a página de código é restaurada; os .cmd que chamar devem ter finais de linha CRLF.",
+  "Aviso: {p1} usa finales de línea LF y CMD puede leerlo mal. Guárdalo con CRLF.": "Aviso: {p1} usa finais de linha LF e o CMD pode lê-lo mal. Guarde-o com CRLF."
 }

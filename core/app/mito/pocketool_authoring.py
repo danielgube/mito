@@ -11,6 +11,22 @@ from .pocketools import info, sources, update, source_path, validate_local_tree
 
 MAX_SCRIPT = 1024 * 1024
 
+# UTF-8 only while the command runs: chcp is console-wide and outlives the script,
+# and CMD misreads LF-only batch files under 65001. The body is a subroutine so
+# that exit /b and errors still restore the original code page.
+CMD_PROLOGUE = (
+    '@echo off\n'
+    'setlocal\n'
+    'for /f "tokens=2 delims=:." %%p in (\'chcp\') do set /a "MITO_CHCP=%%p" >nul 2>&1\n'
+    'chcp 65001 >nul\n'
+    'call :main %*\n'
+    'set "MITO_RC=%ERRORLEVEL%"\n'
+    'if defined MITO_CHCP chcp %MITO_CHCP% >nul\n'
+    'exit /b %MITO_RC%\n'
+    '\n'
+    ':main\n'
+)
+
 
 def script_template(engine, kind='cmd', profile=None):
     """Document managed environment only; never snapshot user variables or secrets."""
@@ -21,10 +37,12 @@ def script_template(engine, kind='cmd', profile=None):
     else:
         values = engine.context_variables(profile)
     prefix = '::' if kind == 'cmd' else '# '
-    header = '@echo off\nchcp 65001 >nul\n\n' if kind == 'cmd' else '# PowerShell\n\n'
+    header = CMD_PROLOGUE if kind == 'cmd' else '# PowerShell\n\n'
     lines = [tr('Valores de referencia; las variables se calculan con el profile al ejecutar.')]
     lines += [f'{key}={value}' for key, value in values.items()]
     lines.append(tr('Usa %MITO_WORKSPACE% en CMD o $env:MITO_WORKSPACE en PowerShell.'))
+    if kind == 'cmd':
+        lines.append(tr('Escribe el comando debajo de :main. Al salir se restaura la página de códigos; los .cmd que llames deben tener finales CRLF.'))
     return header + '\n'.join(prefix + line for line in lines) + '\n\n'
 
 

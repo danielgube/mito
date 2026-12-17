@@ -848,5 +848,12 @@
   "Eliminando temporales…": "Ideiglenes fájlok törlése…",
   "No se pudo guardar el tema: {p1}": "A téma mentése nem sikerült: {p1}",
   "{p1} (por defecto)": "{p1} (alapértelmezett)",
-  "Buscar temas…": "Témák keresése…"
+  "Buscar temas…": "Témák keresése…",
+  "Duplicar": "Duplikálás",
+  "Se conserva {p1}: ya existe en el destino": "{p1} megmarad: a célhelyen már létezik",
+  "No se pudo copiar {p1}: {p2}. Cierra las aplicaciones del profile y reintenta.": "{p1} nem másolható: {p2}. Zárja be a profil alkalmazásait, és próbálja újra.",
+  "Copiado: {p1}": "Másolva: {p1}",
+  "Profile {p1} duplicado como {p2}": "{p1} profil duplikálva {p2} néven",
+  "Escribe el comando debajo de :main. Al salir se restaura la página de códigos; los .cmd que llames deben tener finales CRLF.": "A parancsot a :main alá írja. Kilépéskor a kódlap visszaáll; a meghívott .cmd fájloknak CRLF sorvégeket kell használniuk.",
+  "Aviso: {p1} usa finales de línea LF y CMD puede leerlo mal. Guárdalo con CRLF.": "Figyelmeztetés: {p1} LF sorvégeket használ, és a CMD hibásan olvashatja. Mentse CRLF sorvégekkel."
 }

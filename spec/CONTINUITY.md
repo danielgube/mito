@@ -1,5 +1,49 @@
 # Estado al 23 de septiembre de 2026
 
+## Icono de accesos antes del primer arranque y contadores de Pocketools (17 de diciembre)
+
+Estado: implementado, sin ejecutar tests ni probar en la aplicación real.
+- Caso real: accesos de componentes con persist + shortcuts mostraban el icono de MITO.
+  Activar no publica la copia del profile (core/profile-apps/…); se crea al abrir la
+  primera pestaña o lanzar la app. Si el acceso se creaba antes, el icono declarado y
+  el ejecutable no existían en la copia y application_icon caía a mito.ico.
+- shortcuts.component_icon_source busca icono declarado y luego ejecutable, primero en
+  la copia del profile y después en la instalación base (mismos binarios). No crea la
+  copia. Igual para Abrir con, reubicación y migración de accesos, que la usan.
+- Límite: los accesos ya creados con el icono de MITO no cambian solos; hay que
+  volver a crearlos (o se regeneran al actualizar el componente).
+- Botón Pocketools del gestor: «Pocketools (N)» con los paquetes configurados; se
+  recalcula al abrir, al cerrar el diálogo y al guardar Configuración global. Con una
+  configuración inválida queda sin número. En el diálogo, cada paquete muestra
+  «nombre (N)» con los comandos de la misma carpeta que lista Comandos.
+- Regresiones: test_shortcuts (acceso antes del primer arranque usa el icono de la
+  base; la copia sigue sin crearse) y test_ui (contadores). Sin ejecutar.
+
+## Pocketools: página de códigos de CMD y finales LF (17 de diciembre)
+
+Estado: implementado, sin ejecutar tests ni probar en la aplicación real.
+- Caso real: un comando CMD hecho con el patrón de la plantilla (`chcp 65001` al
+  principio) llamaba a un `.cmd` de un repo con finales sólo LF y CMD se comía
+  caracteres («"em" no se reconoce…»). Además `chcp` es de toda la consola: la
+  pestaña se quedaba en UTF-8 al terminar el comando.
+- pocketool_authoring.CMD_PROLOGUE: la plantilla CMD guarda la página de códigos
+  (`for /f … in ('chcp')`, delims `:.` para los textos localizados de chcp), pasa a
+  65001, ejecuta el cuerpo con `call :main %*` y restaura la original al salir,
+  conservando el código de salida, también con `exit /b`. Comprobado a mano en cmd.exe
+  (850 → 65001 dentro → 850 fuera; código 3 propagado).
+- pocketools.lf_batch_files / warn_line_endings: Actualizar (copia viva y
+  snapshot) avisa en el log de cada `.cmd`/`.bat` con finales LF, fuera de `.git`.
+  No los reescribe: pueden ser ficheros de un repositorio del usuario. El guardado
+  desde el editor ya normalizaba a CRLF y sigue igual (no muestra el aviso).
+- Límites: lo que el comando llama mientras corre sigue en UTF-8, así que un `.cmd`
+  externo con LF puede seguir fallando; la solución es CRLF en su repo
+  (`.gitattributes`). Ctrl+C dentro del comando puede dejar la página en 65001.
+  Los comandos ya creados con la plantilla anterior no cambian.
+- Dos textos nuevos en los 24 idiomas. Regresiones en test_pocketool_authoring.py
+  (plantilla con cmd.exe real y aviso LF); test_pocketool_ui.py espera el nuevo
+  prólogo. Sin ejecutar: `core\tools\python\python.exe -B -I -m unittest discover -s core\tests -p "test_pocketool*.py" -v`
+  y test_i18n.py para los idiomas.
+
 ## Tema «mito» y tema guardado (15 de diciembre)
 
 Estado: implementado, sin ejecutar tests ni probar en la aplicación real.
@@ -3013,3 +3057,23 @@ No hay repositorio Git inicializado ni publicación remota creada por esta tarea
 - Regresiones en test_download_queue.py y test_download_cache.py (locks por hilo);
   test_ui.py pulsa «#install-mode-now» tras Actualizar y espera downloads-button en la
   barra lateral. Sin ejecutar. Sin prueba de interfaz del diálogo Descargas.
+
+## Duplicar profile (16 de diciembre de 2026)
+
+- Gestionar profile → Duplicar (mismo campo que Crear) y `mito profile duplicate
+  ORIGEN NUEVO` copian el profile seleccionado dentro de la instancia
+  (profile_duplicate.py). Es una copia local, no una exportación: sin XXX, sin
+  descargas ni revisión de componentes (ya están instalados).
+- Se copia: la definición completa del profile (apps, env, files, trust, setup y
+  campos futuros) con workspace propio; las entradas `workspace` de la tabla de
+  archivos (nunca el resto del workspace: proyectos y repositorios); y el persist
+  propio de los componentes aislados seleccionados (home/profiles/<origen>/persist).
+  home y home/persist ya son comunes y no se copian. Las copias de binarios en
+  core/profile-apps se crean, como siempre, al preparar el entorno.
+- No viajan integraciones con el host («Abrir con», «En host», aplicaciones del host,
+  protocolos, accesos). Los comandos de preparación se copian sin ejecutarse.
+- Nunca se siguen junctions ni symlinks (se omiten y se indica en el log) ni se pisa
+  un destino existente (p. ej. datos de un profile eliminado con ese nombre). Si una
+  copia falla (archivo bloqueado por una app abierta) se retira lo copiado y no se
+  crea el profile.
+- Regresiones en core/tests/test_profile_duplicate.py. Sin ejecutar.

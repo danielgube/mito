@@ -84,6 +84,9 @@ def main(argv=None):
     create.add_argument('name')
     create.add_argument('--workspace')
     profiles.add_parser('delete').add_argument('name')
+    duplicate = profiles.add_parser('duplicate', help='Copia un profile con su configuración en otro nuevo')
+    duplicate.add_argument('source')
+    duplicate.add_argument('name')
     export = profiles.add_parser('export')
     export.add_argument('name')
     export.add_argument('output')
@@ -296,6 +299,9 @@ def main(argv=None):
             elif args.action == 'delete':
                 engine.delete_profile(args.name)
                 print(f'Profile eliminado: {args.name}')
+            elif args.action == 'duplicate':
+                from .profile_duplicate import duplicate_profile
+                duplicate_profile(engine, args.source, args.name)
             elif args.action == 'export':
                 from .profile_transfer import export_profile
                 print(export_profile(engine, args.name, args.output, include=args.include, overwrite=args.overwrite))

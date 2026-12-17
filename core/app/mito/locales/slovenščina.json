@@ -848,5 +848,12 @@
   "Eliminando temporales…": "Brisanje začasnih datotek…",
   "No se pudo guardar el tema: {p1}": "Teme ni bilo mogoče shraniti: {p1}",
   "{p1} (por defecto)": "{p1} (privzeto)",
-  "Buscar temas…": "Išči teme…"
+  "Buscar temas…": "Išči teme…",
+  "Duplicar": "Podvoji",
+  "Se conserva {p1}: ya existe en el destino": "Ohranjeno {p1}: na cilju že obstaja",
+  "No se pudo copiar {p1}: {p2}. Cierra las aplicaciones del profile y reintenta.": "{p1} ni bilo mogoče kopirati: {p2}. Zaprite aplikacije profila in poskusite znova.",
+  "Copiado: {p1}": "Kopirano: {p1}",
+  "Profile {p1} duplicado como {p2}": "Profil {p1} podvojen kot {p2}",
+  "Escribe el comando debajo de :main. Al salir se restaura la página de códigos; los .cmd que llames deben tener finales CRLF.": "Ukaz napišite pod :main. Ob izhodu se obnovi kodna stran; klicane datoteke .cmd morajo imeti konce vrstic CRLF.",
+  "Aviso: {p1} usa finales de línea LF y CMD puede leerlo mal. Guárdalo con CRLF.": "Opozorilo: {p1} uporablja konce vrstic LF in CMD ga lahko napačno prebere. Shranite ga s CRLF."
 }

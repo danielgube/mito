@@ -45,6 +45,9 @@ Lee README.md, spec/ARCHITECTURE.md y spec/CONTINUITY.md antes de modificar cont
   una instancia recién extraída (sin core/state/instance.json), con marcador para
   no repetirlo nunca.
 - Eliminar un profile conserva home, workspace y componentes; nunca borrar el último.
+- Duplicar un profile es una copia local: definición completa, entradas workspace de
+  `files` y persist propio de componentes aislados; nunca proyectos del workspace,
+  integraciones con el host ni ejecución de setup. No pisa destinos existentes.
 - release incrementa el parche y publica en danielgube/mito con Git Credential Manager.
   Requiere main limpio y sincronizado; reanuda publicaciones pendientes.
   --local detecta __version__ sin incrementar ni publicar. Genera un ZIP mínimo

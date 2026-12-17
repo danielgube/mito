@@ -848,5 +848,12 @@
   "Eliminando temporales…": "Odstraňování dočasných souborů…",
   "No se pudo guardar el tema: {p1}": "Motiv se nepodařilo uložit: {p1}",
   "{p1} (por defecto)": "{p1} (výchozí)",
-  "Buscar temas…": "Hledat motivy…"
+  "Buscar temas…": "Hledat motivy…",
+  "Duplicar": "Duplikovat",
+  "Se conserva {p1}: ya existe en el destino": "Ponechává se {p1}: v cíli již existuje",
+  "No se pudo copiar {p1}: {p2}. Cierra las aplicaciones del profile y reintenta.": "Nelze zkopírovat {p1}: {p2}. Zavřete aplikace profilu a zkuste to znovu.",
+  "Copiado: {p1}": "Zkopírováno: {p1}",
+  "Profile {p1} duplicado como {p2}": "Profil {p1} duplikován jako {p2}",
+  "Escribe el comando debajo de :main. Al salir se restaura la página de códigos; los .cmd que llames deben tener finales CRLF.": "Příkaz pište pod :main. Při ukončení se obnoví znaková stránka; volané soubory .cmd musí mít konce řádků CRLF.",
+  "Aviso: {p1} usa finales de línea LF y CMD puede leerlo mal. Guárdalo con CRLF.": "Upozornění: {p1} používá konce řádků LF a CMD jej může přečíst chybně. Uložte jej s CRLF."
 }

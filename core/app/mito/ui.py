@@ -1245,6 +1245,7 @@ class YitoApp(App):
             initial = self.initial_profile if self.initial_profile in names else remembered_profile(self.engine)
             self.query_one('#profile', Select).value = initial or names[0]
         self.refresh_terminal_default()
+        self.refresh_pocketools_count()
         self.theme_changed_signal.subscribe(self, self.save_theme)
         await self.refresh_home()
         from .relocation import pop_notice
@@ -1834,7 +1835,7 @@ class YitoApp(App):
             from .pocketools_ui import PocketoolsDialog
             from .storage import YitoError
             try:
-                self.push_screen(PocketoolsDialog(self.engine, profile))
+                self.push_screen(PocketoolsDialog(self.engine, profile), lambda _: self.refresh_pocketools_count())
             except (YitoError, OSError, ValueError) as exc:
                 capture(self.engine.root, exc, operation='pocketools.open')
                 self.notify(str(exc), severity='error')
@@ -1949,7 +1950,7 @@ class YitoApp(App):
         if result is None:
             return
         action, name = result
-        if action == 'create':
+        if action in ('create', 'duplicate-profile'):
             self.begin(action, profile, name)
         elif action == 'profile-configuration':
             self.open_profile_settings(profile)
@@ -2012,6 +2013,16 @@ class YitoApp(App):
             return
         self.saved_theme = theme.name
 
+    def refresh_pocketools_count(self):
+        """Configured packages; an invalid configuration keeps the plain label."""
+        from .pocketools import sources
+        from .storage import YitoError
+        try:
+            label = tr('Pocketools') + f' ({len(sources(self.engine.root))})'
+        except (YitoError, OSError, ValueError):
+            label = tr('Pocketools')
+        self.query_one('#pocketools', Button).label = label
+
     def open_configuration(self, profile=None):
         from .configuration_ui import ConfigurationDialog
         from .storage import YitoError
@@ -2026,6 +2037,7 @@ class YitoApp(App):
                 self.notify(tr('Configuración guardada. Abre nuevas pestañas o aplicaciones para usar el nuevo entorno.'))
                 if not profile:
                     self.refresh_terminal_default()
+                    self.refresh_pocketools_count()
                     from .themes import configured
                     # Already saved by the dialog: apply it without writing again.
                     self.saved_theme = self.theme = configured(self.engine.root)
@@ -2477,6 +2489,9 @@ class YitoApp(App):
             elif action == 'create':
                 profile = self.engine.create_profile(target)
                 log(tr('Profile {p1} creado', p1=(profile)))
+            elif action == 'duplicate-profile':
+                from .profile_duplicate import duplicate_profile
+                profile = duplicate_profile(self.engine, profile, target, log=log)
             elif action == 'export-profile':
                 from .profile_transfer import export_profile
                 path = export_profile(self.engine, profile, target[0], log=log,

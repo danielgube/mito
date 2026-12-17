@@ -848,5 +848,12 @@
   "Eliminando temporales…": "Comhaid shealadacha á scriosadh…",
   "No se pudo guardar el tema: {p1}": "Níorbh fhéidir an téama a shábháil: {p1}",
   "{p1} (por defecto)": "{p1} (réamhshocrú)",
-  "Buscar temas…": "Cuardaigh téamaí…"
+  "Buscar temas…": "Cuardaigh téamaí…",
+  "Duplicar": "Dúblaigh",
+  "Se conserva {p1}: ya existe en el destino": "Coinnítear {p1}: tá sé ann cheana féin ag an gceann scríbe",
+  "No se pudo copiar {p1}: {p2}. Cierra las aplicaciones del profile y reintenta.": "Níorbh fhéidir {p1} a chóipeáil: {p2}. Dún feidhmchláir an phróifíl agus bain triail eile as.",
+  "Copiado: {p1}": "Cóipeáladh: {p1}",
+  "Profile {p1} duplicado como {p2}": "Dúblaíodh próifíl {p1} mar {p2}",
+  "Escribe el comando debajo de :main. Al salir se restaura la página de códigos; los .cmd que llames deben tener finales CRLF.": "Scríobh an t-ordú faoi :main. Athbhunaítear an leathanach cóid ag an deireadh; ní mór críocha líne CRLF a bheith ag na comhaid .cmd a ghlaonn tú.",
+  "Aviso: {p1} usa finales de línea LF y CMD puede leerlo mal. Guárdalo con CRLF.": "Rabhadh: úsáideann {p1} críocha líne LF agus d'fhéadfadh CMD é a léamh go mícheart. Sábháil é le CRLF."
 }
