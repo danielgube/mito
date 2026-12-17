@@ -1,2 +1,2 @@
 """MITO: entornos portátiles con catálogos Scoop y motor Python."""
-__version__ = "0.5.2"
+__version__ = "0.5.3"

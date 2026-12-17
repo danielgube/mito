@@ -129,6 +129,15 @@ de publicación remota. Las decisiones vigentes están en
 
 La versión del código continúa en 0.1.5. El salto a 1.0.0 todavía no se ha realizado.
 
+## 0.5.3 — 2026-12-17
+
+### Commits incluidos
+
+- shortcuts improved and pocketools inteface enabled ([77a8ad9](https://github.com/danielgube/mito/commit/77a8ad974975e3971495753acad30e9e63faa6c2))
+- test hotfixeds ([8813e61](https://github.com/danielgube/mito/commit/8813e61de0d5f617e288049f05e81b2a3a235335))
+
+[Comparar cambios](https://github.com/danielgube/mito/compare/ad6bc5dc130a9e1db9fc37a8eb6d57883cdcc216...8813e61de0d5f617e288049f05e81b2a3a235335)
+
 ## 0.5.2 — 2026-12-15
 
 ### Commits incluidos
