@@ -33,7 +33,10 @@ class ShortcutTests(unittest.TestCase):
     def tearDown(self):
         self.temp.cleanup()
 
-    @unittest.skipUnless(os.name == 'nt', 'Windows Shell links required')
+    # Writes real .lnk files through powershell.exe + WScript.Shell, a pattern that
+    # corporate EDRs may block; it runs only when explicitly requested.
+    @unittest.skipUnless(os.name == 'nt' and os.environ.get('MITO_TEST_SHELL_LINKS') == '1',
+                         'Real Windows Shell links: set MITO_TEST_SHELL_LINKS=1')
     def test_retarget_link_preserves_icon_and_ignores_customized_links(self):
         from mito.shortcuts import literal, retarget_link, write_link
         path = self.root / 'pocketool.lnk'

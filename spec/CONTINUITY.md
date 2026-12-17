@@ -17,7 +17,12 @@ Estado: implementado, sin ejecutar tests ni probar en la aplicación real.
   configuración inválida queda sin número. En el diálogo, cada paquete muestra
   «nombre (N)» con los comandos de la misma carpeta que lista Comandos.
 - Regresiones: test_shortcuts (acceso antes del primer arranque usa el icono de la
-  base; la copia sigue sin crearse) y test_ui (contadores). Sin ejecutar.
+  base; la copia sigue sin crearse) y test_ui (contadores). Validadas por el usuario
+  con filtros -k.
+- Un EDR corporativo bloqueó una ejecución de test_shortcuts (la alerta sólo nombraba
+  la terminal raíz). La única prueba que escribe .lnk reales con powershell.exe +
+  WScript.Shell (retarget_link) queda omitida salvo `MITO_TEST_SHELL_LINKS=1`; el
+  resto simula write_link. Sin esa variable, retarget_link no tiene cobertura real.
 
 ## Pocketools: página de códigos de CMD y finales LF (17 de diciembre)
 

@@ -58,7 +58,9 @@ class AuthoringTests(unittest.TestCase):
         author.save_script(self.engine, 'ceniza', 'probe', 'cmd', body)
         script = self.engine.root / 'pocketools/ceniza/probe.cmd'
         self.assertNotIn(b'\n', script.read_bytes().replace(b'\r\n', b''))
-        result = subprocess.run(['cmd.exe', '/d', '/c', f'chcp 437 >nul & call "{script}" & chcp'],
+        # A string, not a list: list2cmdline would escape the inner quotes as \" and
+        # cmd.exe would not find the script. /c strips only the outer quotes.
+        result = subprocess.run(f'cmd.exe /d /c "chcp 437 >nul & call "{script}" & chcp"',
                                 capture_output=True, text=True, encoding='ascii', errors='replace')
         code_pages = [line.rstrip('.').split()[-1] for line in result.stdout.splitlines() if ':' in line]
         self.assertEqual(code_pages, ['65001', '437'])
